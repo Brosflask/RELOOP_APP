@@ -9,3 +9,10 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Images are binary: never convert line endings.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.ico binary
