@@ -5,6 +5,8 @@ import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import FlashMessages from '@/Components/UI/FlashMessages';
+import InstallAppButton from '@/Components/UI/InstallAppButton';
+import OfflineBanner from '@/Components/UI/OfflineBanner';
 import RoleSwitcher from '@/Components/UI/RoleSwitcher';
 import { menuFor } from '@/lib/navigation';
 import { Link, usePage } from '@inertiajs/react';
@@ -16,8 +18,14 @@ export default function AuthenticatedLayout({ header, children }) {
     const menu = menuFor(auth.active_role?.value);
     const [open, setOpen] = useState(false);
 
+    // Public pages (reviews, traceability) can use this layout too: guests get a slim bar.
+    if (!user) {
+        return <GuestShell header={header}>{children}</GuestShell>;
+    }
+
     return (
         <div className="min-h-screen bg-gray-100">
+            <OfflineBanner />
             <nav className="border-b border-gray-100 bg-white">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 justify-between gap-4">
@@ -51,6 +59,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 <Dropdown.Content>
                                     <div className="border-b border-gray-100 px-4 py-2 text-xs text-gray-500">{user.email}</div>
                                     <Dropdown.Link href={route('profile.edit')}>Profile and roles</Dropdown.Link>
+                                    <InstallAppButton className="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none" />
                                     <Dropdown.Link href={route('logout')} method="post" as="button">Log out</Dropdown.Link>
                                 </Dropdown.Content>
                             </Dropdown>
@@ -104,6 +113,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
                         <div className="mt-3 space-y-1">
                             <ResponsiveNavLink href={route('profile.edit')}>Profile and roles</ResponsiveNavLink>
+                            <InstallAppButton className="flex w-full items-start border-l-4 border-transparent py-2 pe-4 ps-3 text-base font-medium text-green-700 hover:bg-gray-50 focus:outline-none" />
                             <ResponsiveNavLink method="post" href={route('logout')} as="button">Log out</ResponsiveNavLink>
                         </div>
                     </div>
@@ -134,4 +144,30 @@ export default function AuthenticatedLayout({ header, children }) {
 
 function initials(name = '') {
     return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+}
+
+function GuestShell({ header, children }) {
+    return (
+        <div className="min-h-screen bg-gray-100">
+            <OfflineBanner />
+            <nav className="border-b border-gray-100 bg-white">
+                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+                    <Link href={route('home')} className="shrink-0" aria-label="Reloop home">
+                        <ApplicationLogo withText />
+                    </Link>
+                    <div className="flex items-center gap-2">
+                        <Link href={route('login')} className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:text-gray-900">Log in</Link>
+                        <Link href={route('register')} className="inline-flex min-h-10 items-center rounded-md bg-green-700 px-3 text-sm font-semibold text-white hover:bg-green-800">Sign up</Link>
+                    </div>
+                </div>
+            </nav>
+            {header && (
+                <header className="bg-white shadow-sm">
+                    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">{header}</div>
+                </header>
+            )}
+            <FlashMessages />
+            <main>{children}</main>
+        </div>
+    );
 }

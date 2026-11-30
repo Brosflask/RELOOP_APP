@@ -1,10 +1,12 @@
 // Developer 1: login, sign-up and password pages. Split screen on desktop, single column on phones.
 import ApplicationLogo from '@/Components/ApplicationLogo';
+import OfflineBanner from '@/Components/UI/OfflineBanner';
 import { Link } from '@inertiajs/react';
 
 export default function GuestLayout({ children, wide = false }) {
     return (
         <div className="flex min-h-screen bg-gray-100">
+            <div className="fixed inset-x-0 top-0 z-50"><OfflineBanner /></div>
             <aside className="relative hidden w-2/5 flex-col justify-between overflow-hidden bg-green-800 p-10 text-white lg:flex">
                 <div aria-hidden="true" className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-green-700/60" />
                 <div aria-hidden="true" className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-green-900/50" />

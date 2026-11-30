@@ -4,6 +4,7 @@ import Money from '@/Components/Orders/Money';
 import OrderStatusBadge from '@/Components/Orders/OrderStatusBadge';
 import StarRating from '@/Components/Orders/StarRating';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { formatDate, formatQuantity } from '@/lib/format';
 
 export default function OrdersShow({ order, viewer_role, can }) {
     const { errors } = usePage().props;
@@ -28,7 +29,7 @@ export default function OrdersShow({ order, viewer_role, can }) {
                                 {viewer_role === 'buyer' ? `Seller: ${order.seller.name}` : `Buyer: ${order.buyer.name}`}
                             </p>
                         </div>
-                        <table className="mt-4 w-full text-sm">
+                        <div className="-mx-1 mt-4 overflow-x-auto px-1"><table className="w-full text-sm">
                             <thead className="text-left text-gray-500">
                                 <tr><th className="py-2">Item</th><th>Qty</th><th>Price</th><th className="text-right">Total</th></tr>
                             </thead>
@@ -36,7 +37,7 @@ export default function OrdersShow({ order, viewer_role, can }) {
                                 {order.items.map((i) => (
                                     <tr key={i.id}>
                                         <td className="py-2">{i.title}</td>
-                                        <td>{i.quantity} {i.unit}</td>
+                                        <td className="whitespace-nowrap">{formatQuantity(i.quantity, i.unit)}</td>
                                         <td><Money amount={i.unit_price} currency={order.currency} /></td>
                                         <td className="text-right"><Money amount={i.line_total} currency={order.currency} /></td>
                                     </tr>
@@ -46,7 +47,7 @@ export default function OrdersShow({ order, viewer_role, can }) {
                                 <tr><td colSpan={3} className="pt-3 font-semibold">Total</td>
                                     <td className="pt-3 text-right font-semibold"><Money amount={order.total_amount} currency={order.currency} /></td></tr>
                             </tfoot>
-                        </table>
+                        </table></div>
                         {order.delivery_address && <p className="mt-4 text-sm text-gray-700">Deliver to: {order.delivery_address}</p>}
                         {order.delivery_notes && <p className="text-sm text-gray-600">{order.delivery_notes}</p>}
                     </section>
@@ -109,7 +110,7 @@ export default function OrdersShow({ order, viewer_role, can }) {
                         {order.history.map((h, idx) => (
                             <li key={idx} className="text-sm">
                                 <p className="font-medium text-gray-900">{h.label}</p>
-                                <p className="text-gray-500">{new Date(h.at).toLocaleString()}{h.by ? ` · ${h.by}` : ''}</p>
+                                <p className="text-gray-500">{formatDate(h.at, true)}{h.by ? ` · ${h.by}` : ''}</p>
                                 {h.note && <p className="text-gray-600">{h.note}</p>}
                             </li>
                         ))}

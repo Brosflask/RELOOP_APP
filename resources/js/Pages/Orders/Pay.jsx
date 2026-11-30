@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Money from '@/Components/Orders/Money';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { formatQuantity } from '@/lib/format';
 
 export default function Pay({ order, pending_payment_id, sandbox, driver, manual_instructions, conversation_id }) {
     const manual = driver === 'manual';
@@ -43,7 +44,7 @@ export default function Pay({ order, pending_payment_id, sandbox, driver, manual
                     <ul className="divide-y divide-gray-100 text-sm">
                         {order.items.map((i) => (
                             <li key={i.id} className="flex justify-between py-2">
-                                <span>{i.title} · {i.quantity} {i.unit}</span>
+                                <span>{i.title} · {formatQuantity(i.quantity, i.unit)}</span>
                                 <Money amount={i.line_total} currency={order.currency} />
                             </li>
                         ))}

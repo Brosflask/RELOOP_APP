@@ -1,5 +1,6 @@
 // Developer 1: public landing page.
 import ApplicationLogo from '@/Components/ApplicationLogo';
+import InstallAppButton from '@/Components/UI/InstallAppButton';
 import { Head, Link } from '@inertiajs/react';
 
 const steps = [
@@ -55,6 +56,7 @@ export default function Welcome({ auth, canLogin, canRegister }) {
                                     Browse the marketplace
                                 </Link>
                             </div>
+                            <InstallAppButton className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-800" />
                         </div>
 
                         <ol className="relative space-y-3" aria-label="How material moves through Reloop">
