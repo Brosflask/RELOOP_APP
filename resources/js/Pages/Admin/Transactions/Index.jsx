@@ -4,6 +4,7 @@ import Money from '@/Components/Orders/Money';
 import OrderStatusBadge from '@/Components/Orders/OrderStatusBadge';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { formatDate } from '@/lib/format';
 
 export default function TransactionsIndex({ payments, filters, statuses }) {
     const [f, setF] = useState({ ...filters, search: filters.search ?? '' });
@@ -37,7 +38,7 @@ export default function TransactionsIndex({ payments, filters, statuses }) {
                             {payments.data.map((p) => (
                                 <tr key={p.id} className={p.requires_attention ? 'bg-red-50' : ''}>
                                     <td className="px-4 py-2"><Link href={route('admin.transactions.show', p.id)} className="text-green-700">{p.id}</Link></td>
-                                    <td>{new Date(p.created_at).toLocaleString()}</td>
+                                    <td>{formatDate(p.created_at, true)}</td>
                                     <td>{p.order?.code}</td>
                                     <td>{p.payer}</td>
                                     <td>{p.payee}</td>

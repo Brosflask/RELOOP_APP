@@ -16,6 +16,11 @@ export default function AuthenticatedLayout({ header, children }) {
     const menu = menuFor(auth.active_role?.value);
     const [open, setOpen] = useState(false);
 
+    // Public pages (reviews, traceability) can use this layout too: guests get a slim bar.
+    if (!user) {
+        return <GuestShell header={header}>{children}</GuestShell>;
+    }
+
     return (
         <div className="min-h-screen bg-gray-100">
             <nav className="border-b border-gray-100 bg-white">
@@ -134,4 +139,29 @@ export default function AuthenticatedLayout({ header, children }) {
 
 function initials(name = '') {
     return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+}
+
+function GuestShell({ header, children }) {
+    return (
+        <div className="min-h-screen bg-gray-100">
+            <nav className="border-b border-gray-100 bg-white">
+                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+                    <Link href={route('home')} className="shrink-0" aria-label="Reloop home">
+                        <ApplicationLogo withText />
+                    </Link>
+                    <div className="flex items-center gap-2">
+                        <Link href={route('login')} className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:text-gray-900">Log in</Link>
+                        <Link href={route('register')} className="inline-flex min-h-10 items-center rounded-md bg-green-700 px-3 text-sm font-semibold text-white hover:bg-green-800">Sign up</Link>
+                    </div>
+                </div>
+            </nav>
+            {header && (
+                <header className="bg-white shadow-sm">
+                    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">{header}</div>
+                </header>
+            )}
+            <FlashMessages />
+            <main>{children}</main>
+        </div>
+    );
 }

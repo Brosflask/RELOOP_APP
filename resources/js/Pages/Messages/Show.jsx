@@ -6,6 +6,7 @@ import OfferForm from '@/Components/Orders/OfferForm';
 import OrderStatusBadge from '@/Components/Orders/OrderStatusBadge';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { formatDate } from '@/lib/format';
 
 export default function MessagesShow({ conversation, timeline, can_participate }) {
     const { auth } = usePage().props;
@@ -48,7 +49,7 @@ export default function MessagesShow({ conversation, timeline, can_participate }
                             <div key={`m${item.id}`} className={`max-w-md rounded-lg px-3 py-2 text-sm ${item.sender.id === me ? 'ml-auto bg-green-700 text-white' : 'bg-gray-100 text-gray-900'}`}>
                                 <p className="whitespace-pre-wrap break-words">{item.body}</p>
                                 <p className={`mt-1 text-xs ${item.sender.id === me ? 'text-green-100' : 'text-gray-500'}`}>
-                                    {new Date(item.created_at).toLocaleString()}
+                                    {formatDate(item.created_at, true)}
                                 </p>
                             </div>
                         ),

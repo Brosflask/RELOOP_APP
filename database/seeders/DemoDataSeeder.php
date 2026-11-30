@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Collection\BatchService;
 use App\Services\CollectionService;
 use App\Services\ListingService;
+use App\Services\MessagingService;
 use App\Services\OrderService;
 use App\Services\Payments\PaymentService;
 use App\Services\Recycling\ProcessingService;
@@ -230,6 +231,13 @@ class DemoDataSeeder extends Seeder
 
         // 9. Yaw orders two bags and has not paid yet.
         $orders->buyAtListedPrice($bags, $p['buyer'], '2', 'Kotokuraba Road, Cape Coast');
+
+        // 10. Kojo asks the recycler about the flakes and makes an offer, still open.
+        $messaging = app(MessagingService::class);
+        $chat = $messaging->openConversation($p['household2'], $raw->fresh());
+        $messaging->sendMessage($chat, $p['household2'], 'Hello, are these flakes food-grade? I need about 10 kg for a school project.');
+        $messaging->sendMessage($chat, $p['recycler'], 'Hi Kojo, they are washed grade A but not certified food-grade. Fine for crafts and moulding.');
+        $messaging->makeOffer($chat, $p['household2'], '6.00', '10', 'Would you take GHS 6.00 per kg for 10 kg?');
     }
 
     /** A minimal one-page PDF with one line of text. */

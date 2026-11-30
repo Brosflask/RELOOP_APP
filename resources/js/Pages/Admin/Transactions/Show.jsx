@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Money from '@/Components/Orders/Money';
 import OrderStatusBadge from '@/Components/Orders/OrderStatusBadge';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { formatDate } from '@/lib/format';
 
 function Row({ k, v }) {
     return <div className="flex justify-between gap-4 py-1.5 text-sm"><dt className="text-gray-500">{k}</dt><dd className="break-all text-right text-gray-900">{v ?? '–'}</dd></div>;
@@ -28,8 +29,8 @@ export default function TransactionShow({ payment, can_recheck, can_settle }) {
                             <Row k="Method" v={payment.provider === 'manual' ? 'Manual (confirmed by seller)' : 'MTN MoMo'} />
                             <Row k="Our reference" v={payment.transaction_reference} />
                             <Row k={payment.provider === 'manual' ? 'Buyer reference' : 'MTN reference'} v={payment.provider_reference} />
-                            <Row k="Checks" v={`${payment.check_attempts} · last ${payment.last_checked_at ? new Date(payment.last_checked_at).toLocaleString() : 'never'}`} />
-                            <Row k="Verified" v={payment.verified_at && new Date(payment.verified_at).toLocaleString()} />
+                            <Row k="Checks" v={`${payment.check_attempts} · last ${payment.last_checked_at ? formatDate(payment.last_checked_at, true) : 'never'}`} />
+                            <Row k="Verified" v={payment.verified_at && formatDate(payment.verified_at, true)} />
                             <Row k="Failure" v={payment.failure_reason} />
                         </dl>
                         {can_settle && (
@@ -60,9 +61,9 @@ export default function TransactionShow({ payment, can_recheck, can_settle }) {
                         {payment.events.map((e) => (
                             <li key={e.id} className="rounded-md border border-gray-100 p-3">
                                 <p className="text-sm font-medium text-gray-900">{e.type.replaceAll('_', ' ')} {e.http_status && <span className="text-gray-500">· HTTP {e.http_status}</span>}</p>
-                                <p className="text-xs text-gray-500">{new Date(e.created_at).toLocaleString()}</p>
+                                <p className="text-xs text-gray-500">{formatDate(e.created_at, true)}</p>
                                 {e.payload && Object.keys(e.payload).length > 0 && (
-                                    <pre className="mt-2 max-h-48 overflow-auto rounded bg-gray-50 p-2 text-xs">{JSON.stringify(e.payload, null, 2)}</pre>
+                                    <pre className="mt-2 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-gray-50 p-2 text-xs">{JSON.stringify(e.payload, null, 2)}</pre>
                                 )}
                             </li>
                         ))}

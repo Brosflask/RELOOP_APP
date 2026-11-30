@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import StarRating from '@/Components/Orders/StarRating';
 import { Head, Link } from '@inertiajs/react';
+import { formatDate } from '@/lib/format';
 
 export default function ReviewsIndex({ user, average_rating, review_count, reviews }) {
     return (
@@ -21,7 +22,7 @@ export default function ReviewsIndex({ user, average_rating, review_count, revie
                         <li key={r.id} className="rounded-lg bg-white p-4 shadow-sm">
                             <div className="flex items-center justify-between">
                                 <StarRating value={r.rating} size="text-base" />
-                                <span className="text-xs text-gray-500">{new Date(r.created_at).toLocaleDateString()}</span>
+                                <span className="text-xs text-gray-500">{formatDate(r.created_at)}</span>
                             </div>
                             {r.comment && <p className="mt-2 text-sm text-gray-800">{r.comment}</p>}
                             <p className="mt-1 text-xs text-gray-500">by {r.reviewer.name}</p>
