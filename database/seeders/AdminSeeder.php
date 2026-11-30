@@ -35,5 +35,9 @@ class AdminSeeder extends Seeder
         }
 
         $admin->assignRole(RoleName::Admin);
+
+        if ($admin->active_role === null) {
+            $admin->switchRole(RoleName::Admin);
+        }
     }
 }

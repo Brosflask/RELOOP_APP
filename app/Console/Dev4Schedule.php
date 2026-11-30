@@ -20,7 +20,9 @@ final class Dev4Schedule
 {
     public static function register(Schedule $schedule): void
     {
-        $schedule->job(new ReconcilePendingPayments)->everyFiveMinutes()->withoutOverlapping()->name('payments:reconcile');
+        $every = max(1, min(59, (int) config('orders.payment_recheck_minutes', 15)));
+
+        $schedule->job(new ReconcilePendingPayments)->cron("*/{$every} * * * *")->withoutOverlapping()->name('payments:reconcile');
         $schedule->job(new ExpireStaleOffers)->hourly()->name('offers:expire');
         $schedule->job(new CancelUnpaidOrders)->hourly()->withoutOverlapping()->name('orders:cancel-unpaid');
         $schedule->job(new CompleteDeliveredOrders)->hourly()->withoutOverlapping()->name('orders:auto-complete');

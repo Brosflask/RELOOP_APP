@@ -44,6 +44,7 @@ export const roleMenus = {
         { label: 'Complaints', route: 'admin.complaints.index' },
         { label: 'Disputes', route: 'admin.disputes.index' },
         { label: 'Reviews', route: 'admin.reviews.index' },
+        { label: 'Audit log', route: 'admin.audit.index' },
     ],
 };
 

@@ -23,9 +23,6 @@ use Illuminate\Support\Facades\DB;
  */
 class MessagingService
 {
-    /** [GUESS] offers stay open for 72 hours. */
-    public const OFFER_LIFETIME_HOURS = 72;
-
     public function __construct(private readonly OrderService $orders)
     {
     }
@@ -121,7 +118,7 @@ class MessagingService
                 'quantity' => Money::quantity($quantity),
                 'message' => $message,
                 'status' => OfferStatus::Pending,
-                'expires_at' => now()->addHours(self::OFFER_LIFETIME_HOURS),
+                'expires_at' => now()->addHours((int) config('orders.offer_lifetime_hours', 72)),
             ]);
             $conversation->update(['last_message_at' => $offer->created_at]);
             OfferMade::dispatch($offer);

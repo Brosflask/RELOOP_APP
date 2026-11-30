@@ -113,7 +113,9 @@ class UserRolesTest extends TestCase
     {
         $user = User::factory()->withRole(RoleName::Buyer)->suspended()->create();
 
-        $this->actingAs($user)->get('/_test/buyer')->assertForbidden();
+        // Signed out on the spot (SignOutSuspendedUsers) before the role check runs.
+        $this->actingAs($user)->get('/_test/buyer')->assertRedirect('/login');
+        $this->assertGuest();
 
         $user->reinstate();
         $this->actingAs($user->fresh())->get('/_test/buyer')->assertOk();

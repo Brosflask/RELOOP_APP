@@ -10,7 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Scheduled every 5 minutes. Re-checks pending payments with MTN, backing
+ * Scheduled every config('orders.payment_recheck_minutes') minutes (15 by default). Re-checks pending payments with MTN, backing
  * off per payment (1, 2, 4 ... up to 60 minutes between checks), so a
  * missed callback never leaves an order stuck.
  */
@@ -18,7 +18,7 @@ class ReconcilePendingPayments implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
-    public int $uniqueFor = 300;
+    public int $uniqueFor = 900;
 
     public function handle(): void
     {

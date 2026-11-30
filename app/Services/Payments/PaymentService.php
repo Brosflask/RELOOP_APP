@@ -35,9 +35,6 @@ class PaymentService
     /** A reference MTN still cannot find after this long is treated as failed. */
     public const NOT_FOUND_GRACE_MINUTES = 15;
 
-    /** A payment still pending after this long is flagged for an admin. [GUESS] */
-    public const ATTENTION_AFTER_HOURS = 24;
-
     public function __construct(
         private readonly MtnMomoService $momo,
         private readonly OrderService $orders,
@@ -350,10 +347,12 @@ class PaymentService
 
     private function handleStillPending(Payment $payment): void
     {
-        if ($payment->created_at->lte(now()->subHours(self::ATTENTION_AFTER_HOURS))) {
+        $hours = (int) config('orders.payment_attention_after_hours', 24);
+
+        if ($payment->created_at->lte(now()->subHours($hours))) {
             $payment->forceFill([
                 'requires_attention' => true,
-                'attention_reason' => 'Still pending at MTN after '.self::ATTENTION_AFTER_HOURS.' hours.',
+                'attention_reason' => 'Still pending at MTN after '.$hours.' hours.',
             ]);
         }
 

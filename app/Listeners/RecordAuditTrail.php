@@ -8,10 +8,9 @@ use App\Events\PaymentSucceeded;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Bridges Developer 4's events into the shared audit log. Order history and
- * payment_events already keep a full trail in Dev 4's tables; this adds a
- * platform-wide entry once the shared AuditService exists (owner to agree,
- * proposed Developer 1). Until then it writes to the application log.
+ * Bridges Developer 4's events into the shared audit log (App\Services\AuditService).
+ * Order history and payment_events already keep a full trail in Dev 4's
+ * tables; this adds the platform-wide entry admins see on the audit log page.
  */
 class RecordAuditTrail
 {

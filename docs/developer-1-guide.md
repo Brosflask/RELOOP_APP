@@ -239,8 +239,8 @@ developer-1/screenshots/                           pictures used in this README
 | Everyone | `HandleInertiaRequests` sharing `auth.user`, roles, active role and flash | ✅ here |
 | Everyone | `AuthenticatedLayout` with `header` prop and role switcher | ✅ here |
 | Everyone | Shared `Components/UI/*` and `lib/format.js` that module pages import | ✅ here |
-| Admin | User management routes in the Dev 1 section of `routes/admin.php` | ⏭ next step |
-| Dev 4 | `AuditService::record(?int $userId, string $action, object $subject, array $metadata)` | ⏭ proposed |
+| Admin | User management (`/admin/users`: search, suspend, reinstate, grant and remove roles) in the Dev 1 section of `routes/admin.php` | ✅ here |
+| Everyone | `AuditService::record(?int $userId, string $action, object $subject, array $metadata)`, owned by Dev 4, shown at `/admin/audit-log` | ✅ here |
 
 ---
 
