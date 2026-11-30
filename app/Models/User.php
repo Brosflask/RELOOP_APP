@@ -3,14 +3,18 @@
 namespace App\Models;
 
 use App\Enums\RoleName;
+use App\Enums\VerificationStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A Reloop account. Roles live in roles / role_user (many-to-many), never in
@@ -18,6 +22,8 @@ use Illuminate\Notifications\Notifiable;
  *
  * Contract used by other modules: roles(), hasRole(RoleName|string),
  * hasAnyRole(), assignRole() (chainable), and the `role:` route middleware.
+ * Profile and verification: profile, isVerifiedFor(RoleName|string), and the
+ * `verified_role:` route middleware.
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -100,6 +106,49 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return $this;
+    }
+
+    // ── Profile and verification ─────────────────────────────────────────
+
+    protected static function booted(): void
+    {
+        // Rows go by cascade; the uploaded ID documents must go too.
+        static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory("verifications/{$user->id}"));
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
+
+    public function verifications(): HasMany
+    {
+        return $this->hasMany(Verification::class);
+    }
+
+    /**
+     * True when an admin has approved this person for the role. Roles that
+     * need no verification (household, buyer, admin) are always true, so
+     * other modules can call this for any role without special cases.
+     */
+    public function isVerifiedFor(RoleName|string $role): bool
+    {
+        $role = $role instanceof RoleName ? $role : RoleName::tryFrom($role);
+
+        if ($role === null || ! $this->hasRole($role)) {
+            return false;
+        }
+        if (! $role->requiresVerification()) {
+            return true;
+        }
+
+        return $this->verifications()->forRole($role)->status(VerificationStatus::Approved)->exists();
+    }
+
+    /** The newest verification attempt for a role, or null if they never applied. */
+    public function latestVerificationFor(RoleName|string $role): ?Verification
+    {
+        return $this->verifications()->forRole($role)->latest('id')->first();
     }
 
     // ── Role switching ───────────────────────────────────────────────────

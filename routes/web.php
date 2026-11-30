@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Profile\ProfileController;
+use App\Http\Controllers\Profile\ProfileDetailsController;
 use App\Http\Controllers\Profile\ProfileRoleController;
 use App\Http\Controllers\Profile\RoleSwitchController;
+use App\Http\Controllers\Profile\VerificationController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +26,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/roles', [ProfileRoleController::class, 'store'])->name('profile.roles.store');
+    Route::patch('/profile/details', ProfileDetailsController::class)->name('profile.details.update');
+    Route::post('/profile/verifications', [VerificationController::class, 'store'])->middleware('throttle:10,1')->name('profile.verifications.store');
+    Route::get('/profile/verifications/{verification}/document', [VerificationController::class, 'document'])->name('profile.verifications.document');
 });
 
 require __DIR__.'/auth.php';

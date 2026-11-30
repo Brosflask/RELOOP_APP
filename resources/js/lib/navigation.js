@@ -39,6 +39,7 @@ export const roleMenus = {
     admin: [
         { label: 'Reports', route: 'admin.reports.index' },
         { label: 'Users', route: 'admin.users.index' },
+        { label: 'Verifications', route: 'admin.verifications.index' },
         { label: 'Collections', route: 'admin.collections.index' },
         { label: 'Transactions', route: 'admin.transactions.index' },
         { label: 'Complaints', route: 'admin.complaints.index' },

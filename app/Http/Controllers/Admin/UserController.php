@@ -67,7 +67,7 @@ class UserController extends Controller
 
     public function show(Request $request, User $user): Response
     {
-        $user->load('roles');
+        $user->load(['roles', 'profile']);
 
         $assigners = User::query()
             ->whereIn('id', $user->roles->pluck('pivot.assigned_by')->filter()->unique())
@@ -104,6 +104,9 @@ class UserController extends Controller
             ],
             'roleOptions' => $this->roleOptions(),
             'history' => $history,
+            'profile' => VerificationController::presentProfile($user->profile),
+            'verifications' => $user->verifications()->with('reviewer:id,name')->latest('id')->get()
+                ->map(fn ($v) => VerificationController::summary($v)),
         ]);
     }
 

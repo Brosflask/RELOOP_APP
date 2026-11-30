@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\Admin\UserSuspensionController;
+use App\Http\Controllers\Admin\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -25,6 +26,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/users/{user}/suspension', [UserSuspensionController::class, 'destroy'])->middleware('throttle:30,1')->name('users.reinstate');
     Route::post('/users/{user}/roles', [UserRoleController::class, 'store'])->middleware('throttle:30,1')->name('users.roles.store');
     Route::delete('/users/{user}/roles/{role}', [UserRoleController::class, 'destroy'])->middleware('throttle:30,1')->name('users.roles.destroy');
+
+    Route::get('/verifications', [VerificationController::class, 'index'])->name('verifications.index');
+    Route::get('/verifications/{verification}', [VerificationController::class, 'show'])->name('verifications.show');
+    Route::get('/verifications/{verification}/document', [VerificationController::class, 'document'])->name('verifications.document');
+    Route::post('/verifications/{verification}/approve', [VerificationController::class, 'approve'])->middleware('throttle:30,1')->name('verifications.approve');
+    Route::post('/verifications/{verification}/reject', [VerificationController::class, 'reject'])->middleware('throttle:30,1')->name('verifications.reject');
+    Route::post('/verifications/{verification}/revoke', [VerificationController::class, 'revoke'])->middleware('throttle:30,1')->name('verifications.revoke');
 
     // Shared audit log (Developer 4).
     Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');

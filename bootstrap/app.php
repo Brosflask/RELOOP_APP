@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureRoleIsVerified;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SignOutSuspendedUsers;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'verified_role' => EnsureRoleIsVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

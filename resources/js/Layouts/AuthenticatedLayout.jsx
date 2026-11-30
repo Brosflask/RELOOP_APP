@@ -116,6 +116,15 @@ export default function AuthenticatedLayout({ header, children }) {
                 </header>
             )}
 
+            {auth.active_role?.needs_verification && !auth.active_role.verified && (
+                <div className="border-b border-amber-200 bg-amber-50">
+                    <p className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-900 sm:px-6 lg:px-8">
+                        Your {auth.active_role.label.toLowerCase()} account isn't verified yet.{' '}
+                        <Link href={route('profile.edit')} className="font-medium underline">Send your documents</Link> so others can trust you.
+                    </p>
+                </div>
+            )}
+
             <FlashMessages />
 
             <main>{children}</main>

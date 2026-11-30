@@ -11,7 +11,9 @@ use Inertia\Middleware;
  *
  *   auth.user         { id, name, email, email_verified_at } or null
  *   auth.roles        [{ value, label }]   roles the user holds
- *   auth.active_role  { value, label, dashboard } or null
+ *   auth.active_role  { value, label, dashboard, needs_verification, verified } or null
+ *                     needs_verification: this role must be checked by an admin
+ *                     verified: an admin approved it (always true when not needed)
  *   flash             { success, error }   from ->with('success', '...')
  *
  * Only for showing the right menu. Access is always checked on the server.
@@ -41,6 +43,8 @@ class HandleInertiaRequests extends Middleware
                     'value' => $active->value,
                     'label' => $active->label(),
                     'dashboard' => $active->dashboardRoute(),
+                    'needs_verification' => $active->requiresVerification(),
+                    'verified' => $user->isVerifiedFor($active),
                 ] : null,
             ],
             'flash' => [

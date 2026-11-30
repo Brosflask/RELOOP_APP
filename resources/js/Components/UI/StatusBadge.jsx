@@ -4,8 +4,8 @@ import { labelFromValue } from '@/lib/format';
 const GROUPS = {
     waiting: ['pending', 'awaiting_payment', 'draft', 'requested', 'scheduled'],
     progress: ['paid', 'in_transit', 'processing', 'countered', 'shipped', 'assigned', 'reserved'],
-    good: ['active', 'completed', 'successful', 'received', 'accepted', 'delivered', 'available', 'verified'],
-    problem: ['failed', 'rejected', 'disputed', 'suspended'],
+    good: ['active', 'completed', 'successful', 'received', 'accepted', 'delivered', 'available', 'verified', 'approved'],
+    problem: ['failed', 'rejected', 'disputed', 'suspended', 'revoked'],
     ended: ['cancelled', 'closed', 'sold_out', 'expired', 'withdrawn', 'reversed', 'paused', 'depleted'],
 };
 

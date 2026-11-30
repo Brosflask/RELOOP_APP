@@ -4,11 +4,13 @@ import Card from '@/Components/UI/Card';
 import PageHeader from '@/Components/UI/PageHeader';
 import { Head } from '@inertiajs/react';
 import DeleteUserForm from './Partials/DeleteUserForm';
+import ProfileDetailsForm from './Partials/ProfileDetailsForm';
 import RolesForm from './Partials/RolesForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
+import VerificationSection from './Partials/VerificationSection';
 
-export default function Edit({ mustVerifyEmail, status, profile, availableRoles }) {
+export default function Edit({ mustVerifyEmail, status, profile, availableRoles, details, isBusiness, regionOptions, idTypeOptions, verifications }) {
     return (
         <AuthenticatedLayout header={<PageHeader title="Profile and roles" subtitle="Your details, your roles and your password" />}>
             <Head title="Profile" />
@@ -19,6 +21,14 @@ export default function Edit({ mustVerifyEmail, status, profile, availableRoles 
                 <Card title="Profile information">
                     <UpdateProfileInformationForm mustVerifyEmail={mustVerifyEmail} status={status} profile={profile} className="max-w-xl" />
                 </Card>
+                <Card title={isBusiness ? 'Location and business' : 'Location'}>
+                    <ProfileDetailsForm details={details} regionOptions={regionOptions} isBusiness={isBusiness} className="max-w-2xl" />
+                </Card>
+                {verifications.length > 0 && (
+                    <Card title="Verification">
+                        <VerificationSection verifications={verifications} idTypeOptions={idTypeOptions} />
+                    </Card>
+                )}
                 <Card>
                     <UpdatePasswordForm className="max-w-xl" />
                 </Card>

@@ -43,6 +43,21 @@ enum RoleName: string
         };
     }
 
+    /**
+     * Roles that need an admin to check the person's documents before the
+     * rest of the platform trusts them (they handle material or sell).
+     */
+    public function requiresVerification(): bool
+    {
+        return in_array($this, [self::Collector, self::Recycler, self::Artisan], true);
+    }
+
+    /** @return list<self> */
+    public static function verifiable(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $r) => $r->requiresVerification()));
+    }
+
     /** Roles a person may pick for themselves at registration. Admin is never self-assigned. */
     public static function selfAssignable(): array
     {

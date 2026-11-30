@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Profile;
 
+use App\Enums\GhanaRegion;
+use App\Enums\IdDocumentType;
 use App\Enums\RoleName;
+use App\Enums\VerificationStatus;
+use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -17,7 +21,8 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): Response
     {
-        $user = $request->user();
+        $user = $request->user()->load('profile');
+        $profile = $user->profile;
 
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
@@ -27,7 +32,42 @@ class ProfileController extends Controller
                 ->reject(fn (RoleName $r) => $user->hasRole($r))
                 ->map(fn (RoleName $r) => ['value' => $r->value, 'label' => $r->label()])
                 ->values(),
+            'details' => [
+                'region' => $profile?->region?->value ?? '',
+                'town' => $profile?->town ?? '',
+                'address' => $profile?->address ?? '',
+                'gps_address' => $profile?->gps_address ?? '',
+                'business_name' => $profile?->business_name ?? '',
+                'business_registration_number' => $profile?->business_registration_number ?? '',
+                'bio' => $profile?->bio ?? '',
+            ],
+            'isBusiness' => $user->hasAnyRole(RoleName::verifiable()),
+            'regionOptions' => GhanaRegion::options(),
+            'idTypeOptions' => IdDocumentType::options(),
+            'verifications' => $this->verificationsFor($user),
         ]);
+    }
+
+    /** One entry per role the user holds that needs checking, with the latest attempt. */
+    private function verificationsFor($user): array
+    {
+        return collect(RoleName::verifiable())
+            ->filter(fn (RoleName $r) => $user->hasRole($r))
+            ->map(function (RoleName $r) use ($user) {
+                $latest = $user->latestVerificationFor($r)?->load('reviewer:id,name');
+
+                return [
+                    'role' => ['value' => $r->value, 'label' => $r->label()],
+                    'latest' => $latest ? [
+                        ...AdminVerificationController::summary($latest),
+                        'reviewer' => null,   // staff names stay internal
+                        'document_url' => route('profile.verifications.document', $latest),
+                    ] : null,
+                    'can_apply' => $latest === null || in_array($latest->status, [VerificationStatus::Rejected, VerificationStatus::Revoked], true),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     public function update(ProfileUpdateRequest $request): RedirectResponse

@@ -14,7 +14,7 @@ import InputError from '@/Components/InputError';
 import AuditEntry from '@/Components/Admin/AuditEntry';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 
-export default function AdminUserShow({ person, roleOptions, history }) {
+export default function AdminUserShow({ person, roleOptions, history, profile, verifications = [] }) {
     const { errors } = usePage().props;
     const suspendForm = useForm({ reason: '' });
     const reinstateForm = useForm({ note: '' });
@@ -77,6 +77,32 @@ export default function AdminUserShow({ person, roleOptions, history }) {
                         )}
                         {roleForm.data.role === 'admin' && <p className="mt-2 text-xs text-amber-700">Admins can see every transaction and manage every account. Only give this to staff.</p>}
                     </Card>
+
+                    <Card title="Location and business">
+                        {profile ? (
+                            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                                <div><dt className="text-gray-500">Business name</dt><dd className="text-gray-900">{profile.business_name || '—'}</dd></div>
+                                <div><dt className="text-gray-500">Registration number</dt><dd className="text-gray-900">{profile.business_registration_number || '—'}</dd></div>
+                                <div><dt className="text-gray-500">Region and town</dt><dd className="text-gray-900">{[profile.town, profile.region].filter(Boolean).join(', ') || '—'}</dd></div>
+                                <div><dt className="text-gray-500">Address</dt><dd className="text-gray-900">{profile.address || '—'}{profile.gps_address ? ` (${profile.gps_address})` : ''}</dd></div>
+                            </dl>
+                        ) : <p className="text-sm text-gray-500">No details added yet.</p>}
+                    </Card>
+
+                    {verifications.length > 0 && (
+                        <Card title="Verifications" padded={false}>
+                            <ul className="divide-y divide-gray-100">
+                                {verifications.map((v) => (
+                                    <li key={v.id}>
+                                        <Link href={route('admin.verifications.show', v.id)} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm hover:bg-gray-50">
+                                            <span>{v.role.label} · {v.id_type} · sent <DateTime value={v.submitted_at} /></span>
+                                            <StatusBadge status={v.status} label={v.status_label} />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Card>
+                    )}
 
                     <Card title="History" padded={false}>
                         {history.length === 0
