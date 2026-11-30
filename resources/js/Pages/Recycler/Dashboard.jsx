@@ -1,89 +1,45 @@
+// Developer 3 page, Developer 1 home design: one next step, two numbers, a short to-do list.
 // Developer 3. Uses Developer 1's AuthenticatedLayout and Developer 4's SellerOrdersWidget.
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import Card from '@/Components/UI/Card';
-import DateTime from '@/Components/UI/DateTime';
-import EmptyState from '@/Components/UI/EmptyState';
-import PageHeader from '@/Components/UI/PageHeader';
+import { Greeting, HomePage, InboxStep, NextStep, Stats, Todo, inboxStep } from '@/Components/Home/HomeParts';
 import Quantity from '@/Components/UI/Quantity';
-import LotTable from '@/Components/Recycling/LotTable';
-import SellerOrdersWidget from '@/Components/Orders/SellerOrdersWidget';
-import { Head, Link } from '@inertiajs/react';
+import { formatQuantity } from '@/lib/format';
+import { Head } from '@inertiajs/react';
 
-function Stat({ label, children }) {
+export default function RecyclerDashboard({ stats, batches_waiting, lots, orders, inbox }) {
+    const toShip = orders.counts.paid ?? 0;
+    const firstOrder = orders.to_fulfil.find((o) => o.status === 'paid');
+    const message = inboxStep(inbox);
+    const batch = batches_waiting[0];
+
+    let step;
+    if (firstOrder) {
+        step = <NextStep label={toShip > 1 ? `${toShip} orders to send` : 'Order to send'} title={`${firstOrder.other_party.name} paid for ${firstOrder.title ?? firstOrder.code}`} detail="Send it and mark it as shipped." action={{ label: 'Open order', href: route('orders.show', firstOrder.id) }} />;
+    } else if (message) {
+        step = <InboxStep step={message} />;
+    } else if (batch) {
+        step = <NextStep label="Ready to process" title={`Batch #${batch.id} is waiting`} detail={`${formatQuantity(batch.remaining_weight_kg, 'kg')} left to process`} action={{ label: 'Process it', href: route('recycler.processing.create', { batch: batch.id }) }} />;
+    } else {
+        step = <NextStep label="Next step" title="Processed some plastic?" detail="Record it to turn it into lots you can sell." action={{ label: 'Record processing', href: route('recycler.processing.create') }} />;
+    }
+
     return (
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-            <p className="mt-1 text-2xl font-semibold text-gray-900">{children}</p>
-        </div>
-    );
-}
-
-export default function RecyclerDashboard({ stats, batches_waiting, recent_records, lots, orders }) {
-    const newRecord = (
-        <Link href={route('recycler.processing.create')} className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">
-            Record processing
-        </Link>
-    );
-
-    return (
-        <AuthenticatedLayout header={<PageHeader title="Recycler dashboard" actions={newRecord} />}>
-            <Head title="Recycler dashboard" />
-            <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                    <Stat label="In stock"><Quantity value={stats.available_kg} unit="kg" /></Stat>
-                    <Stat label="Lots in stock">{stats.lots_in_stock}</Stat>
-                    <Stat label="Processed this month"><Quantity value={stats.processed_this_month_kg} unit="kg" /></Stat>
-                    <Stat label="Loss this month">{stats.loss_rate_percent === null ? '—' : `${stats.loss_rate_percent}%`}</Stat>
-                </div>
-
-                <Card title="Batches waiting to be processed">
-                    {batches_waiting.length === 0 ? (
-                        <p className="text-sm text-gray-500">No received batches are waiting. Batches appear here once you confirm a delivery from a collector.</p>
-                    ) : (
-                        <ul className="divide-y divide-gray-100">
-                            {batches_waiting.map((b) => (
-                                <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                                    <div>
-                                        <p className="font-medium text-gray-900">Batch #{b.id}</p>
-                                        <p className="text-sm text-gray-500">
-                                            <Quantity value={b.remaining_weight_kg} /> left of <Quantity value={b.received_weight_kg} /> · received <DateTime value={b.received_at} />
-                                        </p>
-                                    </div>
-                                    <Link href={route('recycler.processing.create', { batch: b.id })} className="text-sm font-medium text-green-700 hover:underline">Process</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </Card>
-
-                <div className="grid gap-6 md:grid-cols-2">
-                    <Card title="Recent processing" actions={<Link href={route('recycler.processing.index')} className="text-sm text-green-700">All</Link>}>
-                        {recent_records.length === 0 ? (
-                            <p className="text-sm text-gray-500">Nothing recorded yet.</p>
-                        ) : (
-                            <ul className="divide-y divide-gray-100">
-                                {recent_records.map((r) => (
-                                    <li key={r.id} className="py-2">
-                                        <Link href={route('recycler.processing.show', r.id)} className="flex justify-between gap-2 text-sm hover:underline">
-                                            <span className="font-medium text-gray-900">{r.reference} · {r.process_type}</span>
-                                            <span className="text-gray-500"><Quantity value={r.input_weight_kg} /> → <Quantity value={r.output_weight_kg} /></span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </Card>
-                    <SellerOrdersWidget summary={orders} />
-                </div>
-
-                <Card title="Lots in stock" padded={false} actions={<Link href={route('lots.index')} className="text-sm text-green-700">All lots</Link>}>
-                    {lots.length === 0 ? (
-                        <div className="p-4"><EmptyState title="No lots yet" description="Record a processing run to create your first lot." action={newRecord} /></div>
-                    ) : (
-                        <LotTable lots={lots} />
-                    )}
-                </Card>
-            </div>
+        <AuthenticatedLayout>
+            <Head title="Recycler home" />
+            <HomePage>
+                <Greeting subtitle="Your plant at a glance." />
+                {step}
+                <Stats items={[
+                    { value: <Quantity value={stats.processed_this_month_kg} unit="kg" />, label: 'processed this month' },
+                    { value: <Quantity value={stats.available_kg} unit="kg" />, label: `in stock in ${stats.lots_in_stock} ${stats.lots_in_stock === 1 ? 'lot' : 'lots'}`, href: route('lots.index') },
+                ]} />
+                <Todo items={[
+                    { label: 'Orders to send', detail: 'Paid and waiting for you', count: toShip, href: route('orders.index', { tab: 'selling' }) },
+                    { label: 'Messages', detail: 'Unread', count: inbox?.count ?? 0, href: route('messages.index') },
+                    { label: 'Batches to process', detail: 'Delivered by collectors', count: batches_waiting.length, href: route('recycler.batches.index') },
+                    { label: 'Sell your material', detail: 'List lots on the marketplace', href: route('listings.index') },
+                ]} />
+            </HomePage>
         </AuthenticatedLayout>
     );
 }

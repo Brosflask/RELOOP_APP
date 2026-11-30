@@ -2,7 +2,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Card from '@/Components/UI/Card';
 import EmptyState from '@/Components/UI/EmptyState';
-import PageHeader from '@/Components/UI/PageHeader';
+import { Greeting, HomePage, NextStep, Stats, Todo } from '@/Components/Home/HomeParts';
+import { formatDate } from '@/lib/format';
 import Quantity from '@/Components/UI/Quantity';
 import SelectInput from '@/Components/UI/SelectInput';
 import StatusBadge from '@/Components/UI/StatusBadge';
@@ -14,33 +15,56 @@ import { Head, Link, router } from '@inertiajs/react';
 export default function CollectorDashboard({ available, mine, areas, filters, stats }) {
     const filterArea = (area) => router.get(route('collector.dashboard'), area ? { area } : {}, { preserveState: true, preserveScroll: true });
 
-    const actions = (
-        <>
-            <Link href={route('collector.records.index')} className="text-sm font-medium text-green-700 hover:underline">My records</Link>
-            <Link href={route('collector.batches.index')} className="text-sm font-medium text-green-700 hover:underline">My batches</Link>
-            <Link href={route('collector.records.create')} className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Record a drop-off</Link>
-        </>
-    );
+    const next = mine[0];
+    const otherJobs = mine.slice(1);
+    const when = next ? [next.preferred_date && formatDate(next.preferred_date), next.preferred_time_slot].filter(Boolean).join(', ') : '';
 
     return (
-        <AuthenticatedLayout header={<PageHeader title="Collector dashboard" actions={actions} />}>
-            <Head title="Collector dashboard" />
-            <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-                <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                    <Stat label="Collected this month"><Quantity value={stats.kg_this_month} /></Stat>
-                    <Stat label="Ready to batch">
-                        <Link href={route('collector.batches.index')} className="hover:underline"><Quantity value={stats.unbatched_kg} /></Link>
-                    </Stat>
-                    <Stat label="Waiting for households">{stats.awaiting_confirmation}</Stat>
-                    <Stat label="Disputed" warn={stats.disputed > 0}>{stats.disputed}</Stat>
-                </dl>
+        <AuthenticatedLayout>
+            <Head title="Collector home" />
+            <HomePage>
+                <Greeting subtitle={mine.length > 0 ? `You have ${mine.length} ${mine.length === 1 ? 'pickup' : 'pickups'} to do.` : 'Pick up plastic near you.'} />
 
-                <Card title="My jobs" padded={mine.length === 0}>
-                    {mine.length === 0 ? (
-                        <p className="text-sm text-gray-500">You have no jobs right now. Take one from the list below.</p>
-                    ) : (
+                {next ? (
+                    <NextStep
+                        label="Next pickup"
+                        title={[next.household?.name, next.area].filter(Boolean).join(' · ') || next.reference}
+                        detail={[when, next.items.map((i) => i.material_label).join(', ')].filter(Boolean).join(' · ')}
+                        action={next.contact_phone ? { label: 'Call', href: `tel:${next.contact_phone}`, external: true } : { label: 'Open', href: route('collections.show', next.id) }}
+                        secondary={next.contact_phone ? { label: 'Open', href: route('collections.show', next.id) } : undefined}
+                    />
+                ) : available.length > 0 ? (
+                    <NextStep
+                        label="Pickups near you"
+                        title={`${available.length} ${available.length === 1 ? 'household is' : 'households are'} waiting`}
+                        detail="Take a pickup from the list below."
+                        action={{ label: 'See pickups', href: '#waiting', external: true }}
+                    />
+                ) : (
+                    <NextStep
+                        label="Next step"
+                        title="Collected plastic?"
+                        detail="Weigh it and record it so the household can confirm."
+                        action={{ label: 'Record a drop-off', href: route('collector.records.create') }}
+                    />
+                )}
+
+                <Stats items={[
+                    { value: <Quantity value={stats.kg_this_month} />, label: 'collected this month' },
+                    { value: <Quantity value={stats.unbatched_kg} />, label: 'ready for the recycler', href: route('collector.batches.index') },
+                ]} />
+
+                <Todo items={[
+                    { label: 'Disputed weights', detail: 'A household disagreed with a weight', count: stats.disputed, warn: true, href: route('collector.records.index') },
+                    { label: 'Waiting for households', detail: 'Weights they still need to confirm', count: stats.awaiting_confirmation, href: route('collector.records.index') },
+                    { label: 'Take plastic to a recycler', detail: 'Group your records into a batch', count: Number(stats.unbatched_kg) > 0 ? undefined : 0, href: route('collector.batches.index') },
+                ]} empty="Nothing waiting. Take a pickup below." />
+
+                {otherJobs.length > 0 && (
+                <Card title="Your other pickups" padded={false}>
+                    {(
                         <ul className="divide-y divide-gray-100">
-                            {mine.map((job) => (
+                            {otherJobs.map((job) => (
                                 <li key={job.id}>
                                     <Link href={route('collections.show', job.id)} className="flex flex-wrap items-start justify-between gap-3 px-4 py-4 hover:bg-gray-50 sm:px-6">
                                         <JobSummary job={job} />
@@ -51,7 +75,9 @@ export default function CollectorDashboard({ available, mine, areas, filters, st
                         </ul>
                     )}
                 </Card>
+                )}
 
+                <div id="waiting" className="scroll-mt-4" />
                 <Card title="Pickups waiting for a collector" padded={false}
                     actions={areas.length > 0 && (
                         <SelectInput aria-label="Filter by area" className="text-sm" placeholder="All areas" value={filters.area ?? ''}
@@ -73,17 +99,8 @@ export default function CollectorDashboard({ available, mine, areas, filters, st
                         </ul>
                     )}
                 </Card>
-            </div>
+            </HomePage>
         </AuthenticatedLayout>
-    );
-}
-
-function Stat({ label, children, warn = false }) {
-    return (
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-            <dt className="text-sm text-gray-500">{label}</dt>
-            <dd className={`mt-1 text-2xl font-semibold ${warn ? 'text-red-600' : 'text-gray-900'}`}>{children}</dd>
-        </div>
     );
 }
 

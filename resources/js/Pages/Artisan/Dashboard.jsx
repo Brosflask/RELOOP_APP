@@ -1,49 +1,50 @@
-// Developer 3. Uses Developer 4's SellerOrdersWidget.
+// Developer 3 page, Developer 1 home design: one next step, two numbers, a short to-do list, your products.
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import Card from '@/Components/UI/Card';
-import EmptyState from '@/Components/UI/EmptyState';
-import PageHeader from '@/Components/UI/PageHeader';
+import { Greeting, HomePage, HomeSection, InboxStep, NextStep, Stats, Todo, inboxStep } from '@/Components/Home/HomeParts';
 import ListingCard from '@/Components/Marketplace/ListingCard';
-import LotTable from '@/Components/Recycling/LotTable';
-import SellerOrdersWidget from '@/Components/Orders/SellerOrdersWidget';
 import { Head, Link } from '@inertiajs/react';
 
-export default function ArtisanDashboard({ stats, products, lots, orders }) {
-    const newProduct = (
-        <Link href={route('listings.create', { type: 'finished_product' })} className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">List a product</Link>
-    );
+export default function ArtisanDashboard({ stats, products, orders, inbox }) {
+    const toShip = orders.counts.paid ?? 0;
+    const firstOrder = orders.to_fulfil.find((o) => o.status === 'paid');
+    const message = inboxStep(inbox);
+    const newProduct = route('listings.create', { type: 'finished_product' });
+
+    let step;
+    if (firstOrder) {
+        step = <NextStep label={toShip > 1 ? `${toShip} orders to send` : 'Order to send'} title={`${firstOrder.other_party.name} paid for ${firstOrder.title ?? firstOrder.code}`} detail="Send it and mark it as shipped." action={{ label: 'Open order', href: route('orders.show', firstOrder.id) }} />;
+    } else if (message) {
+        step = <InboxStep step={message} />;
+    } else if (stats.active_products === 0) {
+        step = <NextStep label="Next step" title="Show people what you make" detail="List a product and link it to the recycled material you used." action={{ label: 'List a product', href: newProduct }} />;
+    } else {
+        step = <NextStep label="Next step" title="Made something new?" detail="Every product shows buyers the journey of its plastic." action={{ label: 'List a product', href: newProduct }} />;
+    }
 
     return (
-        <AuthenticatedLayout header={<PageHeader title="Artisan dashboard" actions={newProduct} />}>
-            <Head title="Artisan dashboard" />
-            <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-                <div className="grid grid-cols-3 gap-3">
-                    {[['Live products', stats.active_products], ['Drafts', stats.draft_products], ['Material lots', stats.material_lots]].map(([label, value]) => (
-                        <div key={label} className="rounded-lg bg-white p-4 shadow-sm">
-                            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-                            <p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p>
+        <AuthenticatedLayout>
+            <Head title="Artisan home" />
+            <HomePage>
+                <Greeting />
+                {step}
+                <Stats items={[
+                    { value: stats.active_products, label: stats.active_products === 1 ? 'product for sale' : 'products for sale', href: route('listings.index') },
+                    { value: orders.counts.completed ?? 0, label: 'orders completed', href: route('orders.index', { tab: 'selling' }) },
+                ]} />
+                <Todo items={[
+                    { label: 'Orders to send', detail: 'Paid and waiting for you', count: toShip, href: route('orders.index', { tab: 'selling' }) },
+                    { label: 'Messages', detail: 'Unread', count: inbox?.count ?? 0, href: route('messages.index') },
+                    { label: 'Drafts to finish', detail: 'Products not yet for sale', count: stats.draft_products, href: route('listings.index') },
+                    { label: 'Buy raw material', detail: 'Flakes and pellets from recyclers', href: route('marketplace.index', { type: 'raw_material' }) },
+                ]} />
+                {products.length > 0 && (
+                    <HomeSection title="Your products" action={<Link href={route('listings.index')} className="inline-flex min-h-10 items-center text-sm font-semibold text-green-700">See all</Link>}>
+                        <div className="grid grid-cols-2 gap-3">
+                            {products.slice(0, 4).map((p) => <ListingCard key={p.id} listing={p} href={route('listings.edit', p.id)} />)}
                         </div>
-                    ))}
-                </div>
-
-                <div className="grid gap-6 md:grid-cols-2">
-                    <SellerOrdersWidget summary={orders} />
-                    <Card title="Raw material you bought" padded={false}
-                        actions={<Link href={route('marketplace.index', { type: 'raw_material' })} className="text-sm text-green-700">Buy material</Link>}>
-                        {lots.length === 0 ? <p className="p-4 text-sm text-gray-500">Lots you buy on the marketplace appear here once paid.</p> : <LotTable lots={lots} />}
-                    </Card>
-                </div>
-
-                <Card title="Your products" actions={<Link href={route('listings.index')} className="text-sm text-green-700">All listings</Link>}>
-                    {products.length === 0 ? (
-                        <EmptyState title="No products yet" description="List something you made, and link it to the lots you used." action={newProduct} />
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {products.map((p) => <ListingCard key={p.id} listing={p} href={route('listings.edit', p.id)} />)}
-                        </div>
-                    )}
-                </Card>
-            </div>
+                    </HomeSection>
+                )}
+            </HomePage>
         </AuthenticatedLayout>
     );
 }

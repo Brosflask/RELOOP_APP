@@ -1,40 +1,57 @@
 // Developer 2. A household's pickup requests.
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import EmptyState from '@/Components/UI/EmptyState';
-import PageHeader from '@/Components/UI/PageHeader';
 import Pagination from '@/Components/UI/Pagination';
 import Quantity from '@/Components/UI/Quantity';
 import StatusBadge from '@/Components/UI/StatusBadge';
 import MaterialChips from '@/Components/Collection/MaterialChips';
 import PickupWhen from '@/Components/Collection/PickupWhen';
+import { CommunityProduct, Greeting, HomePage, HomeSection, NextStep, Stats } from '@/Components/Home/HomeParts';
+import { formatQuantity } from '@/lib/format';
 import { Head, Link } from '@inertiajs/react';
 
-export default function HouseholdCollectionsIndex({ requests, open_count, kg_collected }) {
+// Also the household's home page (Developer 1 design: one next step, two numbers, then the list).
+export default function HouseholdCollectionsIndex({ requests, open_count, kg_collected, to_confirm, community_product }) {
     const newRequest = (
         <Link href={route('household.collections.create')} className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">
             Request a pickup
         </Link>
     );
+    const confirm = to_confirm?.first;
 
     return (
-        <AuthenticatedLayout header={<PageHeader title="My pickups" actions={newRequest} />}>
+        <AuthenticatedLayout>
             <Head title="My pickups" />
-            <div className="mx-auto max-w-5xl space-y-4 px-4 py-6">
-                <dl className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-lg bg-white p-4 shadow-sm">
-                        <dt className="text-sm text-gray-500">Open requests</dt>
-                        <dd className="mt-1 text-2xl font-semibold text-gray-900">{open_count}</dd>
-                    </div>
-                    <div className="rounded-lg bg-white p-4 shadow-sm">
-                        <dt className="text-sm text-gray-500">Plastic you have recycled</dt>
-                        <dd className="mt-1 text-2xl font-semibold text-green-700"><Quantity value={kg_collected} /></dd>
-                    </div>
-                </dl>
+            <HomePage>
+                <Greeting subtitle={Number(kg_collected) > 0 ? `You have recycled ${formatQuantity(kg_collected, 'kg')} so far.` : 'Every bottle you recycle gets a second life.'} />
+
+                {confirm ? (
+                    <NextStep
+                        label={to_confirm.count > 1 ? `${to_confirm.count} weights to check` : 'Please check'}
+                        title={`${confirm.collector ?? 'Your collector'} weighed ${formatQuantity(confirm.weight_kg, 'kg')} of ${confirm.material}`}
+                        detail="Is that right? Confirm it so it counts towards your total."
+                        action={{ label: 'Check it', href: route('collections.show', confirm.request_id) }}
+                    />
+                ) : (
+                    <NextStep
+                        label="Next step"
+                        title="Got plastic at home?"
+                        detail="A collector comes to your door to pick it up."
+                        action={{ label: 'Request a pickup', href: route('household.collections.create') }}
+                    />
+                )}
+
+                <Stats items={[
+                    { value: <Quantity value={kg_collected} />, label: 'recycled by you' },
+                    { value: open_count, label: open_count === 1 ? 'pickup on the way' : 'pickups on the way' },
+                ]} />
+
+                <HomeSection title="Your pickups">
 
                 {requests.data.length === 0 ? (
                     <EmptyState title="No pickups yet" description="Tell us which plastics you have and when to come, and a nearby collector will pick them up." action={newRequest} />
                 ) : (
-                    <ul className="divide-y divide-gray-100 overflow-hidden rounded-lg bg-white shadow-sm">
+                    <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl bg-white shadow-sm">
                         {requests.data.map((r) => (
                             <li key={r.id}>
                                 <Link href={route('collections.show', r.id)} className="flex flex-wrap items-start justify-between gap-3 px-4 py-4 hover:bg-gray-50 sm:px-6">
@@ -54,7 +71,10 @@ export default function HouseholdCollectionsIndex({ requests, open_count, kg_col
                     </ul>
                 )}
                 <Pagination links={requests.links} />
-            </div>
+                </HomeSection>
+
+                <CommunityProduct product={community_product} />
+            </HomePage>
         </AuthenticatedLayout>
     );
 }
