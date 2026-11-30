@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Community\CommunityController;
+use App\Http\Controllers\Community\JourneyController;
+use App\Http\Controllers\Community\PersonController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Profile\ProfileDetailsController;
@@ -16,11 +19,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', WelcomeController::class)->name('home');
 
+// Public: a maker's or recycler's page, and a product's journey told as stories.
+Route::get('/people/{user}', PersonController::class)->name('people.show');
+Route::get('/trace/listings/{listing}/journey', JourneyController::class)->name('trace.journey');
+
 Route::middleware('auth')->group(function () {
     // Sends each user to the dashboard of the role they are using now.
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::post('/roles/switch', RoleSwitchController::class)->name('roles.switch');
+
+    Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
+    Route::post('/community/cheers', [CommunityController::class, 'cheer'])->middleware('throttle:60,1')->name('community.cheer');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

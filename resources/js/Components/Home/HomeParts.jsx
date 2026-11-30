@@ -137,8 +137,8 @@ export function HomeSection({ title, action, children }) {
 export function CommunityProduct({ product }) {
     if (!product) return null;
     return (
-        <HomeSection title="From the community">
-            <Link href={route('marketplace.show', product.id)} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm hover:ring-1 hover:ring-green-600">
+        <HomeSection title="From the community" action={<Link href={route('community.index')} className="inline-flex min-h-10 items-center text-sm font-semibold text-green-700">See all</Link>}>
+            <Link href={route('trace.journey', product.id)} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm hover:ring-1 hover:ring-green-600">
                 {product.image_url ? (
                     <img src={product.image_url} alt="" loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
                 ) : (
@@ -146,7 +146,7 @@ export function CommunityProduct({ product }) {
                 )}
                 <span className="min-w-0 flex-1 text-sm leading-snug text-gray-700">
                     <strong className="text-gray-900">{product.seller?.name ?? 'A maker'}</strong> made <strong className="text-gray-900">{product.title}</strong> from recycled plastic.
-                    <span className="mt-0.5 block font-semibold text-green-700">See it</span>
+                    <span className="mt-0.5 block font-semibold text-green-700">See its journey</span>
                 </span>
             </Link>
         </HomeSection>
