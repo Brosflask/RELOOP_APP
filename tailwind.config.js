@@ -13,7 +13,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                // The phone's own font (Roboto on Android, San Francisco on iPhone): no download.
+                sans: defaultTheme.fontFamily.sans,
             },
         },
     },
