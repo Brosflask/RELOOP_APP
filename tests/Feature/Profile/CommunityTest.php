@@ -24,6 +24,7 @@ class CommunityTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
+        Storage::fake('public');
         $this->seed(RoleSeeder::class);
         User::factory()->create()->assignRole(RoleName::Admin);
         $this->seed(DemoDataSeeder::class);

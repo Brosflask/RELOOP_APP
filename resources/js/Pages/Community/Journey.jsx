@@ -1,5 +1,6 @@
 // Developer 1: a product's journey as tap-through stories (tap right for next, left for back).
 // Data comes from JourneyController, which reads Developer 2's traceability records.
+import Avatar from '@/Components/UI/Avatar';
 import Icon from '@/Components/UI/Icon';
 import Money from '@/Components/UI/Money';
 import { Head, Link } from '@inertiajs/react';
@@ -40,8 +41,8 @@ export default function Journey({ listing, maker, steps, more_sources }) {
                 </div>
 
                 <header className="flex items-center gap-3 px-4 py-3">
-                    <Link href={route('people.show', maker.id)} className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-extrabold text-green-800">
-                        {maker.name.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase()}
+                    <Link href={route('people.show', maker.id)} aria-label={maker.name}>
+                        <Avatar name={maker.name} src={maker.avatar_url} className="h-9 w-9 text-xs" tone="bg-white text-green-800" />
                     </Link>
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold">{listing.title}</p>

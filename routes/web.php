@@ -4,6 +4,7 @@ use App\Http\Controllers\Community\CommunityController;
 use App\Http\Controllers\Community\JourneyController;
 use App\Http\Controllers\Community\PersonController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Profile\ProfileDetailsController;
 use App\Http\Controllers\Profile\ProfileRoleController;
@@ -37,6 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/roles', [ProfileRoleController::class, 'store'])->name('profile.roles.store');
     Route::patch('/profile/details', ProfileDetailsController::class)->name('profile.details.update');
+    Route::post('/profile/avatar', [AvatarController::class, 'store'])->middleware('throttle:10,1')->name('profile.avatar.store');
+    Route::delete('/profile/avatar', [AvatarController::class, 'destroy'])->name('profile.avatar.destroy');
     Route::post('/profile/verifications', [VerificationController::class, 'store'])->middleware('throttle:10,1')->name('profile.verifications.store');
     Route::get('/profile/verifications/{verification}/document', [VerificationController::class, 'document'])->name('profile.verifications.document');
 });

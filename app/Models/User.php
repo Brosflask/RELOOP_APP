@@ -113,7 +113,18 @@ class User extends Authenticatable implements MustVerifyEmail
     protected static function booted(): void
     {
         // Rows go by cascade; the uploaded ID documents must go too.
-        static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory("verifications/{$user->id}"));
+        static::deleted(function (User $user) {
+            Storage::disk('local')->deleteDirectory("verifications/{$user->id}");
+            if ($user->avatar_path) {
+                Storage::disk('public')->delete($user->avatar_path);
+            }
+        });
+    }
+
+    /** Public URL of the profile picture, or null (the app then shows initials). */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null;
     }
 
     public function profile(): HasOne

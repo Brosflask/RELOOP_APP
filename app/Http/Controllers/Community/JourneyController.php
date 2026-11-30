@@ -29,7 +29,7 @@ class JourneyController extends Controller
 
         return Inertia::render('Community/Journey', [
             'listing' => ListingPresenter::card($listing),
-            'maker' => ['id' => $listing->seller_id, 'name' => CommunityFeed::displayName($listing->seller), 'town' => $listing->seller?->profile?->town],
+            'maker' => ['id' => $listing->seller_id, 'name' => CommunityFeed::displayName($listing->seller), 'town' => $listing->seller?->profile?->town, 'avatar_url' => $listing->seller?->avatarUrl()],
             'steps' => $this->steps($listing, $traces[0] ?? null),
             'more_sources' => max(count($traces) - 1, 0),
         ]);

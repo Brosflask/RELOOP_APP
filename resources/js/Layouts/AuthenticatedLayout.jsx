@@ -3,6 +3,7 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
+import Avatar from '@/Components/UI/Avatar';
 import FlashMessages from '@/Components/UI/FlashMessages';
 import Icon from '@/Components/UI/Icon';
 import InstallAppButton from '@/Components/UI/InstallAppButton';
@@ -50,9 +51,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             <Dropdown>
                                 <Dropdown.Trigger>
                                     <button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-sm font-medium text-gray-600 transition hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-600">
-                                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-700" aria-hidden="true">
-                                            {initials(user.name)}
-                                        </span>
+                                        <Avatar name={user.name} src={user.avatar_url} className="h-8 w-8 text-xs" tone="bg-gray-100 text-gray-700" />
                                         <span className="max-w-32 truncate">{user.name}</span>
                                         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                             <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -112,7 +111,7 @@ export default function AuthenticatedLayout({ header, children }) {
 
             <main>{children}</main>
 
-            <BottomTabs role={role} onOpen={setSheet} active={sheet} />
+            <BottomTabs role={role} user={user} onOpen={setSheet} active={sheet} />
             {sheet === 'create' && <CreateSheet role={role} onClose={closeSheet} />}
             {sheet === 'menu' && <MenuSheet user={user} menu={menu} onClose={closeSheet} />}
         </div>
@@ -120,7 +119,7 @@ export default function AuthenticatedLayout({ header, children }) {
 }
 
 /** Phone bottom tab bar. Same five places for every role; admin has no + button. */
-function BottomTabs({ role, onOpen, active }) {
+function BottomTabs({ role, user, onOpen, active }) {
     const tabs = role === 'admin'
         ? [
             { label: 'Home', icon: 'home', route: 'admin.home', current: 'admin.home' },
@@ -161,7 +160,10 @@ function BottomTabs({ role, onOpen, active }) {
                                 </button>
                             ) : (
                                 <Link href={route(tab.route)} aria-current={isCurrent ? 'page' : undefined} className={cls}>
-                                    <Icon name={tab.icon} />{tab.label}
+                                    {tab.icon === 'user' && user.avatar_url
+                                        ? <img src={user.avatar_url} alt="" className={`h-6 w-6 rounded-full object-cover ${isCurrent ? 'ring-2 ring-green-700' : ''}`} />
+                                        : <Icon name={tab.icon} />}
+                                    {tab.label}
                                 </Link>
                             )}
                         </li>
@@ -255,10 +257,6 @@ function MenuSheet({ user, menu, onClose }) {
             </div>
         </Sheet>
     );
-}
-
-function initials(name = '') {
-    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 }
 
 function GuestShell({ header, children }) {

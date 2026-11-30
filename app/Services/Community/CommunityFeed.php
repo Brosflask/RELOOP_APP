@@ -82,7 +82,8 @@ class CommunityFeed
                     'type' => 'pickup',
                     'id' => (int) $requestId,
                     'at' => $records->max('confirmed_at')?->toIso8601String(),
-                    'actor' => ['name' => self::firstName($first->household), 'subtitle' => $first->collectionRequest?->area, 'user_id' => null],
+                    // Households: no picture and no link in the public-ish feed (privacy).
+                    'actor' => ['name' => self::firstName($first->household), 'subtitle' => $first->collectionRequest?->area, 'user_id' => null, 'avatar_url' => null],
                     'weight_kg' => Money::quantity($kg),
                     'materials' => $records->map(fn ($r) => ['label' => $r->material_type->label(), 'weight_kg' => (string) $r->actual_weight_kg])->values()->all(),
                     'collector' => self::firstName($first->collector),
@@ -103,7 +104,7 @@ class CommunityFeed
                 'type' => 'recycling',
                 'id' => $r->id,
                 'at' => $r->processed_at?->toIso8601String(),
-                'actor' => ['name' => self::displayName($r->recycler), 'subtitle' => $r->recycler?->profile?->town, 'user_id' => $r->recycler_id],
+                'actor' => ['name' => self::displayName($r->recycler), 'subtitle' => $r->recycler?->profile?->town, 'user_id' => $r->recycler_id, 'avatar_url' => $r->recycler?->avatarUrl()],
                 'process_type' => $r->process_type,
                 'input_kg' => Money::quantity((string) $r->input_weight_kg),
                 'output_kg' => Money::quantity((string) $r->output_weight_kg),
@@ -125,7 +126,7 @@ class CommunityFeed
                 'type' => 'product',
                 'id' => $l->id,
                 'at' => $l->published_at->toIso8601String(),
-                'actor' => ['name' => self::displayName($l->seller), 'subtitle' => $l->seller?->profile?->town ?? $l->location, 'user_id' => $l->seller_id],
+                'actor' => ['name' => self::displayName($l->seller), 'subtitle' => $l->seller?->profile?->town ?? $l->location, 'user_id' => $l->seller_id, 'avatar_url' => $l->seller?->avatarUrl()],
                 'listing' => ListingPresenter::card($l),
             ]);
     }

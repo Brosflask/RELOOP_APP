@@ -1,5 +1,5 @@
 // Developer 1: public page of a maker or recycler. Kept short: who, checked or not, impact, products.
-import { initials } from '@/Components/Home/HomeParts';
+import Avatar from '@/Components/UI/Avatar';
 import ListingCard from '@/Components/Marketplace/ListingCard';
 import EmptyState from '@/Components/UI/EmptyState';
 import Icon from '@/Components/UI/Icon';
@@ -17,7 +17,7 @@ export default function Person({ person, stats, badges, listings }) {
                 <div className="h-28 bg-gradient-to-r from-green-700 via-lime-600 to-yellow-400 sm:rounded-t-2xl" />
                 <section className="bg-white px-4 pb-5 shadow-sm sm:rounded-b-2xl">
                     <div className="-mt-10 flex items-end justify-between gap-3">
-                        <span className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-green-700 text-2xl font-extrabold text-white">{initials(person.name)}</span>
+                        <Avatar name={person.name} src={person.avatar_url} className="h-20 w-20 border-4 border-white text-2xl" />
                         <a href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer" className="mb-1 flex min-h-11 items-center gap-2 rounded-xl border border-gray-300 px-4 text-sm font-bold text-gray-800 hover:bg-gray-50">
                             <Icon name="share" className="h-5 w-5" />Share
                         </a>

@@ -49,6 +49,7 @@ class PersonController extends Controller
             'person' => [
                 'id' => $user->id,
                 'name' => CommunityFeed::displayName($user),
+                'avatar_url' => $user->avatarUrl(),
                 'role' => $role->value,
                 'role_label' => $role === RoleName::Artisan ? 'Maker' : 'Recycler',
                 'place' => collect([$user->profile?->town, $user->profile?->region?->label()])->filter()->join(', ') ?: null,

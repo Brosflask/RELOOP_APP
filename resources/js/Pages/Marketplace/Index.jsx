@@ -34,13 +34,22 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
 
     const setField = (k) => (e) => setText((t) => ({ ...t, [k]: e.target.value }));
     const hasFilters = Object.entries(filters).some(([k, v]) => k !== 'sort' && v);
+    // Phones: only search shows until "Filters" is tapped, so products are on the first screen.
+    const [showFilters, setShowFilters] = useState(false);
 
     return (
         <MarketplaceShell header={<PageHeader title="Marketplace" subtitle="Recycled plastic and products made from it, traceable to where it was collected" />}>
             <Head title="Marketplace" />
             <div className="mx-auto max-w-7xl gap-6 px-4 py-6 lg:grid lg:grid-cols-[16rem_1fr]">
-                <aside className="mb-6 space-y-4 rounded-lg bg-white p-4 shadow-sm lg:mb-0 lg:self-start">
-                    <TextInput type="search" aria-label="Search" placeholder="Search listings" className="block w-full" value={text.q} onChange={setField('q')} />
+                <aside className="mb-4 space-y-4 rounded-2xl bg-white p-4 shadow-sm lg:mb-0 lg:self-start">
+                    <div className="flex gap-2">
+                        <TextInput type="search" aria-label="Search" placeholder="Search listings" className="block w-full" value={text.q} onChange={setField('q')} />
+                        <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}
+                            className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-gray-300 px-3 text-sm font-semibold text-gray-700 lg:hidden">
+                            Filters{hasFilters ? ' •' : ''}
+                        </button>
+                    </div>
+                    <div className={`${showFilters ? 'block' : 'hidden'} space-y-4 lg:block`}>
                     <div>
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Type</p>
                         <SelectInput aria-label="Type" value={filters.type ?? ''} placeholder="Everything" options={types} onChange={(e) => go({ type: e.target.value, category: filters.category })} />
@@ -72,6 +81,7 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                             Clear filters
                         </button>
                     )}
+                    </div>
                 </aside>
 
                 <section className="min-w-0 space-y-4">
@@ -83,7 +93,7 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                         <EmptyState title={hasFilters ? 'Nothing matches these filters' : 'No listings yet'}
                             description={hasFilters ? 'Try a wider price range or another plastic type.' : 'Recyclers and artisans will list their material and products here.'} />
                     ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
                             {listings.data.map((l) => <ListingCard key={l.id} listing={l} />)}
                         </div>
                     )}

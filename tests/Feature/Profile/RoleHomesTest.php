@@ -24,6 +24,7 @@ class RoleHomesTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
+        Storage::fake('public');
         $this->seed(RoleSeeder::class);
         $this->admin = User::factory()->create();
         $this->admin->assignRole(RoleName::Admin);

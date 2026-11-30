@@ -1,7 +1,7 @@
 // Developer 1: one post in the community feed. Posts come from App\Services\Community\CommunityFeed.
 import Icon from '@/Components/UI/Icon';
 import Money from '@/Components/UI/Money';
-import { initials } from '@/Components/Home/HomeParts';
+import Avatar from '@/Components/UI/Avatar';
 import { formatQuantity } from '@/lib/format';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -15,9 +15,7 @@ export default function FeedPost({ post }) {
     return (
         <article className="overflow-hidden rounded-2xl bg-white shadow-sm">
             <header className="flex items-center gap-3 px-4 pt-4">
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${post.type === 'pickup' ? 'bg-amber-100 text-amber-800' : 'bg-green-700 text-white'}`}>
-                    {initials(actor.name ?? '?')}
-                </span>
+                <Avatar name={actor.name ?? '?'} src={actor.avatar_url} className="h-10 w-10 text-sm" tone={post.type === 'pickup' ? 'bg-amber-100 text-amber-800' : 'bg-green-700 text-white'} />
                 <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-bold text-gray-900">{name}</p>
                     <p className="truncate text-xs text-gray-500">{[typeLabel(post.type), actor.subtitle, timeAgo(post.at)].filter(Boolean).join(' · ')}</p>
