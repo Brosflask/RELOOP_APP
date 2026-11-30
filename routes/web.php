@@ -1,0 +1,36 @@
+<?php
+
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Profile\ProfileController;
+use App\Http\Controllers\Profile\ProfileRoleController;
+use App\Http\Controllers\Profile\RoleSwitchController;
+use App\Http\Controllers\WelcomeController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Developer 1: home, dashboard redirect, profile and role switching.
+| Every module keeps its own route file, required at the bottom.
+*/
+
+Route::get('/', WelcomeController::class)->name('home');
+
+Route::middleware('auth')->group(function () {
+    // Sends each user to the dashboard of the role they are using now.
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::post('/roles/switch', RoleSwitchController::class)->name('roles.switch');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/roles', [ProfileRoleController::class, 'store'])->name('profile.roles.store');
+});
+
+require __DIR__.'/auth.php';
+require __DIR__.'/collection.php';     // Developer 2
+require __DIR__.'/traceability.php';   // Developer 2
+require __DIR__.'/recycling.php';      // Developer 3
+require __DIR__.'/marketplace.php';    // Developer 3
+require __DIR__.'/orders.php';         // Developer 4
+require __DIR__.'/payments.php';       // Developer 4
+require __DIR__.'/admin.php';          // Developer 1 + Developer 4 sections
