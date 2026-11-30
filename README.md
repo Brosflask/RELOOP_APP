@@ -6,6 +6,10 @@ Laravel 12 · Inertia · React · Tailwind · MySQL
 
 ## Run it locally
 
+**On Windows with XAMPP:** follow [docs/local-setup-windows.md](docs/local-setup-windows.md).
+
+On macOS or Linux:
+
 ```bash
 composer install
 npm install && npm run build
