@@ -247,7 +247,12 @@ class DemoDataSeeder extends Seeder
         $listings->addImages($raw, [$this->demoImage('pet-flakes.jpg')]);
         $avatars = app(AvatarService::class);
         foreach (['household' => 'avatar-ama.jpg', 'collector' => 'avatar-kwame.jpg', 'buyer' => 'avatar-yaw.jpg', 'artisan' => 'avatar-abena-weaves.jpg', 'recycler' => 'avatar-accra-plastics.jpg'] as $key => $file) {
-            $avatars->set($p[$key], $this->demoImage($file));
+            try {
+                $avatars->set($p[$key], $this->demoImage($file));
+            } catch (\Throwable $e) {
+                // Pictures are a nice-to-have: never stop the demo data because of one.
+                $this->command?->warn("Skipped profile picture {$file}: {$e->getMessage()}");
+            }
         }
     }
 

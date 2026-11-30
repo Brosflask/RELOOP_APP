@@ -19,9 +19,18 @@ class AvatarService
 
     public function set(User $user, UploadedFile $file): void
     {
-        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
-        if ($source === false) {
+        $info = @getimagesize($file->getRealPath());
+        if (! $info || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
             throw new BusinessRuleException('We could not read that picture. Try a JPG or PNG photo.', 'avatar');
+        }
+
+        $source = $this->canResize($info[2]) ? @imagecreatefromstring((string) file_get_contents($file->getRealPath())) : false;
+        if ($source === false) {
+            // This PHP has no GD support for the format (common on some Windows installs):
+            // keep the picture as it is rather than failing. The page shows it cropped to a circle.
+            $this->store($user, (string) file_get_contents($file->getRealPath()), image_type_to_extension($info[2], false));
+
+            return;
         }
 
         $source = $this->upright($source, $file);
@@ -39,8 +48,14 @@ class AvatarService
         imagedestroy($source);
         imagedestroy($square);
 
-        $path = "avatars/{$user->id}-".Str::random(10).'.jpg';
-        Storage::disk('public')->put($path, $jpeg);
+        $this->store($user, $jpeg, 'jpg');
+    }
+
+    private function store(User $user, string $contents, string $extension): void
+    {
+        $extension = $extension === 'jpeg' ? 'jpg' : $extension;
+        $path = "avatars/{$user->id}-".Str::random(10).".{$extension}";
+        Storage::disk('public')->put($path, $contents);
 
         $old = $user->avatar_path;
         $user->forceFill(['avatar_path' => $path])->save();
@@ -55,6 +70,21 @@ class AvatarService
             Storage::disk('public')->delete($user->avatar_path);
             $user->forceFill(['avatar_path' => null])->save();
         }
+    }
+
+    /** Whether this PHP's GD can open the format (Windows builds sometimes lack JPEG or WebP). */
+    private function canResize(int $type): bool
+    {
+        if (! function_exists('imagecreatefromstring')) {
+            return false;
+        }
+
+        return match ($type) {
+            IMAGETYPE_JPEG => (bool) (imagetypes() & IMG_JPG) && function_exists('imagejpeg'),
+            IMAGETYPE_PNG => (bool) (imagetypes() & IMG_PNG) && function_exists('imagejpeg'),
+            IMAGETYPE_WEBP => (bool) (imagetypes() & IMG_WEBP) && function_exists('imagejpeg'),
+            default => false,
+        };
     }
 
     /** Phone photos are often stored sideways with an EXIF note; turn them upright. */
