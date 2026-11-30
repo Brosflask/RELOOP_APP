@@ -69,7 +69,7 @@ export default function MarketplaceShow({ listing, traceability, can }) {
                         <Card>
                             <p className="text-xs font-medium uppercase tracking-wide text-green-700">{listing.listing_type_label}{listing.subtitle ? ` · ${listing.subtitle}` : ''}</p>
                             <h1 className="mt-1 text-2xl font-semibold text-gray-900">{listing.title}</h1>
-                            <p className="mt-1 text-sm text-gray-500">Sold by {listing.seller?.name}{listing.location ? ` · ${listing.location}` : ''}{listing.product_condition ? ` · ${listing.product_condition}` : ''}</p>
+                            <p className="mt-1 text-sm text-gray-500">Sold by {listing.seller ? <Link href={route('people.show', listing.seller.id)} className="font-semibold text-green-700 hover:underline">{listing.seller.name}</Link> : null}{listing.location ? ` · ${listing.location}` : ''}{listing.product_condition ? ` · ${listing.product_condition}` : ''}</p>
                             {listing.description && <p className="mt-4 whitespace-pre-line text-gray-700">{listing.description}</p>}
                         </Card>
 
@@ -77,7 +77,10 @@ export default function MarketplaceShow({ listing, traceability, can }) {
                             {traceability.length === 0 ? (
                                 <p className="text-sm text-gray-500">The seller hasn’t linked this listing to a material lot yet.</p>
                             ) : (
-                                <ul className="space-y-3">{traceability.map((t, i) => <Origin key={i} item={t} />)}</ul>
+                                <>
+                                    <Link href={route('trace.journey', listing.id)} className="mb-4 flex min-h-12 items-center justify-center rounded-xl bg-green-700 text-sm font-bold text-white hover:bg-green-800">See its journey</Link>
+                                    <ul className="space-y-3">{traceability.map((t, i) => <Origin key={i} item={t} />)}</ul>
+                                </>
                             )}
                         </Card>
                     </div>

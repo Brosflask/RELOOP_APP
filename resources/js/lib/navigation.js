@@ -4,17 +4,20 @@
 export const roleMenus = {
     household: [
         { label: 'My pickups', route: 'household.collections.index' },
+        { label: 'Community', route: 'community.index' },
         { label: 'Request a pickup', route: 'household.collections.create' },
         { label: 'Marketplace', route: 'marketplace.index' },
         { label: 'Messages', route: 'messages.index' },
     ],
     collector: [
         { label: 'Dashboard', route: 'collector.dashboard' },
+        { label: 'Community', route: 'community.index' },
         { label: 'Collections', route: 'collector.records.index' },
         { label: 'Batches', route: 'collector.batches.index' },
     ],
     recycler: [
         { label: 'Dashboard', route: 'recycler.dashboard' },
+        { label: 'Community', route: 'community.index' },
         { label: 'Incoming batches', route: 'recycler.batches.index' },
         { label: 'Processing', route: 'recycler.processing.index' },
         { label: 'Lots', route: 'lots.index' },
@@ -24,6 +27,7 @@ export const roleMenus = {
     ],
     artisan: [
         { label: 'Dashboard', route: 'artisan.dashboard' },
+        { label: 'Community', route: 'community.index' },
         { label: 'My listings', route: 'listings.index' },
         { label: 'Marketplace', route: 'marketplace.index' },
         { label: 'Orders', route: 'orders.index' },
@@ -31,6 +35,7 @@ export const roleMenus = {
     ],
     buyer: [
         { label: 'Dashboard', route: 'buyer.dashboard' },
+        { label: 'Community', route: 'community.index' },
         { label: 'Marketplace', route: 'marketplace.index' },
         { label: 'Orders', route: 'orders.index' },
         { label: 'Messages', route: 'messages.index' },
@@ -38,6 +43,7 @@ export const roleMenus = {
     ],
     admin: [
         { label: 'Home', route: 'admin.home' },
+        { label: 'Community', route: 'community.index' },
         { label: 'Reports', route: 'admin.reports.index' },
         { label: 'Users', route: 'admin.users.index' },
         { label: 'Verifications', route: 'admin.verifications.index' },

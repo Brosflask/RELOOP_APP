@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Community\CommunityController;
+use App\Http\Controllers\Community\JourneyController;
+use App\Http\Controllers\Community\PersonController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Profile\ProfileDetailsController;
 use App\Http\Controllers\Profile\ProfileRoleController;
@@ -16,17 +20,26 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', WelcomeController::class)->name('home');
 
+// Public: a maker's or recycler's page, and a product's journey told as stories.
+Route::get('/people/{user}', PersonController::class)->name('people.show');
+Route::get('/trace/listings/{listing}/journey', JourneyController::class)->name('trace.journey');
+
 Route::middleware('auth')->group(function () {
     // Sends each user to the dashboard of the role they are using now.
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::post('/roles/switch', RoleSwitchController::class)->name('roles.switch');
 
+    Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
+    Route::post('/community/cheers', [CommunityController::class, 'cheer'])->middleware('throttle:60,1')->name('community.cheer');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/roles', [ProfileRoleController::class, 'store'])->name('profile.roles.store');
     Route::patch('/profile/details', ProfileDetailsController::class)->name('profile.details.update');
+    Route::post('/profile/avatar', [AvatarController::class, 'store'])->middleware('throttle:10,1')->name('profile.avatar.store');
+    Route::delete('/profile/avatar', [AvatarController::class, 'destroy'])->name('profile.avatar.destroy');
     Route::post('/profile/verifications', [VerificationController::class, 'store'])->middleware('throttle:10,1')->name('profile.verifications.store');
     Route::get('/profile/verifications/{verification}/document', [VerificationController::class, 'document'])->name('profile.verifications.document');
 });

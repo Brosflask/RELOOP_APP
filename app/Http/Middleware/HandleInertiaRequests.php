@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\RoleName;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,7 +34,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $user?->only('id', 'name', 'email', 'email_verified_at'),
+                'user' => $user ? $user->only('id', 'name', 'email', 'email_verified_at') + ['avatar_url' => $user->avatarUrl()] : null,
                 'roles' => $user
                     ? $user->roles->sortBy('id')->map(fn ($r) => ['value' => $r->name->value, 'label' => $r->name->label()])->values()
                     : [],

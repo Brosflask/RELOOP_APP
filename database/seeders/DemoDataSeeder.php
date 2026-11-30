@@ -10,6 +10,7 @@ use App\Enums\VerificationStatus;
 use App\Models\CollectionRecord;
 use App\Models\MaterialLot;
 use App\Models\User;
+use App\Services\AvatarService;
 use App\Services\Collection\BatchService;
 use App\Services\CollectionService;
 use App\Services\ListingService;
@@ -18,6 +19,7 @@ use App\Services\OrderService;
 use App\Services\Payments\PaymentService;
 use App\Services\Recycling\ProcessingService;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -238,6 +240,20 @@ class DemoDataSeeder extends Seeder
         $messaging->sendMessage($chat, $p['household2'], 'Hello, are these flakes food-grade? I need about 10 kg for a school project.');
         $messaging->sendMessage($chat, $p['recycler'], 'Hi Kojo, they are washed grade A but not certified food-grade. Fine for crafts and moulding.');
         $messaging->makeOffer($chat, $p['household2'], '6.00', '10', 'Would you take GHS 6.00 per kg for 10 kg?');
+
+        // 11. Sample pictures (drawn illustrations in database/seeders/demo-images) so pages
+        //     show what photos look like. Kojo and the second collector keep initials.
+        $listings->addImages($bags, [$this->demoImage('tote-bag.jpg'), $this->demoImage('tote-bag-side.jpg'), $this->demoImage('tote-bag-weave.jpg')]);
+        $listings->addImages($raw, [$this->demoImage('pet-flakes.jpg')]);
+        $avatars = app(AvatarService::class);
+        foreach (['household' => 'avatar-ama.jpg', 'collector' => 'avatar-kwame.jpg', 'buyer' => 'avatar-yaw.jpg', 'artisan' => 'avatar-abena-weaves.jpg', 'recycler' => 'avatar-accra-plastics.jpg'] as $key => $file) {
+            $avatars->set($p[$key], $this->demoImage($file));
+        }
+    }
+
+    private function demoImage(string $name): UploadedFile
+    {
+        return new UploadedFile(database_path("seeders/demo-images/{$name}"), $name, 'image/jpeg', null, true);
     }
 
     /** A minimal one-page PDF with one line of text. */

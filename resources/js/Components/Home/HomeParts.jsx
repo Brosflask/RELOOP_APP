@@ -1,6 +1,7 @@
 // Developer 1: the building blocks of every role's home page, so all portals look the same.
 // A home shows, in this order and nothing more:
 //   <Greeting> · one <NextStep> · <Stats> with two numbers · a short <Todo> list · optional extras.
+import Avatar from '@/Components/UI/Avatar';
 import Icon from '@/Components/UI/Icon';
 import { Link, usePage } from '@inertiajs/react';
 
@@ -13,9 +14,14 @@ export function Greeting({ title, subtitle }) {
     const { auth } = usePage().props;
     const first = (auth.user?.name ?? '').split(/\s+/)[0];
     return (
-        <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">{title ?? `Hi ${first}`}</h1>
-            {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
+        <div className="flex items-center gap-3">
+            <Link href={route('profile.edit')} aria-label="Your profile" className="shrink-0">
+                <Avatar name={auth.user?.name} src={auth.user?.avatar_url} className="h-12 w-12 text-base" />
+            </Link>
+            <div className="min-w-0">
+                <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">{title ?? `Hi ${first}`}</h1>
+                {subtitle && <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>}
+            </div>
         </div>
     );
 }
@@ -137,8 +143,8 @@ export function HomeSection({ title, action, children }) {
 export function CommunityProduct({ product }) {
     if (!product) return null;
     return (
-        <HomeSection title="From the community">
-            <Link href={route('marketplace.show', product.id)} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm hover:ring-1 hover:ring-green-600">
+        <HomeSection title="From the community" action={<Link href={route('community.index')} className="inline-flex min-h-10 items-center text-sm font-semibold text-green-700">See all</Link>}>
+            <Link href={route('trace.journey', product.id)} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm hover:ring-1 hover:ring-green-600">
                 {product.image_url ? (
                     <img src={product.image_url} alt="" loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
                 ) : (
@@ -146,7 +152,7 @@ export function CommunityProduct({ product }) {
                 )}
                 <span className="min-w-0 flex-1 text-sm leading-snug text-gray-700">
                     <strong className="text-gray-900">{product.seller?.name ?? 'A maker'}</strong> made <strong className="text-gray-900">{product.title}</strong> from recycled plastic.
-                    <span className="mt-0.5 block font-semibold text-green-700">See it</span>
+                    <span className="mt-0.5 block font-semibold text-green-700">See its journey</span>
                 </span>
             </Link>
         </HomeSection>
