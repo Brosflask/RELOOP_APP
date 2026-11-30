@@ -1,0 +1,262 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\GhanaRegion;
+use App\Enums\IdDocumentType;
+use App\Enums\MaterialType;
+use App\Enums\RoleName;
+use App\Enums\VerificationStatus;
+use App\Models\CollectionRecord;
+use App\Models\MaterialLot;
+use App\Models\User;
+use App\Services\Collection\BatchService;
+use App\Services\CollectionService;
+use App\Services\ListingService;
+use App\Services\OrderService;
+use App\Services\Payments\PaymentService;
+use App\Services\Recycling\ProcessingService;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+
+/**
+ * Developer 1. A small, believable Reloop for demos and manual testing:
+ * one account per role and one plastic journey from a household's pickup to
+ * a finished product on the marketplace.
+ *
+ *   php artisan db:seed --class=DemoDataSeeder
+ *   (or set SEED_DEMO_DATA=true and run php artisan db:seed)
+ *
+ * Every step goes through the modules' own services, so the demo data obeys
+ * the same rules as real use (inventory ledger, lineage, order history).
+ * The one paid order uses the MANUAL payment flow (buyer reports a transfer,
+ * seller confirms it), clearly marked DEMO; no MoMo payment is faked.
+ *
+ * Never runs in production. Safe to run twice: it stops if the demo
+ * accounts already exist. All demo emails end in @demo.reloop.test and share
+ * the password in DEMO_PASSWORD (default "password").
+ */
+class DemoDataSeeder extends Seeder
+{
+    public const DOMAIN = 'demo.reloop.test';
+
+    private string $password;
+
+    public function run(): void
+    {
+        if (app()->isProduction()) {
+            throw new RuntimeException('Demo data must never be seeded in production.');
+        }
+
+        if (User::where('email', 'like', '%@'.self::DOMAIN)->exists()) {
+            $this->command?->info('Demo data already exists: skipping. Run migrate:fresh --seed to start over.');
+
+            return;
+        }
+
+        $this->password = (string) env('DEMO_PASSWORD', 'password');
+        $reviewer = User::whereHas('roles', fn ($q) => $q->where('name', RoleName::Admin->value))->oldest('id')->first();
+
+        DB::transaction(function () use ($reviewer) {
+            $people = $this->people($reviewer);
+            $this->journey($people);
+        });
+
+        $this->command?->table(['Role', 'Email', 'Password'], collect($this->accounts())
+            ->map(fn ($a) => [implode(', ', array_map(fn (RoleName $r) => $r->label(), $a['roles'])), $a['email'], $this->password])
+            ->all());
+    }
+
+    /** @return list<array{key: string, name: string, email: string, phone: string, roles: list<RoleName>, profile: array, verified?: bool, pending?: bool}> */
+    private function accounts(): array
+    {
+        $d = '@'.self::DOMAIN;
+
+        return [
+            ['key' => 'household', 'name' => 'Ama Mensah', 'email' => "household{$d}", 'phone' => '0241000001', 'roles' => [RoleName::Household],
+                'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Madina', 'address' => 'House 14, Zongo Junction Road', 'gps_address' => 'GM-123-4567']],
+            ['key' => 'household2', 'name' => 'Kojo Asante', 'email' => "household2{$d}", 'phone' => '0241000002', 'roles' => [RoleName::Household, RoleName::Buyer],
+                'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Adenta', 'address' => 'Near Adenta Barrier, Block C']],
+            ['key' => 'collector', 'name' => 'Kwame Boateng', 'email' => "collector{$d}", 'phone' => '0241000003', 'roles' => [RoleName::Collector], 'verified' => true,
+                'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Madina', 'address' => 'Madina Market, Stall 22', 'business_name' => 'Boateng Collections']],
+            ['key' => 'collector2', 'name' => 'Kofi Adjei', 'email' => "collector2{$d}", 'phone' => '0241000004', 'roles' => [RoleName::Collector], 'pending' => true,
+                'profile' => ['region' => GhanaRegion::Ashanti, 'town' => 'Kumasi', 'address' => 'Kejetia, near the lorry station']],
+            ['key' => 'recycler', 'name' => 'Efua Owusu', 'email' => "recycler{$d}", 'phone' => '0241000005', 'roles' => [RoleName::Recycler], 'verified' => true,
+                'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Tema', 'address' => 'Light Industrial Area, Plot 7', 'gps_address' => 'GT-018-2290',
+                    'business_name' => 'Accra Plastics Recovery Ltd', 'business_registration_number' => 'CS123456789',
+                    'bio' => 'We wash and shred PET bottles into clean flakes for manufacturers and artisans.']],
+            ['key' => 'artisan', 'name' => 'Abena Darko', 'email' => "artisan{$d}", 'phone' => '0241000006', 'roles' => [RoleName::Artisan, RoleName::Buyer], 'verified' => true,
+                'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Osu', 'address' => 'Oxford Street, behind the craft market',
+                    'business_name' => 'Abena Weaves', 'bio' => 'Bags and baskets woven from recycled plastic.']],
+            ['key' => 'buyer', 'name' => 'Yaw Ofori', 'email' => "buyer{$d}", 'phone' => '0241000007', 'roles' => [RoleName::Buyer],
+                'profile' => ['region' => GhanaRegion::Central, 'town' => 'Cape Coast', 'address' => 'Kotokuraba Road']],
+        ];
+    }
+
+    /** @return array<string, User> */
+    private function people(?User $reviewer): array
+    {
+        $people = [];
+
+        foreach ($this->accounts() as $a) {
+            $user = User::create(['name' => $a['name'], 'email' => $a['email'], 'phone' => $a['phone'], 'password' => $this->password]);
+            $user->forceFill(['email_verified_at' => now()])->save();
+            $user->assignRole(...$a['roles']);
+            $user->switchRole($a['roles'][0]);
+            $user->profile()->create($a['profile']);
+
+            if (($a['verified'] ?? false) || ($a['pending'] ?? false)) {
+                $this->verification($user, $a['roles'][0], ($a['verified'] ?? false) ? $reviewer : null);
+            }
+
+            $people[$a['key']] = $user;
+        }
+
+        return $people;
+    }
+
+    /** A placeholder document so the admin review page has something to show. */
+    private function verification(User $user, RoleName $role, ?User $reviewer): void
+    {
+        $path = "verifications/{$user->id}/demo-document.pdf";
+        Storage::disk('local')->put($path, $this->placeholderPdf("DEMO DOCUMENT - {$user->name} - {$role->label()}"));
+
+        $user->verifications()->create([
+            'role' => $role,
+            'status' => $reviewer ? VerificationStatus::Approved : VerificationStatus::Pending,
+            'id_type' => $role === RoleName::Recycler ? IdDocumentType::BusinessRegistration : IdDocumentType::GhanaCard,
+            'id_number' => $role === RoleName::Recycler ? 'CS123456789' : 'GHA-'.str_pad((string) $user->id, 9, '0', STR_PAD_LEFT).'-1',
+            'document_path' => $path,
+            'document_name' => 'demo-document.pdf',
+            'reviewed_by' => $reviewer?->id,
+            'reviewed_at' => $reviewer ? now() : null,
+            'review_note' => $reviewer ? 'Demo account.' : null,
+        ]);
+    }
+
+    /** Household pickup -> batch -> recycler lot -> raw listing -> artisan order -> product listing -> buyer order. */
+    private function journey(array $p): void
+    {
+        $collection = app(CollectionService::class);
+        $batches = app(BatchService::class);
+
+        // 1. A completed and confirmed pickup from Ama.
+        $request = $collection->createRequest($p['household'], [
+            'pickup_address' => 'House 14, Zongo Junction Road',
+            'area' => 'Madina',
+            'gps_address' => 'GM-123-4567',
+            'contact_phone' => '0241000001',
+            'preferred_date' => now()->subDays(6)->toDateString(),
+            'notes' => 'Bottles are bagged by the gate.',
+            'items' => [['material_type' => MaterialType::Pet->value, 'estimated_weight_kg' => '15'], ['material_type' => MaterialType::Ldpe->value, 'estimated_weight_kg' => '4']],
+        ]);
+        $collection->accept($request, $p['collector']);
+        $collection->start($request, $p['collector']);
+        $collection->complete($request, $p['collector'], [
+            ['material_type' => MaterialType::Pet->value, 'actual_weight_kg' => '16.4'],
+            ['material_type' => MaterialType::Ldpe->value, 'actual_weight_kg' => '3.8'],
+        ], 'Demo pickup');
+        foreach ($request->fresh('records')->records as $record) {
+            $collection->confirmRecord($record);
+        }
+
+        // 2. An open request waiting for a collector, from Kojo.
+        $collection->createRequest($p['household2'], [
+            'pickup_address' => 'Near Adenta Barrier, Block C',
+            'area' => 'Adenta',
+            'contact_phone' => '0241000002',
+            'preferred_date' => now()->addDays(2)->toDateString(),
+            'items' => [['material_type' => MaterialType::Hdpe->value, 'estimated_weight_kg' => '8']],
+        ]);
+
+        // 3. Walk-in drop-offs at the collector's stall.
+        foreach (['42.0', '38.6'] as $kg) {
+            $collection->recordWalkIn($p['collector'], ['material_type' => MaterialType::Pet->value, 'actual_weight_kg' => $kg, 'notes' => 'Demo walk-in']);
+        }
+
+        // 4. The collector batches the PET and sends it to the recycler, who weighs it in.
+        $petRecords = CollectionRecord::where('collector_id', $p['collector']->id)->where('material_type', MaterialType::Pet->value)->pluck('id')->all();
+        $batch = $batches->create($p['collector'], MaterialType::Pet, $petRecords, 'Demo PET batch');
+        $batches->dispatch($batch, $p['collector'], $p['recycler']);
+        $batches->receive($batch->fresh(), $p['recycler'], '95.5', 'Dry, some labels still on.');
+
+        // 5. The recycler washes and shreds it into a lot of clean flakes.
+        app(ProcessingService::class)->record($p['recycler'], [
+            'material_batch_id' => $batch->id,
+            'process_type' => 'shredding',
+            'input_weight_kg' => '95.5',
+            'notes' => 'Washed, shredded, dried.',
+            'lots' => [['material_type' => MaterialType::Pet->value, 'form' => 'flakes', 'grade' => 'A', 'quantity_kg' => '88.0']],
+        ]);
+        $lot = MaterialLot::where('owner_id', $p['recycler']->id)->latest('id')->firstOrFail();
+
+        // 6. ...and lists it on the marketplace.
+        $listings = app(ListingService::class);
+        $raw = $listings->createRawMaterialListing($p['recycler'], [
+            'material_lot_id' => $lot->id,
+            'title' => 'Clean PET flakes, grade A',
+            'description' => 'Washed and dried PET flakes from post-consumer bottles collected in Madina. Traceable to the household pickups.',
+            'price' => '6.50',
+            'location' => 'Tema',
+            'minimum_order_quantity' => '5',
+            'publish' => true,
+        ]);
+
+        // 7. Abena buys 20 kg. She pays the recycler directly and the recycler confirms (manual flow).
+        $orders = app(OrderService::class);
+        $payments = app(PaymentService::class);
+        $order = $orders->buyAtListedPrice($raw, $p['artisan'], '20', 'Oxford Street, behind the craft market');
+        $payment = $payments->initiateManual($order, $p['artisan'], '233241000006', 'DEMO-'.$order->code);
+        $payments->confirmManual($payment, $p['recycler']);
+        $orders->ship($order->fresh(), $p['recycler'], 'Demo delivery');
+        $orders->markDelivered($order->fresh(), $p['recycler']);
+        $orders->confirmDelivery($order->fresh(), $p['artisan']);
+
+        // 8. Abena turns her flakes into bags and lists them.
+        $abenaLot = MaterialLot::where('owner_id', $p['artisan']->id)->latest('id')->firstOrFail();
+        $bags = $listings->createProductListing($p['artisan'], [
+            'title' => 'Woven tote bag',
+            'description' => 'Strong everyday tote woven from recycled PET. You can trace the plastic back to where it was collected.',
+            'price' => '85.00',
+            'location' => 'Osu, Accra',
+            'product_category' => 'bags',
+            'product_condition' => 'new',
+            'production_quantity' => 12,
+            'publish' => true,
+            'materials' => [['material_lot_id' => $abenaLot->id, 'quantity_used' => '6']],
+        ]);
+
+        // 9. Yaw orders two bags and has not paid yet.
+        $orders->buyAtListedPrice($bags, $p['buyer'], '2', 'Kotokuraba Road, Cape Coast');
+    }
+
+    /** A minimal one-page PDF with one line of text. */
+    private function placeholderPdf(string $text): string
+    {
+        $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
+        $stream = "BT /F1 18 Tf 72 720 Td ({$text}) Tj ET";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length '.strlen($stream)." >>\nstream\n{$stream}\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $i => $body) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($i + 1)." 0 obj\n{$body}\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= 'xref'."\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        foreach ($offsets as $o) {
+            $pdf .= sprintf("%010d 00000 n \n", $o);
+        }
+
+        return $pdf.'trailer << /Size '.(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";
+    }
+}
