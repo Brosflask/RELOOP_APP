@@ -11,7 +11,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             AdminSeeder::class,
-            // DemoDataSeeder::class,   // add when module demo data is ready
         ]);
+
+        // Demo accounts and one plastic journey, for local and staging only.
+        if (filter_var(env('SEED_DEMO_DATA', false), FILTER_VALIDATE_BOOL) && ! app()->isProduction()) {
+            $this->call(DemoDataSeeder::class);
+        }
     }
 }

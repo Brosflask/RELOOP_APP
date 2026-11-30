@@ -16,6 +16,8 @@ php artisan test
 php artisan serve
 ```
 
+**Demo data** (local and staging only): set `SEED_DEMO_DATA=true` before `migrate:fresh --seed`, or run `php artisan db:seed --class=DemoDataSeeder`. It creates one account per role (`household@demo.reloop.test`, `collector@…`, `recycler@…`, `artisan@…`, `buyer@…`, password from `DEMO_PASSWORD`, default `password`) and one plastic journey: a pickup, a batch, a recycled lot, a raw-material listing, a completed order to the artisan, a product listing and an unpaid buyer order. A second collector is waiting for verification so the admin queue isn't empty.
+
 The server also needs `php artisan queue:work` and `php artisan schedule:run` every minute.
 
 ## Module guides
