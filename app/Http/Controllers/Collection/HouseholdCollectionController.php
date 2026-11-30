@@ -11,6 +11,7 @@ use App\Models\CollectionRecord;
 use App\Models\CollectionRequest;
 use App\Services\Collection\CollectionPresenter;
 use App\Services\CollectionService;
+use App\Support\Home\HomeHighlights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -34,7 +35,28 @@ class HouseholdCollectionController extends Controller
             'open_count' => CollectionRequest::where('household_id', $request->user()->id)->open()->count(),
             'kg_collected' => number_format((float) CollectionRecord::where('household_id', $request->user()->id)
                 ->where('status', CollectionRecordStatus::Confirmed->value)->sum('actual_weight_kg'), 3, '.', ''),
+            // Home page (Developer 1 design): weights waiting for this household to confirm, and one community post.
+            'to_confirm' => $this->weightsToConfirm($request->user()->id),
+            'community_product' => HomeHighlights::newestProduct(),
         ]);
+    }
+
+    /** @return array{count:int, first:?array} */
+    private function weightsToConfirm(int $householdId): array
+    {
+        $pending = CollectionRecord::where('household_id', $householdId)
+            ->where('status', CollectionRecordStatus::PendingConfirmation->value);
+        $first = (clone $pending)->with('collector:id,name')->oldest('collected_at')->first();
+
+        return [
+            'count' => $pending->count(),
+            'first' => $first ? [
+                'request_id' => $first->collection_request_id,
+                'weight_kg' => (string) $first->actual_weight_kg,
+                'material' => $first->material_type->label(),
+                'collector' => $first->collector?->name,
+            ] : null,
+        ];
     }
 
     public function create(Request $request): Response

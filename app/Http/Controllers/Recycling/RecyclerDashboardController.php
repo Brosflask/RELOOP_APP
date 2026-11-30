@@ -10,6 +10,7 @@ use App\Services\InventoryService;
 use App\Services\Orders\OrderSummary;
 use App\Services\Recycling\LotPresenter;
 use App\Services\Recycling\ReceivedBatches;
+use App\Support\Home\HomeHighlights;
 use App\Support\Money;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -50,6 +51,8 @@ class RecyclerDashboardController extends Controller
                 ]),
             'lots' => $lots->take(5)->map(fn ($lot) => LotPresenter::row($lot, $available))->values(),
             'orders' => OrderSummary::forSeller($user),
+            // Home page (Developer 1 design).
+            'inbox' => HomeHighlights::inbox($user),
         ]);
     }
 }

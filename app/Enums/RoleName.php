@@ -39,7 +39,7 @@ enum RoleName: string
             self::Recycler => 'recycler.dashboard',
             self::Artisan => 'artisan.dashboard',
             self::Buyer => 'buyer.dashboard',
-            self::Admin => 'admin.reports.index',
+            self::Admin => 'admin.home',
         };
     }
 

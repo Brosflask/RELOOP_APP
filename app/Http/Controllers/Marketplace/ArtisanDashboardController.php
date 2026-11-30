@@ -11,6 +11,7 @@ use App\Services\InventoryService;
 use App\Services\Marketplace\ListingPresenter;
 use App\Services\Orders\OrderSummary;
 use App\Services\Recycling\LotPresenter;
+use App\Support\Home\HomeHighlights;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,6 +36,8 @@ class ArtisanDashboardController extends Controller
             'products' => $products->map(fn ($l) => ListingPresenter::card($l))->values(),
             'lots' => $lots->map(fn ($lot) => LotPresenter::row($lot, $available))->values(),
             'orders' => OrderSummary::forSeller($user),
+            // Home page (Developer 1 design).
+            'inbox' => HomeHighlights::inbox($user),
         ]);
     }
 }

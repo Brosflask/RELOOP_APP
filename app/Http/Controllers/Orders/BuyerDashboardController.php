@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Complaint;
 use App\Models\Conversation;
 use App\Services\Orders\OrderSummary;
+use App\Support\Home\HomeHighlights;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -44,6 +45,9 @@ class BuyerDashboardController extends Controller
                 ->where('complainant_id', $user->id)
                 ->whereIn('status', [ComplaintStatus::Open, ComplaintStatus::UnderReview])
                 ->count(),
+            // Home page (Developer 1 design).
+            'inbox' => HomeHighlights::inbox($user),
+            'community_product' => HomeHighlights::newestProduct(),
         ]);
     }
 }
