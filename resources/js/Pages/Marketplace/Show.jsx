@@ -11,6 +11,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
+import Lightbox from '@/Components/UI/Lightbox';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -35,6 +36,7 @@ function Origin({ item }) {
 export default function MarketplaceShow({ listing, traceability, can }) {
     const { auth } = usePage().props;
     const [photo, setPhoto] = useState(0);
+    const [zoom, setZoom] = useState(false);
     const buy = useForm({ listing_id: listing.id, quantity: listing.minimum_order_quantity ?? '1', delivery_address: '', delivery_notes: '' });
     const message = useForm({ listing_id: listing.id, body: '' });
 
@@ -51,7 +53,11 @@ export default function MarketplaceShow({ listing, traceability, can }) {
                     <div className="min-w-0 space-y-6">
                         <div className="overflow-hidden rounded-lg bg-white shadow-sm">
                             <div className="aspect-[4/3] bg-gray-100">
-                                {image ? <img src={image.url} alt={image.alt_text ?? listing.title} className="h-full w-full object-cover" />
+                                {image ? (
+                                    <button type="button" onClick={() => setZoom(true)} aria-label="See the whole photo" className="block h-full w-full cursor-zoom-in">
+                                        <img src={image.url} alt={image.alt_text ?? listing.title} className="h-full w-full object-contain" />
+                                    </button>
+                                )
                                     : <div className="flex h-full items-center justify-center text-gray-400">No photo yet</div>}
                             </div>
                             {listing.images.length > 1 && (
@@ -130,6 +136,7 @@ export default function MarketplaceShow({ listing, traceability, can }) {
                     </aside>
                 </div>
             </div>
+            {zoom && <Lightbox images={listing.images.map((img) => ({ url: img.url, alt: img.alt_text ?? listing.title }))} start={photo} onClose={() => setZoom(false)} />}
         </MarketplaceShell>
     );
 }

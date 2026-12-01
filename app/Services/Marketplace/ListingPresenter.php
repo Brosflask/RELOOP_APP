@@ -6,6 +6,7 @@ use App\Http\Requests\Marketplace\StoreProductListingRequest;
 use App\Models\Listing;
 use App\Models\MaterialLot;
 use App\Support\Money;
+use Illuminate\Support\Str;
 
 /** Developer 3. The props React gets for listings. */
 class ListingPresenter
@@ -46,6 +47,7 @@ class ListingPresenter
                 ? $listing->rawMaterialDetail?->material_type?->label()
                 : self::label((string) $listing->productDetail?->product_category),
             'location' => $listing->location,
+            'summary' => $listing->description ? Str::limit(trim(preg_replace('/\s+/', ' ', $listing->description)), 110) : null,
             'status' => $listing->status->value,
             'status_label' => $listing->status->label(),
             'image_url' => $image?->url,
