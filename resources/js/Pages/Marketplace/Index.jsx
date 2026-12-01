@@ -1,6 +1,6 @@
 // Developer 3. Public browse page. Filters live in the URL.
 import MarketplaceShell from '@/Components/Marketplace/MarketplaceShell';
-import ListingCard from '@/Components/Marketplace/ListingCard';
+import ListingCard, { LISTING_GRID } from '@/Components/Marketplace/ListingCard';
 import EmptyState from '@/Components/UI/EmptyState';
 import PageHeader from '@/Components/UI/PageHeader';
 import Pagination from '@/Components/UI/Pagination';
@@ -93,7 +93,7 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                         <EmptyState title={hasFilters ? 'Nothing matches these filters' : 'No listings yet'}
                             description={hasFilters ? 'Try a wider price range or another plastic type.' : 'Recyclers and artisans will list their material and products here.'} />
                     ) : (
-                        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+                        <div className={LISTING_GRID}>
                             {listings.data.map((l) => <ListingCard key={l.id} listing={l} />)}
                         </div>
                     )}
