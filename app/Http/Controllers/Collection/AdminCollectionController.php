@@ -30,14 +30,14 @@ class AdminCollectionController extends Controller
         ]);
 
         $requests = CollectionRequest::query()
-            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->when($filters['search'] ?? null, fn ($q, $s) => $q->where(fn ($q) => $q
-                ->where('reference', 'like', "%{$s}%")->orWhere('area', 'like', "%{$s}%")->orWhere('pickup_address', 'like', "%{$s}%")))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($conditions) => $conditions
+                ->where('reference', 'like', "%{$search}%")->orWhere('area', 'like', "%{$search}%")->orWhere('pickup_address', 'like', "%{$search}%")))
             ->with(['items', 'household', 'collector'])
             ->latest()
             ->paginate(25)
             ->withQueryString()
-            ->through(fn (CollectionRequest $r) => CollectionPresenter::request($r));
+            ->through(fn (CollectionRequest $collectionRequest) => CollectionPresenter::request($collectionRequest));
 
         $counts = CollectionRequest::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
@@ -45,14 +45,14 @@ class AdminCollectionController extends Controller
             'requests' => $requests,
             'filters' => ['status' => $filters['status'] ?? '', 'search' => $filters['search'] ?? ''],
             'statuses' => CollectionStatus::options(),
-            'counts' => collect(CollectionStatus::cases())->mapWithKeys(fn ($s) => [$s->value => (int) ($counts[$s->value] ?? 0)]),
-            'collectors' => User::whereHas('roles', fn ($q) => $q->where('name', RoleName::Collector->value))
-                ->orderBy('name')->get(['id', 'name'])->map(fn ($u) => ['value' => $u->id, 'label' => $u->name]),
+            'counts' => collect(CollectionStatus::cases())->mapWithKeys(fn ($status) => [$status->value => (int) ($counts[$status->value] ?? 0)]),
+            'collectors' => User::whereHas('roles', fn ($roleQuery) => $roleQuery->where('name', RoleName::Collector->value))
+                ->orderBy('name')->get(['id', 'name'])->map(fn ($collector) => ['value' => $collector->id, 'label' => $collector->name]),
             'disputes' => CollectionRecord::where('status', CollectionRecordStatus::Disputed->value)
                 ->with(['collector', 'household'])->oldest('disputed_at')->limit(50)->get()
-                ->map(fn ($r) => CollectionPresenter::record($r) + [
-                    'collector_name' => $r->collector?->name,
-                    'household_name' => $r->household?->name,
+                ->map(fn ($record) => CollectionPresenter::record($record) + [
+                    'collector_name' => $record->collector?->name,
+                    'household_name' => $record->household?->name,
                 ]),
         ]);
     }

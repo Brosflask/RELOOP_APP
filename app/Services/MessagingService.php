@@ -176,7 +176,7 @@ class MessagingService
     public function expireStaleOffers(?Conversation $conversation = null): int
     {
         return Offer::query()
-            ->when($conversation, fn ($q) => $q->where('conversation_id', $conversation->id))
+            ->when($conversation, fn ($query) => $query->where('conversation_id', $conversation->id))
             ->where('status', OfferStatus::Pending)
             ->whereNotNull('expires_at')
             ->where('expires_at', '<=', now())

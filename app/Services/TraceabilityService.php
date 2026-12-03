@@ -63,7 +63,7 @@ class TraceabilityService
 
         return [
             'lot' => $this->lot($lot),
-            'ownership' => array_map(fn (MaterialLot $l) => $this->lot($l), array_reverse($chain)),
+            'ownership' => array_map(fn (MaterialLot $lot) => $this->lot($lot), array_reverse($chain)),
             'processing' => $processing ? [
                 'reference' => $processing->reference,
                 'process_type' => $processing->process_type,
@@ -74,7 +74,7 @@ class TraceabilityService
                 'recycler' => $processing->recycler?->name,
             ] : null,
             'batches' => MaterialBatch::whereIn('id', $batchIds)->with(['collector', 'recycler', 'receipt'])->orderBy('id')->get()
-                ->map(fn (MaterialBatch $b) => $this->batch($b))->all(),
+                ->map(fn (MaterialBatch $batch) => $this->batch($batch))->all(),
         ];
     }
 
@@ -115,22 +115,22 @@ class TraceabilityService
 
     private function collections(Collection $records): array
     {
-        $areas = $records->map(fn ($r) => $r->collectionRequest?->area)->filter()->unique()->sort()->values();
+        $areas = $records->map(fn ($record) => $record->collectionRequest?->area)->filter()->unique()->sort()->values();
 
         return [
             'count' => $records->count(),
-            'total_kg' => Money::quantity($records->sum(fn ($r) => Money::toMilli((string) $r->actual_weight_kg)) / 1000),
+            'total_kg' => Money::quantity($records->sum(fn ($record) => Money::toMilli((string) $record->actual_weight_kg)) / 1000),
             'households' => $records->pluck('household_id')->filter()->unique()->count(),
             'drop_offs' => $records->whereNull('collection_request_id')->count(),
             'areas' => $areas->all(),
             'first_collected_at' => $records->first()?->collected_at?->toIso8601String(),
             'last_collected_at' => $records->last()?->collected_at?->toIso8601String(),
-            'records' => $records->take(self::MAX_RECORDS_SHOWN)->map(fn ($r) => [
-                'reference' => $r->reference,
-                'weight_kg' => (string) $r->actual_weight_kg,
-                'collected_at' => $r->collected_at->toIso8601String(),
-                'area' => $r->collectionRequest?->area,
-                'source' => $r->collection_request_id ? 'Household pickup' : 'Drop-off',
+            'records' => $records->take(self::MAX_RECORDS_SHOWN)->map(fn ($record) => [
+                'reference' => $record->reference,
+                'weight_kg' => (string) $record->actual_weight_kg,
+                'collected_at' => $record->collected_at->toIso8601String(),
+                'area' => $record->collectionRequest?->area,
+                'source' => $record->collection_request_id ? 'Household pickup' : 'Drop-off',
             ])->values()->all(),
         ];
     }

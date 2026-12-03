@@ -26,11 +26,11 @@ class RecyclerBatchController extends Controller
 
         return Inertia::render('Recycler/Batches/Index', [
             'incoming' => (clone $base)->where('status', BatchStatus::Dispatched->value)->oldest('dispatched_at')->get()
-                ->map(fn ($b) => BatchPresenter::batch($b)),
+                ->map(fn ($batch) => BatchPresenter::batch($batch)),
             'history' => (clone $base)->whereIn('status', [BatchStatus::Received->value, BatchStatus::Rejected->value])
                 ->latest('updated_at')->paginate(20)->withQueryString()
-                ->through(fn ($b) => BatchPresenter::batch($b) + [
-                    'received_weight_kg' => $b->receipt ? (string) $b->receipt->received_weight_kg : null,
+                ->through(fn ($batch) => BatchPresenter::batch($batch) + [
+                    'received_weight_kg' => $batch->receipt ? (string) $batch->receipt->received_weight_kg : null,
                 ]),
         ]);
     }

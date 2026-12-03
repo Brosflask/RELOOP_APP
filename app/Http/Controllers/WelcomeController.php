@@ -15,7 +15,7 @@ class WelcomeController extends Controller
             'canLogin' => true,
             'canRegister' => true,
             'roles' => collect(RoleName::selfAssignable())
-                ->map(fn (RoleName $r) => ['value' => $r->value, 'label' => $r->label()])
+                ->map(fn (RoleName $role) => ['value' => $role->value, 'label' => $role->label()])
                 ->values(),
         ]);
     }

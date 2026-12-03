@@ -36,30 +36,30 @@ class MarketplaceController extends Controller
         $listings = Listing::query()
             ->where('status', ListingStatus::Active->value)
             ->with(['images', 'rawMaterialDetail', 'productDetail', 'seller:id,name'])
-            ->when($filters['q'] ?? null, function (Builder $q, string $term) {
+            ->when($filters['q'] ?? null, function (Builder $query, string $term) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
-                $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like));
+                $query->where(fn ($textMatch) => $textMatch->where('title', 'like', $like)->orWhere('description', 'like', $like));
             })
-            ->when($filters['type'] ?? null, fn ($q, $t) => $q->where('listing_type', $t))
-            ->when($filters['material_type'] ?? null, fn ($q, $m) => $q->where(fn ($w) => $w
-                ->whereHas('rawMaterialDetail', fn ($d) => $d->where('material_type', $m))
-                ->orWhereHas('sourceLots', fn ($l) => $l->where('material_type', $m))))
-            ->when($filters['category'] ?? null, fn ($q, $c) => $q->whereHas('productDetail', fn ($d) => $d->where('product_category', $c)))
-            ->when(isset($filters['min_price']), fn ($q) => $q->where('price', '>=', $filters['min_price']))
-            ->when(isset($filters['max_price']), fn ($q) => $q->where('price', '<=', $filters['max_price']))
-            ->when($filters['location'] ?? null, fn ($q, $l) => $q->where('location', 'like', '%'.$l.'%'))
-            ->when(($filters['sort'] ?? 'newest') === 'price_asc', fn ($q) => $q->orderBy('price'))
-            ->when(($filters['sort'] ?? 'newest') === 'price_desc', fn ($q) => $q->orderByDesc('price'))
+            ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('listing_type', $type))
+            ->when($filters['material_type'] ?? null, fn ($query, $materialType) => $query->where(fn ($materialMatch) => $materialMatch
+                ->whereHas('rawMaterialDetail', fn ($detail) => $detail->where('material_type', $materialType))
+                ->orWhereHas('sourceLots', fn ($lot) => $lot->where('material_type', $materialType))))
+            ->when($filters['category'] ?? null, fn ($query, $category) => $query->whereHas('productDetail', fn ($detail) => $detail->where('product_category', $category)))
+            ->when(isset($filters['min_price']), fn ($query) => $query->where('price', '>=', $filters['min_price']))
+            ->when(isset($filters['max_price']), fn ($query) => $query->where('price', '<=', $filters['max_price']))
+            ->when($filters['location'] ?? null, fn ($query, $location) => $query->where('location', 'like', '%'.$location.'%'))
+            ->when(($filters['sort'] ?? 'newest') === 'price_asc', fn ($query) => $query->orderBy('price'))
+            ->when(($filters['sort'] ?? 'newest') === 'price_desc', fn ($query) => $query->orderByDesc('price'))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate(12)
             ->withQueryString()
-            ->through(fn (Listing $l) => ListingPresenter::card($l));
+            ->through(fn (Listing $listing) => ListingPresenter::card($listing));
 
         return Inertia::render('Marketplace/Index', [
             'listings' => $listings,
             'filters' => array_merge(array_fill_keys(['q', 'type', 'material_type', 'category', 'min_price', 'max_price', 'location', 'sort'], null), $filters),
-            'types' => array_map(fn ($t) => ['value' => $t->value, 'label' => $t->label()], ListingType::cases()),
+            'types' => array_map(fn ($type) => ['value' => $type->value, 'label' => $type->label()], ListingType::cases()),
             'material_types' => MaterialType::options(),
             'categories' => ListingPresenter::categoryOptions(),
         ]);
@@ -82,13 +82,13 @@ class MarketplaceController extends Controller
                 'minimum_order_quantity' => $raw && $listing->rawMaterialDetail?->minimum_order_quantity
                     ? (string) $listing->rawMaterialDetail->minimum_order_quantity : null,
                 'product_condition' => $listing->productDetail?->product_condition,
-                'images' => $listing->images->map(fn ($i) => ['id' => $i->id, 'url' => $i->url, 'alt_text' => $i->alt_text])->values(),
+                'images' => $listing->images->map(fn ($image) => ['id' => $image->id, 'url' => $image->url, 'alt_text' => $image->alt_text])->values(),
             ],
             'traceability' => $raw
                 ? array_values(array_filter([$listing->rawMaterialDetail?->materialLot ? ListingPresenter::origin($listing->rawMaterialDetail->materialLot) : null]))
-                : $listing->productMaterials->map(fn ($pm) => ListingPresenter::origin($pm->materialLot) + [
-                    'quantity_used' => $pm->quantity_used ? (string) $pm->quantity_used : null,
-                    'unit' => $pm->unit,
+                : $listing->productMaterials->map(fn ($productMaterial) => ListingPresenter::origin($productMaterial->materialLot) + [
+                    'quantity_used' => $productMaterial->quantity_used ? (string) $productMaterial->quantity_used : null,
+                    'unit' => $productMaterial->unit,
                 ])->values(),
             'can' => [
                 'buy' => $user !== null && ! $isSeller && $listing->status === ListingStatus::Active,

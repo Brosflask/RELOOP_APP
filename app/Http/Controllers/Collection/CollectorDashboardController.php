@@ -22,20 +22,20 @@ class CollectorDashboardController extends Controller
 
         $available = CollectionRequest::unassigned()
             ->where('household_id', '!=', $collector->id)
-            ->when($area, fn ($q) => $q->where('area', $area))
+            ->when($area, fn ($query) => $query->where('area', $area))
             ->with('items')
             ->orderByRaw('preferred_date is null, preferred_date')
             ->oldest()
             ->limit(30)
             ->get()
-            ->map(fn ($r) => CollectionPresenter::request($r));
+            ->map(fn ($collectionRequest) => CollectionPresenter::request($collectionRequest));
 
         $mine = CollectionRequest::where('collector_id', $collector->id)
             ->whereIn('status', [CollectionStatus::Assigned->value, CollectionStatus::InProgress->value])
             ->with(['items', 'household'])
             ->orderByRaw('preferred_date is null, preferred_date')
             ->get()
-            ->map(fn ($r) => CollectionPresenter::request($r));
+            ->map(fn ($collectionRequest) => CollectionPresenter::request($collectionRequest));
 
         $records = CollectionRecord::where('collector_id', $collector->id);
 

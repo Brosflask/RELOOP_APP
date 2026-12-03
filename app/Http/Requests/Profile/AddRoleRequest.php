@@ -15,7 +15,7 @@ class AddRoleRequest extends FormRequest
 
     public function rules(): array
     {
-        $allowed = array_map(fn (RoleName $r) => $r->value, RoleName::selfAssignable());
+        $allowed = array_map(fn (RoleName $role) => $role->value, RoleName::selfAssignable());
 
         return [
             'role' => ['required', 'string', Rule::in($allowed), Rule::notIn($this->user()->roleNames())],

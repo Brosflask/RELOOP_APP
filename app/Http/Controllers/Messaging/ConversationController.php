@@ -24,20 +24,20 @@ class ConversationController extends Controller
         $user = $request->user();
 
         $conversations = Conversation::query()
-            ->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))
+            ->where(fn ($query) => $query->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))
             ->with(['listing:id,title,price', 'buyer:id,name', 'seller:id,name', 'latestOffer'])
-            ->withCount(['messages as unread_count' => fn ($q) => $q->whereNull('read_at')->where('sender_id', '!=', $user->id)])
+            ->withCount(['messages as unread_count' => fn ($query) => $query->whereNull('read_at')->where('sender_id', '!=', $user->id)])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->paginate(20)
-            ->through(fn (Conversation $c) => [
-                'id' => $c->id,
-                'listing' => $c->listing ? ['id' => $c->listing->id, 'title' => $c->listing->title] : null,
-                'other_party' => $c->buyer_id === $user->id ? $c->seller?->only('id', 'name') : $c->buyer?->only('id', 'name'),
-                'role' => $c->buyer_id === $user->id ? 'buyer' : 'seller',
-                'latest_offer_status' => $c->latestOffer?->status->value,
-                'unread_count' => $c->unread_count,
-                'last_message_at' => $c->last_message_at?->toIso8601String(),
+            ->through(fn (Conversation $conversation) => [
+                'id' => $conversation->id,
+                'listing' => $conversation->listing ? ['id' => $conversation->listing->id, 'title' => $conversation->listing->title] : null,
+                'other_party' => $conversation->buyer_id === $user->id ? $conversation->seller?->only('id', 'name') : $conversation->buyer?->only('id', 'name'),
+                'role' => $conversation->buyer_id === $user->id ? 'buyer' : 'seller',
+                'latest_offer_status' => $conversation->latestOffer?->status->value,
+                'unread_count' => $conversation->unread_count,
+                'last_message_at' => $conversation->last_message_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Messages/Index', ['conversations' => $conversations]);
@@ -68,28 +68,28 @@ class ConversationController extends Controller
         $conversation->load(['listing:id,title,price,seller_id', 'buyer:id,name', 'seller:id,name', 'orders:id,conversation_id,code,status']);
 
         $messages = $conversation->messages()->with('sender:id,name')->latest('id')->limit(200)->get()->reverse()->values()
-            ->map(fn ($m) => [
+            ->map(fn ($message) => [
                 'kind' => 'message',
-                'id' => $m->id,
-                'sender' => $m->sender->only('id', 'name'),
-                'body' => $m->body,
-                'created_at' => $m->created_at->toIso8601String(),
+                'id' => $message->id,
+                'sender' => $message->sender->only('id', 'name'),
+                'body' => $message->body,
+                'created_at' => $message->created_at->toIso8601String(),
             ]);
 
         $offers = $conversation->offers()->with('maker:id,name')->orderBy('id')->get()
-            ->map(fn ($o) => [
+            ->map(fn ($offer) => [
                 'kind' => 'offer',
-                'id' => $o->id,
-                'maker' => $o->maker->only('id', 'name'),
-                'unit_price' => (string) $o->unit_price,
-                'quantity' => (string) $o->quantity,
-                'message' => $o->message,
-                'status' => $o->status->value,
-                'parent_offer_id' => $o->parent_offer_id,
-                'expires_at' => $o->expires_at?->toIso8601String(),
-                'created_at' => $o->created_at->toIso8601String(),
-                'can_respond' => $o->isPending() && $o->made_by !== $user->id && $conversation->isParticipant($user),
-                'can_withdraw' => $o->isPending() && $o->made_by === $user->id,
+                'id' => $offer->id,
+                'maker' => $offer->maker->only('id', 'name'),
+                'unit_price' => (string) $offer->unit_price,
+                'quantity' => (string) $offer->quantity,
+                'message' => $offer->message,
+                'status' => $offer->status->value,
+                'parent_offer_id' => $offer->parent_offer_id,
+                'expires_at' => $offer->expires_at?->toIso8601String(),
+                'created_at' => $offer->created_at->toIso8601String(),
+                'can_respond' => $offer->isPending() && $offer->made_by !== $user->id && $conversation->isParticipant($user),
+                'can_withdraw' => $offer->isPending() && $offer->made_by === $user->id,
             ]);
 
         return Inertia::render('Messages/Show', [

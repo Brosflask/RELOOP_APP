@@ -29,27 +29,27 @@ class UserController extends Controller
 
         $users = User::query()
             ->with('roles')
-            ->when($search !== '', function ($q) use ($search) {
+            ->when($search !== '', function ($query) use ($search) {
                 $phone = User::normalisePhone($search);
-                $q->where(fn ($w) => $w
+                $query->where(fn ($conditions) => $conditions
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
-                    ->when($phone, fn ($p) => $p->orWhere('phone', 'like', "%{$phone}%")));
+                    ->when($phone, fn ($phoneConditions) => $phoneConditions->orWhere('phone', 'like', "%{$phone}%")));
             })
-            ->when($filters['role'] ?? null, fn ($q, $role) => $q->whereHas('roles', fn ($r) => $r->where('name', $role)))
-            ->when(($filters['status'] ?? null) === 'active', fn ($q) => $q->whereNull('suspended_at'))
-            ->when(($filters['status'] ?? null) === 'suspended', fn ($q) => $q->whereNotNull('suspended_at'))
+            ->when($filters['role'] ?? null, fn ($query, $role) => $query->whereHas('roles', fn ($roleQuery) => $roleQuery->where('name', $role)))
+            ->when(($filters['status'] ?? null) === 'active', fn ($query) => $query->whereNull('suspended_at'))
+            ->when(($filters['status'] ?? null) === 'suspended', fn ($query) => $query->whereNotNull('suspended_at'))
             ->latest('id')
             ->paginate(25)
             ->withQueryString()
-            ->through(fn (User $u) => [
-                'id' => $u->id,
-                'name' => $u->name,
-                'email' => $u->email,
-                'phone' => $u->displayPhone(),
-                'roles' => $this->roles($u),
-                'status' => $u->isSuspended() ? 'suspended' : 'active',
-                'created_at' => $u->created_at?->toIso8601String(),
+            ->through(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->displayPhone(),
+                'roles' => $this->roles($user),
+                'status' => $user->isSuspended() ? 'suspended' : 'active',
+                'created_at' => $user->created_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Admin/Users/Index', [
@@ -77,8 +77,8 @@ class UserController extends Controller
 
         $history = AuditLog::query()
             ->with('user:id,name')
-            ->where(fn ($q) => $q
-                ->where(fn ($s) => $s->where('subject_type', $user->getMorphClass())->where('subject_id', $user->id))
+            ->where(fn ($query) => $query
+                ->where(fn ($subjectMatch) => $subjectMatch->where('subject_type', $user->getMorphClass())->where('subject_id', $user->id))
                 ->orWhere('user_id', $user->id))
             ->latest('id')
             ->limit(30)
@@ -96,11 +96,11 @@ class UserController extends Controller
                 'suspended_at' => $user->suspended_at?->toIso8601String(),
                 'status' => $user->isSuspended() ? 'suspended' : 'active',
                 'created_at' => $user->created_at?->toIso8601String(),
-                'roles' => $user->roles->sortBy('id')->values()->map(fn (Role $r) => [
-                    'value' => $r->name->value,
-                    'label' => $r->name->label(),
-                    'assigned_by' => $r->pivot->assigned_by ? ($assigners[$r->pivot->assigned_by] ?? 'Deleted user') : null,
-                    'assigned_at' => $r->pivot->created_at?->toIso8601String(),
+                'roles' => $user->roles->sortBy('id')->values()->map(fn (Role $role) => [
+                    'value' => $role->name->value,
+                    'label' => $role->name->label(),
+                    'assigned_by' => $role->pivot->assigned_by ? ($assigners[$role->pivot->assigned_by] ?? 'Deleted user') : null,
+                    'assigned_at' => $role->pivot->created_at?->toIso8601String(),
                 ]),
                 'is_me' => $user->is($request->user()),
             ],
@@ -108,7 +108,7 @@ class UserController extends Controller
             'history' => $history,
             'profile' => VerificationController::presentProfile($user->profile),
             'verifications' => $user->verifications()->with('reviewer:id,name')->latest('id')->get()
-                ->map(fn ($v) => VerificationController::summary($v)),
+                ->map(fn ($verification) => VerificationController::summary($verification)),
         ]);
     }
 
@@ -125,13 +125,13 @@ class UserController extends Controller
         return back()->with('success', "{$user->name}'s email is now confirmed.");
     }
 
-    private function roles(User $u): array
+    private function roles(User $user): array
     {
-        return $u->roles->sortBy('id')->values()->map(fn (Role $r) => ['value' => $r->name->value, 'label' => $r->name->label()])->all();
+        return $user->roles->sortBy('id')->values()->map(fn (Role $role) => ['value' => $role->name->value, 'label' => $role->name->label()])->all();
     }
 
     private function roleOptions(): array
     {
-        return array_map(fn (RoleName $r) => ['value' => $r->value, 'label' => $r->label()], RoleName::cases());
+        return array_map(fn (RoleName $roleName) => ['value' => $roleName->value, 'label' => $roleName->label()], RoleName::cases());
     }
 }

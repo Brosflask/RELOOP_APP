@@ -36,7 +36,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user ? $user->only('id', 'name', 'email', 'email_verified_at') + ['avatar_url' => $user->avatarUrl()] : null,
                 'roles' => $user
-                    ? $user->roles->sortBy('id')->map(fn ($r) => ['value' => $r->name->value, 'label' => $r->name->label()])->values()
+                    ? $user->roles->sortBy('id')->map(fn ($role) => ['value' => $role->name->value, 'label' => $role->name->label()])->values()
                     : [],
                 'active_role' => $active ? [
                     'value' => $active->value,

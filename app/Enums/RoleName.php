@@ -55,13 +55,13 @@ enum RoleName: string
     /** @return list<self> */
     public static function verifiable(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $r) => $r->requiresVerification()));
+        return array_values(array_filter(self::cases(), fn (self $role) => $role->requiresVerification()));
     }
 
     /** Roles a person may pick for themselves at registration. Admin is never self-assigned. */
     public static function selfAssignable(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $r) => $r !== self::Admin));
+        return array_values(array_filter(self::cases(), fn (self $role) => $role !== self::Admin));
     }
 
     /** @return list<string> */

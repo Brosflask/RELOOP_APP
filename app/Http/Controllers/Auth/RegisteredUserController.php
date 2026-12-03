@@ -20,7 +20,7 @@ class RegisteredUserController extends Controller
     {
         return Inertia::render('Auth/Register', [
             'roles' => collect(RoleName::selfAssignable())
-                ->map(fn (RoleName $r) => ['value' => $r->value, 'label' => $r->label()])
+                ->map(fn (RoleName $role) => ['value' => $role->value, 'label' => $role->label()])
                 ->values(),
         ]);
     }

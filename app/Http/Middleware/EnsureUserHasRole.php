@@ -20,7 +20,7 @@ class EnsureUserHasRole
         abort_if($user === null, 401);
         abort_if($user->isSuspended(), 403, 'This account is suspended. Contact Reloop support.');
 
-        $allowed = array_map(fn (string $r) => RoleName::from($r), $roles);
+        $allowed = array_map(fn (string $role) => RoleName::from($role), $roles);
 
         abort_unless($user->hasAnyRole($allowed), 403, 'You do not have access to this page.');
 

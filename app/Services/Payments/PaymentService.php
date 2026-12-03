@@ -196,10 +196,10 @@ class PaymentService
     {
         try {
             $result = $this->momo->requestToPay($payment);
-        } catch (MomoException $e) {
+        } catch (MomoException $exception) {
             // We do not know whether MTN received it. Stay pending; reconciliation will ask MTN.
-            $this->log($payment, PaymentEventType::Error, null, ['message' => $e->getMessage(), 'stage' => 'request_to_pay']);
-            Log::warning('MoMo RequestToPay transport error', ['payment_id' => $payment->id, 'error' => $e->getMessage()]);
+            $this->log($payment, PaymentEventType::Error, null, ['message' => $exception->getMessage(), 'stage' => 'request_to_pay']);
+            Log::warning('MoMo RequestToPay transport error', ['payment_id' => $payment->id, 'error' => $exception->getMessage()]);
 
             return;
         }
@@ -226,12 +226,12 @@ class PaymentService
 
         try {
             $status = $this->momo->getTransactionStatus($payment->transaction_reference);
-        } catch (MomoException $e) {
+        } catch (MomoException $exception) {
             $payment->forceFill([
                 'last_checked_at' => now(),
                 'check_attempts' => $payment->check_attempts + 1,
             ])->save();
-            $this->log($payment, PaymentEventType::Error, null, ['message' => $e->getMessage(), 'stage' => 'status_check']);
+            $this->log($payment, PaymentEventType::Error, null, ['message' => $exception->getMessage(), 'stage' => 'status_check']);
 
             return $payment;
         }

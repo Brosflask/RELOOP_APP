@@ -14,21 +14,21 @@ use Illuminate\Support\Facades\Log;
  */
 class RecordAuditTrail
 {
-    public function handleOrderStatusChanged(OrderStatusChanged $e): void
+    public function handleOrderStatusChanged(OrderStatusChanged $event): void
     {
-        $this->record($e->by?->id, 'order.'.$e->to->value, $e->order, ['from' => $e->from?->value, 'to' => $e->to->value]);
+        $this->record($event->by?->id, 'order.'.$event->to->value, $event->order, ['from' => $event->from?->value, 'to' => $event->to->value]);
     }
 
-    public function handlePaymentSucceeded(PaymentSucceeded $e): void
+    public function handlePaymentSucceeded(PaymentSucceeded $event): void
     {
-        $this->record(null, 'payment.successful', $e->payment, [
-            'amount' => (string) $e->payment->amount, 'provider_reference' => $e->payment->provider_reference,
+        $this->record(null, 'payment.successful', $event->payment, [
+            'amount' => (string) $event->payment->amount, 'provider_reference' => $event->payment->provider_reference,
         ]);
     }
 
-    public function handlePaymentFailed(PaymentFailed $e): void
+    public function handlePaymentFailed(PaymentFailed $event): void
     {
-        $this->record(null, 'payment.failed', $e->payment, ['reason' => $e->payment->failure_reason]);
+        $this->record(null, 'payment.failed', $event->payment, ['reason' => $event->payment->failure_reason]);
     }
 
     private function record(?int $userId, string $action, object $subject, array $metadata): void

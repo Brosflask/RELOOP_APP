@@ -79,12 +79,12 @@ class ReportService
             ->orderByDesc('total')
             ->limit($limit)
             ->get()
-            ->map(fn ($r) => [
-                'id' => $r->id,
-                'name' => $r->name,
-                'total' => number_format((float) $r->total, 2, '.', ''),
-                'orders' => (int) $r->orders,
-                'average_rating' => ($avg = DB::table('reviews')->where('reviewee_id', $r->id)->where('is_hidden', false)->avg('rating')) ? round((float) $avg, 2) : null,
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'name' => $row->name,
+                'total' => number_format((float) $row->total, 2, '.', ''),
+                'orders' => (int) $row->orders,
+                'average_rating' => ($avg = DB::table('reviews')->where('reviewee_id', $row->id)->where('is_hidden', false)->avg('rating')) ? round((float) $avg, 2) : null,
             ])->all();
     }
 
@@ -103,10 +103,10 @@ class ReportService
             ->orderByDesc('kg')
             ->limit($limit)
             ->get()
-            ->map(fn ($r) => [
-                'title' => $r->title,
-                'kg' => number_format((float) $r->kg, 3, '.', ''),
-                'total' => number_format((float) $r->total, 2, '.', ''),
+            ->map(fn ($row) => [
+                'title' => $row->title,
+                'kg' => number_format((float) $row->kg, 3, '.', ''),
+                'total' => number_format((float) $row->total, 2, '.', ''),
             ])->all();
     }
 
@@ -146,6 +146,6 @@ class ReportService
     {
         $counts = $query->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
-        return collect($cases)->mapWithKeys(fn ($c) => [$c->value => (int) ($counts[$c->value] ?? 0)])->all();
+        return collect($cases)->mapWithKeys(fn ($case) => [$case->value => (int) ($counts[$case->value] ?? 0)])->all();
     }
 }

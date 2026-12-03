@@ -29,7 +29,7 @@ class PersonController extends Controller
 
     public function __invoke(User $user): Response
     {
-        $role = collect(self::PUBLIC_ROLES)->first(fn (RoleName $r) => $user->hasRole($r));
+        $role = collect(self::PUBLIC_ROLES)->first(fn (RoleName $publicRole) => $user->hasRole($publicRole));
         abort_if(! $role || $user->isSuspended(), 404);
 
         $user->load('profile');
@@ -71,7 +71,7 @@ class PersonController extends Controller
                 ['key' => 'traceable', 'label' => 'Traceable', 'earned' => $listings->isNotEmpty()],
                 ['key' => 'fifty_kg', 'label' => '50 kg club', 'earned' => $impactKg >= 50],
             ],
-            'listings' => $listings->map(fn (Listing $l) => ListingPresenter::card($l))->values(),
+            'listings' => $listings->map(fn (Listing $listing) => ListingPresenter::card($listing))->values(),
         ]);
     }
 

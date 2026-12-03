@@ -42,12 +42,12 @@ class ReportController extends Controller
                 ->whereBetween('created_at', [$from->startOfDay(), $to->endOfDay()])
                 ->orderBy('id')
                 ->chunk(500, function ($payments) use ($out) {
-                    foreach ($payments as $p) {
+                    foreach ($payments as $payment) {
                         fputcsv($out, [
-                            $p->id, $p->created_at?->toIso8601String(), $p->verified_at?->toIso8601String(),
-                            $p->order?->code, $p->payer?->name, $p->payee?->name, $p->provider->value, (string) $p->amount, $p->currency,
-                            $p->status->value, $p->transaction_reference, $p->provider_reference,
-                            $p->requires_attention ? 'yes' : 'no', $p->failure_reason,
+                            $payment->id, $payment->created_at?->toIso8601String(), $payment->verified_at?->toIso8601String(),
+                            $payment->order?->code, $payment->payer?->name, $payment->payee?->name, $payment->provider->value, (string) $payment->amount, $payment->currency,
+                            $payment->status->value, $payment->transaction_reference, $payment->provider_reference,
+                            $payment->requires_attention ? 'yes' : 'no', $payment->failure_reason,
                         ]);
                     }
                 });

@@ -56,8 +56,8 @@ class Verification extends Model
     /** "GHA-7123" style ending of the ID number, for lists. */
     public function maskedIdNumber(): string
     {
-        $n = $this->id_number;
+        $idNumber = $this->id_number;
 
-        return strlen($n) <= 4 ? $n : str_repeat('•', min(strlen($n) - 4, 8)).substr($n, -4);
+        return strlen($idNumber) <= 4 ? $idNumber : str_repeat('•', min(strlen($idNumber) - 4, 8)).substr($idNumber, -4);
     }
 }

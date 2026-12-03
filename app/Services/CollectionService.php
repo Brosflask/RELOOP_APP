@@ -288,9 +288,9 @@ class CollectionService
 
     private function estimatedTotal(array $items): ?string
     {
-        $weights = array_filter(array_map(fn ($i) => $i['estimated_weight_kg'] ?? null, $items), fn ($w) => $w !== null && $w !== '');
+        $weights = array_filter(array_map(fn ($item) => $item['estimated_weight_kg'] ?? null, $items), fn ($weight) => $weight !== null && $weight !== '');
 
-        return $weights === [] ? null : Money::quantity(array_sum(array_map(fn ($w) => Money::toMilli($w), $weights)) / 1000);
+        return $weights === [] ? null : Money::quantity(array_sum(array_map(fn ($weight) => Money::toMilli($weight), $weights)) / 1000);
     }
 
     private function syncItems(CollectionRequest $request, array $items): void

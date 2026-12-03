@@ -27,7 +27,7 @@ class CancelUnpaidOrders implements ShouldBeUnique, ShouldQueue
         Order::query()
             ->where('status', OrderStatus::AwaitingPayment)
             ->where('created_at', '<=', now()->subHours($hours))
-            ->whereDoesntHave('payments', fn ($q) => $q->where('status', PaymentStatus::Pending))
+            ->whereDoesntHave('payments', fn ($query) => $query->where('status', PaymentStatus::Pending))
             ->chunkById(100, function ($batch) use ($orders, $hours) {
                 foreach ($batch as $order) {
                     try {

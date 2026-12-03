@@ -32,7 +32,7 @@ class CollectionRequestController extends Controller
 
         return Inertia::render('Collections/Show', [
             'collection' => CollectionPresenter::request($collectionRequest),
-            'records' => $collectionRequest->records->map(fn ($r) => CollectionPresenter::record($r))->values(),
+            'records' => $collectionRequest->records->map(fn ($record) => CollectionPresenter::record($record))->values(),
             'material_types' => MaterialType::options(),
             'can' => [
                 'edit' => $isHousehold && $status === CollectionStatus::Pending,
@@ -42,7 +42,7 @@ class CollectionRequestController extends Controller
                 'release' => $isCollector && $status === CollectionStatus::Assigned,
                 'start' => $isCollector && $status === CollectionStatus::Assigned,
                 'complete' => $isCollector && $status === CollectionStatus::InProgress,
-                'respond' => $isHousehold && $collectionRequest->records->contains(fn ($r) => $r->status === CollectionRecordStatus::PendingConfirmation),
+                'respond' => $isHousehold && $collectionRequest->records->contains(fn ($record) => $record->status === CollectionRecordStatus::PendingConfirmation),
                 // Contact details are only for the household, the assigned collector and admins.
                 'see_contact' => $isHousehold || $isCollector || $isAdmin,
             ],

@@ -25,7 +25,7 @@ class EnsureRoleIsVerified
             }
         }
 
-        $label = implode(' or ', array_map(fn ($r) => strtolower(RoleName::tryFrom($r)?->label() ?? $r), $roles));
+        $label = implode(' or ', array_map(fn ($roleValue) => strtolower(RoleName::tryFrom($roleValue)?->label() ?? $roleValue), $roles));
         $message = "You need to be verified as {$label} to do this. Send your documents from your profile.";
 
         if ($request->expectsJson()) {

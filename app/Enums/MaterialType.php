@@ -35,6 +35,6 @@ enum MaterialType: string
     /** @return list<array{value: string, label: string}> for React selects */
     public static function options(): array
     {
-        return array_map(fn (self $t) => ['value' => $t->value, 'label' => $t->label()], self::cases());
+        return array_map(fn (self $type) => ['value' => $type->value, 'label' => $type->label()], self::cases());
     }
 }

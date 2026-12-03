@@ -23,7 +23,7 @@ class CompleteDeliveredOrders implements ShouldBeUnique, ShouldQueue
         Order::query()
             ->where('status', OrderStatus::Delivered)
             ->where('delivered_at', '<=', now()->subDays($days))
-            ->whereDoesntHave('complaints', fn ($q) => $q->whereIn('status', [ComplaintStatus::Open, ComplaintStatus::UnderReview]))
+            ->whereDoesntHave('complaints', fn ($query) => $query->whereIn('status', [ComplaintStatus::Open, ComplaintStatus::UnderReview]))
             ->chunkById(100, function ($batch) use ($orders, $days) {
                 foreach ($batch as $order) {
                     try {

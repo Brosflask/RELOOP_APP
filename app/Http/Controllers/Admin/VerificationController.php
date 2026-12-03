@@ -21,35 +21,35 @@ class VerificationController extends Controller
     {
         $filters = $request->validate([
             'status' => ['nullable', Rule::enum(VerificationStatus::class)],
-            'role' => ['nullable', Rule::in(array_map(fn (RoleName $r) => $r->value, RoleName::verifiable()))],
+            'role' => ['nullable', Rule::in(array_map(fn (RoleName $roleName) => $roleName->value, RoleName::verifiable()))],
         ]);
         $status = $filters['status'] ?? VerificationStatus::Pending->value;
 
         $verifications = Verification::query()
             ->with(['user:id,name,email', 'user.profile'])
             ->where('status', $status)
-            ->when($filters['role'] ?? null, fn ($q, $role) => $q->where('role', $role))
-            ->when($status === VerificationStatus::Pending->value, fn ($q) => $q->oldest('id'), fn ($q) => $q->latest('id'))
+            ->when($filters['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
+            ->when($status === VerificationStatus::Pending->value, fn ($query) => $query->oldest('id'), fn ($query) => $query->latest('id'))
             ->paginate(25)
             ->withQueryString()
-            ->through(fn (Verification $v) => [
-                'id' => $v->id,
-                'name' => $v->user->name,
-                'email' => $v->user->email,
-                'location' => $v->user->profile?->shortLocation(),
-                'business_name' => $v->user->profile?->business_name,
-                'role' => ['value' => $v->role->value, 'label' => $v->role->label()],
-                'status' => $v->status->value,
-                'id_type' => $v->id_type->label(),
-                'submitted_at' => $v->created_at?->toIso8601String(),
-                'reviewed_at' => $v->reviewed_at?->toIso8601String(),
+            ->through(fn (Verification $verification) => [
+                'id' => $verification->id,
+                'name' => $verification->user->name,
+                'email' => $verification->user->email,
+                'location' => $verification->user->profile?->shortLocation(),
+                'business_name' => $verification->user->profile?->business_name,
+                'role' => ['value' => $verification->role->value, 'label' => $verification->role->label()],
+                'status' => $verification->status->value,
+                'id_type' => $verification->id_type->label(),
+                'submitted_at' => $verification->created_at?->toIso8601String(),
+                'reviewed_at' => $verification->reviewed_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Admin/Verifications/Index', [
             'verifications' => $verifications,
             'filters' => ['status' => $status, 'role' => $filters['role'] ?? ''],
-            'statusOptions' => array_map(fn (VerificationStatus $s) => ['value' => $s->value, 'label' => $s->label()], VerificationStatus::cases()),
-            'roleOptions' => array_map(fn (RoleName $r) => ['value' => $r->value, 'label' => $r->label()], RoleName::verifiable()),
+            'statusOptions' => array_map(fn (VerificationStatus $status) => ['value' => $status->value, 'label' => $status->label()], VerificationStatus::cases()),
+            'roleOptions' => array_map(fn (RoleName $roleName) => ['value' => $roleName->value, 'label' => $roleName->label()], RoleName::verifiable()),
             'pendingCount' => Verification::status(VerificationStatus::Pending)->count(),
         ]);
     }
@@ -65,7 +65,7 @@ class VerificationController extends Controller
             ->where('id', '!=', $verification->id)
             ->latest('id')
             ->get()
-            ->map(fn (Verification $v) => self::summary($v));
+            ->map(fn (Verification $verification) => self::summary($verification));
 
         return Inertia::render('Admin/Verifications/Show', [
             'verification' => [
@@ -119,19 +119,19 @@ class VerificationController extends Controller
     }
 
     /** Also used on the admin user page. */
-    public static function summary(Verification $v): array
+    public static function summary(Verification $verification): array
     {
         return [
-            'id' => $v->id,
-            'role' => ['value' => $v->role->value, 'label' => $v->role->label()],
-            'status' => $v->status->value,
-            'status_label' => $v->status->label(),
-            'id_type' => $v->id_type->label(),
-            'id_number_masked' => $v->maskedIdNumber(),
-            'submitted_at' => $v->created_at?->toIso8601String(),
-            'reviewed_at' => $v->reviewed_at?->toIso8601String(),
-            'reviewer' => $v->reviewer?->name,
-            'review_note' => $v->review_note,
+            'id' => $verification->id,
+            'role' => ['value' => $verification->role->value, 'label' => $verification->role->label()],
+            'status' => $verification->status->value,
+            'status_label' => $verification->status->label(),
+            'id_type' => $verification->id_type->label(),
+            'id_number_masked' => $verification->maskedIdNumber(),
+            'submitted_at' => $verification->created_at?->toIso8601String(),
+            'reviewed_at' => $verification->reviewed_at?->toIso8601String(),
+            'reviewer' => $verification->reviewer?->name,
+            'review_note' => $verification->review_note,
         ];
     }
 

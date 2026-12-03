@@ -17,7 +17,7 @@ class SubmitVerificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['required', Rule::in(array_map(fn (RoleName $r) => $r->value, RoleName::verifiable()))],
+            'role' => ['required', Rule::in(array_map(fn (RoleName $role) => $role->value, RoleName::verifiable()))],
             'id_type' => ['required', Rule::enum(IdDocumentType::class)],
             'id_number' => ['required', 'string', 'min:4', 'max:60', 'regex:/^[A-Za-z0-9\-\/ ]+$/'],
             'document' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],

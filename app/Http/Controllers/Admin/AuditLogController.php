@@ -24,8 +24,8 @@ class AuditLogController extends Controller
         return Inertia::render('Admin/AuditLogs/Index', [
             'logs' => AuditLog::query()
                 ->with('user:id,name')
-                ->when($action !== '', fn ($q) => $q->where('action', 'like', $action.'%'))
-                ->when($filters['user'] ?? null, fn ($q, $id) => $q->where('user_id', $id))
+                ->when($action !== '', fn ($query) => $query->where('action', 'like', $action.'%'))
+                ->when($filters['user'] ?? null, fn ($query, $id) => $query->where('user_id', $id))
                 ->latest('id')
                 ->paginate(50)
                 ->withQueryString()
@@ -36,7 +36,7 @@ class AuditLogController extends Controller
                 ->orderBy('action')
                 ->limit(200)
                 ->pluck('action')
-                ->map(fn ($a) => explode('.', $a)[0])
+                ->map(fn ($loggedAction) => explode('.', $loggedAction)[0])
                 ->unique()
                 ->values(),
         ]);

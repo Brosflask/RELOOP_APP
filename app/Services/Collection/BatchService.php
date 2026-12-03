@@ -79,9 +79,9 @@ class BatchService
             if ($batches->count() < 2 || $batches->count() !== count(array_unique($batchIds))) {
                 throw new BusinessRuleException('Choose at least two of your batches to merge.', 'batch_ids');
             }
-            foreach ($batches as $b) {
-                if ($b->collector_id !== $collector->id || $b->status !== BatchStatus::Open) {
-                    throw new BusinessRuleException('Only your own open batches can be merged ('.$b->code.' is not).', 'batch_ids');
+            foreach ($batches as $batch) {
+                if ($batch->collector_id !== $collector->id || $batch->status !== BatchStatus::Open) {
+                    throw new BusinessRuleException('Only your own open batches can be merged ('.$batch->code.' is not).', 'batch_ids');
                 }
             }
             if ($batches->pluck('material_type')->unique()->count() > 1) {
@@ -95,8 +95,8 @@ class BatchService
                 'total_weight_kg' => '0',
                 'notes' => $notes,
             ]);
-            foreach ($batches as $b) {
-                $b->update(['status' => BatchStatus::Consolidated, 'consolidated_into_id' => $parent->id]);
+            foreach ($batches as $batch) {
+                $batch->update(['status' => BatchStatus::Consolidated, 'consolidated_into_id' => $parent->id]);
             }
             $this->recalculate($parent);
 
@@ -239,7 +239,7 @@ class BatchService
     {
         $own = BatchCollection::where('material_batch_id', $batch->id)->pluck('weight_kg');
         $children = MaterialBatch::where('consolidated_into_id', $batch->id)->pluck('total_weight_kg');
-        $milli = $own->concat($children)->sum(fn ($w) => Money::toMilli((string) $w));
+        $milli = $own->concat($children)->sum(fn ($weight) => Money::toMilli((string) $weight));
         $batch->update(['total_weight_kg' => Money::quantity($milli / 1000)]);
     }
 

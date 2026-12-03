@@ -36,8 +36,8 @@ final class Money
         return self::fromCents($cents);
     }
 
-    public static function compareQuantity(string $a, string $b): int
+    public static function compareQuantity(string $left, string $right): int
     {
-        return self::toMilli($a) <=> self::toMilli($b);
+        return self::toMilli($left) <=> self::toMilli($right);
     }
 }

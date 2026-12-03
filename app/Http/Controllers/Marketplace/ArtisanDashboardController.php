@@ -33,7 +33,7 @@ class ArtisanDashboardController extends Controller
                 'draft_products' => Listing::where('seller_id', $user->id)->ofType(ListingType::FinishedProduct)->where('status', ListingStatus::Draft->value)->count(),
                 'material_lots' => MaterialLot::ownedBy($user)->count(),
             ],
-            'products' => $products->map(fn ($l) => ListingPresenter::card($l))->values(),
+            'products' => $products->map(fn ($listing) => ListingPresenter::card($listing))->values(),
             'lots' => $lots->map(fn ($lot) => LotPresenter::row($lot, $available))->values(),
             'orders' => OrderSummary::forSeller($user),
             // Home page (Developer 1 design).

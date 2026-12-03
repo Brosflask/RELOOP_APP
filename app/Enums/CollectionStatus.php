@@ -53,6 +53,6 @@ enum CollectionStatus: string
     /** @return list<array{value: string, label: string}> for React selects */
     public static function options(): array
     {
-        return array_map(fn (self $s) => ['value' => $s->value, 'label' => $s->label()], self::cases());
+        return array_map(fn (self $status) => ['value' => $status->value, 'label' => $status->label()], self::cases());
     }
 }

@@ -22,16 +22,16 @@ class BuyerDashboardController extends Controller
         $conversations = Conversation::query()
             ->where('buyer_id', $user->id)
             ->with(['listing:id,title', 'seller:id,name'])
-            ->withCount(['messages as unread_count' => fn ($q) => $q->whereNull('read_at')->where('sender_id', '!=', $user->id)])
+            ->withCount(['messages as unread_count' => fn ($query) => $query->whereNull('read_at')->where('sender_id', '!=', $user->id)])
             ->orderByDesc('last_message_at')
             ->limit(5)
             ->get()
-            ->map(fn (Conversation $c) => [
-                'id' => $c->id,
-                'listing_title' => $c->listing?->title,
-                'seller' => $c->seller->only('id', 'name'),
-                'unread_count' => $c->unread_count,
-                'last_message_at' => $c->last_message_at?->toIso8601String(),
+            ->map(fn (Conversation $conversation) => [
+                'id' => $conversation->id,
+                'listing_title' => $conversation->listing?->title,
+                'seller' => $conversation->seller->only('id', 'name'),
+                'unread_count' => $conversation->unread_count,
+                'last_message_at' => $conversation->last_message_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Buyer/Dashboard', [
