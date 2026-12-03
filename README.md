@@ -13,7 +13,7 @@ Reloop puts the whole recycling chain on one platform. Households book pickups. 
 | **Stack** | Laravel 12 · PHP 8.2+ · Inertia.js 2 · React 18 · Tailwind CSS 3 · MySQL 8 |
 | **Payments** | MTN MoMo Collection API (verified with MTN before an order counts as paid), plus a manual option where the seller confirms |
 | **Works on** | Phones first (installable as an app), tablets and desktops |
-| **Tests** | 272 automated tests, all passing |
+| **Tests** | 274 automated tests, all passing |
 | **Documentation** | [Full technical documentation (PDF)](docs/Reloop-Technical-Documentation.pdf) |
 
 ---
@@ -102,7 +102,7 @@ With `SEED_DEMO_DATA=true`, the seeder creates one account per role and one comp
 | Buyer | `buyer@demo.reloop.test` |
 | Admin | the `ADMIN_EMAIL` / `ADMIN_PASSWORD` you set in `.env` |
 
-New sign-ups must confirm their email. Locally, with `MAIL_MAILER=log`, the confirmation link is written to `storage/logs/laravel.log`.
+Email confirmation is off by default (`REQUIRE_EMAIL_VERIFICATION=false`), so new accounts work straight away without a mail server. Admins can also confirm a person's email by hand from the user's admin page. To require it, set `REQUIRE_EMAIL_VERIFICATION=true` once mail is set up (with `MAIL_MAILER=log`, the confirmation link is written to `storage/logs/laravel.log`).
 
 ### Tests
 
