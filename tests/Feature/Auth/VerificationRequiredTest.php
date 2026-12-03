@@ -72,8 +72,16 @@ class VerificationRequiredTest extends TestCase
         $this->actingAs($user)->post(route('recycler.processing.store'), [])->assertRedirect(route('profile.edit'));
     }
 
-    public function test_unconfirmed_email_is_sent_to_the_verify_email_page(): void
+    public function test_email_confirmation_is_off_by_default(): void
     {
+        $user = User::factory()->unverified()->create()->assignRole(RoleName::Buyer);
+
+        $this->actingAs($user)->get('/orders')->assertOk();
+    }
+
+    public function test_unconfirmed_email_is_sent_to_the_verify_email_page_when_required(): void
+    {
+        config(['auth.require_email_verification' => true]);
         $user = User::factory()->unverified()->create()->assignRole(RoleName::Buyer);
 
         foreach (['/dashboard', '/orders', '/messages', '/buyer/dashboard', '/community'] as $url) {

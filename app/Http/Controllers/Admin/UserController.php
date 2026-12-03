@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AuditService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -108,6 +110,19 @@ class UserController extends Controller
             'verifications' => $user->verifications()->with('reviewer:id,name')->latest('id')->get()
                 ->map(fn ($v) => VerificationController::summary($v)),
         ]);
+    }
+
+    /** Confirm someone's email by hand, for example when they never got the link. */
+    public function confirmEmail(Request $request, User $user, AuditService $audit): RedirectResponse
+    {
+        if ($user->hasVerifiedEmail()) {
+            return back()->with('success', "{$user->name}'s email is already confirmed.");
+        }
+
+        $user->markEmailAsVerified();
+        $audit->record($request->user()->id, 'user.email_confirmed_by_admin', $user, ['email' => $user->email]);
+
+        return back()->with('success', "{$user->name}'s email is now confirmed.");
     }
 
     private function roles(User $u): array

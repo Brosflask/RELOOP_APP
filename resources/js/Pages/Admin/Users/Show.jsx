@@ -36,7 +36,12 @@ export default function AdminUserShow({ person, roleOptions, history, profile, v
                         <dl className="grid gap-3 text-sm sm:grid-cols-2">
                             <div><dt className="text-gray-500">Phone (MoMo)</dt><dd className="text-gray-900">{person.phone ?? '—'}</dd></div>
                             <div><dt className="text-gray-500">Joined</dt><dd><DateTime value={person.created_at} /></dd></div>
-                            <div><dt className="text-gray-500">Email verified</dt><dd><DateTime value={person.email_verified_at} /></dd></div>
+                            <div><dt className="text-gray-500">Email verified</dt><dd>
+                                {person.email_verified_at ? <DateTime value={person.email_verified_at} /> : (
+                                    <button type="button" onClick={() => router.post(route('admin.users.email.confirm', person.id), {}, { preserveScroll: true })}
+                                        className="text-sm font-medium text-green-700 hover:underline">Not yet · confirm it now</button>
+                                )}
+                            </dd></div>
                             <div><dt className="text-gray-500">Phone verified</dt><dd><DateTime value={person.phone_verified_at} /></dd></div>
                             {suspended && <div><dt className="text-gray-500">Suspended since</dt><dd><DateTime value={person.suspended_at} withTime /></dd></div>}
                         </dl>

@@ -25,6 +25,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
     Route::post('/users/{user}/suspension', [UserSuspensionController::class, 'store'])->middleware('throttle:30,1')->name('users.suspend');
+    Route::post('/users/{user}/email-verified', [UserController::class, 'confirmEmail'])->middleware('throttle:30,1')->name('users.email.confirm');
     Route::delete('/users/{user}/suspension', [UserSuspensionController::class, 'destroy'])->middleware('throttle:30,1')->name('users.reinstate');
     Route::post('/users/{user}/roles', [UserRoleController::class, 'store'])->middleware('throttle:30,1')->name('users.roles.store');
     Route::delete('/users/{user}/roles/{role}', [UserRoleController::class, 'destroy'])->middleware('throttle:30,1')->name('users.roles.destroy');

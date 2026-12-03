@@ -177,6 +177,17 @@ class UserManagementTest extends TestCase
         $this->assertSame(RoleName::Buyer, $user->fresh()->activeRole());
     }
 
+    public function test_admin_can_confirm_an_email_by_hand(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($this->admin)->post("/admin/users/{$user->id}/email-verified")->assertSessionHasNoErrors();
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->assertSame('user.email_confirmed_by_admin', AuditLog::sole()->action);
+        $this->actingAs(User::factory()->create()->assignRole(RoleName::Buyer))->post("/admin/users/{$user->id}/email-verified")->assertForbidden();
+    }
+
     public function test_audit_log_page_lists_and_filters_entries(): void
     {
         $user = User::factory()->create();
