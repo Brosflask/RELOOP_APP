@@ -26,12 +26,12 @@ Route::get('/trace/listings/{listing}/journey', JourneyController::class)->name(
 
 Route::middleware('auth')->group(function () {
     // Sends each user to the dashboard of the role they are using now.
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->middleware('verified')->name('dashboard');
 
     Route::post('/roles/switch', RoleSwitchController::class)->name('roles.switch');
 
-    Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
-    Route::post('/community/cheers', [CommunityController::class, 'cheer'])->middleware('throttle:60,1')->name('community.cheer');
+    Route::get('/community', [CommunityController::class, 'index'])->middleware('verified')->name('community.index');
+    Route::post('/community/cheers', [CommunityController::class, 'cheer'])->middleware(['verified', 'throttle:60,1'])->name('community.cheer');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

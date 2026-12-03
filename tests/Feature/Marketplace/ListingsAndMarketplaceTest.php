@@ -28,8 +28,8 @@ class ListingsAndMarketplaceTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
-        $this->recycler = User::factory()->create()->assignRole('recycler');
-        $this->artisan = User::factory()->create()->assignRole('artisan');
+        $this->recycler = User::factory()->verifiedAs('recycler')->create();
+        $this->artisan = User::factory()->verifiedAs('artisan')->create();
     }
 
     private function lot(User $owner, string $kg = '500', string $type = 'pet'): MaterialLot

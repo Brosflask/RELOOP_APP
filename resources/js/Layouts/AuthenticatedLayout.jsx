@@ -27,6 +27,9 @@ export default function AuthenticatedLayout({ header, children }) {
         return <GuestShell header={header}>{children}</GuestShell>;
     }
 
+    // Long menus (admin) keep their own row even on wide screens, so they never run into the user menu.
+    const inlineMenu = menu.length <= 7;
+
     return (
         <div className="min-h-screen bg-gray-100 pb-24 sm:pb-0">
             <OfflineBanner />
@@ -37,7 +40,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             <Link href={route('dashboard')} className="shrink-0" aria-label="Reloop dashboard">
                                 <ApplicationLogo withText />
                             </Link>
-                            <div className="hidden h-full gap-5 xl:flex">
+                            <div className={`hidden h-full gap-5 ${inlineMenu ? 'xl:flex' : ''}`}>
                                 {menu.map((item) => (
                                     <NavLink key={item.route} href={route(item.route)} active={route().current(item.route)}>
                                         {item.label}
@@ -46,7 +49,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
                         </div>
 
-                        <div className="hidden items-center gap-3 sm:flex">
+                        <div className="hidden shrink-0 items-center gap-3 sm:flex">
                             <RoleSwitcher />
                             <Dropdown>
                                 <Dropdown.Trigger>
@@ -80,7 +83,7 @@ export default function AuthenticatedLayout({ header, children }) {
 
                     {/* Tablet: menu on its own row under the logo. */}
                     {menu.length > 0 && (
-                        <div className="-mb-px hidden gap-5 overflow-x-auto sm:flex xl:hidden">
+                        <div className={`-mb-px hidden gap-5 overflow-x-auto sm:flex ${inlineMenu ? 'xl:hidden' : ''}`}>
                             {menu.map((item) => (
                                 <NavLink key={item.route} href={route(item.route)} active={route().current(item.route)} className="h-11 shrink-0">
                                     {item.label}

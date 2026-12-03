@@ -19,7 +19,7 @@ use App\Http\Controllers\Admin\UserSuspensionController;
 use App\Http\Controllers\Admin\VerificationController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     // Developer 1: users, roles, verification (add here).
     Route::get('/', HomeController::class)->name('home');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');

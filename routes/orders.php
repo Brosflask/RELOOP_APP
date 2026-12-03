@@ -15,7 +15,7 @@ use App\Http\Controllers\Orders\OrderFulfilmentController;
 use App\Http\Controllers\Orders\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/buyer/dashboard', BuyerDashboardController::class)->middleware('role:buyer')->name('buyer.dashboard');
 
     Route::get('/messages', [ConversationController::class, 'index'])->name('messages.index');
