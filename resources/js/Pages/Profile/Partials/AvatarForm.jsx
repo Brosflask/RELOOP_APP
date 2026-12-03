@@ -9,8 +9,8 @@ export default function AvatarForm() {
     const input = useRef(null);
     const form = useForm({ avatar: null });
 
-    const upload = (e) => {
-        const file = e.target.files?.[0];
+    const upload = (event) => {
+        const file = event.target.files?.[0];
         if (!file) return;
         form.transform(() => ({ avatar: file }));
         form.post(route('profile.avatar.store'), {

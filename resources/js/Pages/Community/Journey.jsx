@@ -15,14 +15,14 @@ const STEP_ICONS = {
 };
 
 export default function Journey({ listing, maker, steps, more_sources }) {
-    const [i, setI] = useState(0);
+    const [activeStep, setActiveStep] = useState(0);
     const last = steps.length - 1;
-    const step = steps[i];
-    const next = () => setI((n) => Math.min(n + 1, last));
-    const back = () => setI((n) => Math.max(n - 1, 0));
+    const step = steps[activeStep];
+    const next = () => setActiveStep((current) => Math.min(current + 1, last));
+    const back = () => setActiveStep((current) => Math.max(current - 1, 0));
 
     useEffect(() => {
-        const onKey = (e) => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') back(); };
+        const onKey = (event) => { if (event.key === 'ArrowRight') next(); if (event.key === 'ArrowLeft') back(); };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     });
@@ -36,7 +36,7 @@ export default function Journey({ listing, maker, steps, more_sources }) {
                 {/* Progress bars */}
                 <div className="flex gap-1 px-3 pt-3" aria-hidden="true">
                     {steps.map((_, n) => (
-                        <span key={n} className={`h-1 flex-1 rounded-full ${n <= i ? 'bg-white' : 'bg-white/30'}`} />
+                        <span key={n} className={`h-1 flex-1 rounded-full ${n <= activeStep ? 'bg-white' : 'bg-white/30'}`} />
                     ))}
                 </div>
 
@@ -46,7 +46,7 @@ export default function Journey({ listing, maker, steps, more_sources }) {
                     </Link>
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold">{listing.title}</p>
-                        <p className="text-xs text-green-100">Its journey · step {i + 1} of {steps.length}</p>
+                        <p className="text-xs text-green-100">Its journey · step {activeStep + 1} of {steps.length}</p>
                     </div>
                     <Link href={route('marketplace.show', listing.id)} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
                         <Icon name="close" className="h-6 w-6" />
@@ -55,8 +55,8 @@ export default function Journey({ listing, maker, steps, more_sources }) {
 
                 {/* Story: tap left half to go back, right half for next */}
                 <div className="relative flex flex-1 flex-col items-center justify-center gap-5 px-7 text-center">
-                    <button type="button" onClick={back} aria-label="Previous step" className="absolute inset-y-0 left-0 w-1/3" disabled={i === 0} />
-                    <button type="button" onClick={next} aria-label="Next step" className="absolute inset-y-0 right-0 w-2/3" disabled={i === last} />
+                    <button type="button" onClick={back} aria-label="Previous step" className="absolute inset-y-0 left-0 w-1/3" disabled={activeStep === 0} />
+                    <button type="button" onClick={next} aria-label="Next step" className="absolute inset-y-0 right-0 w-2/3" disabled={activeStep === last} />
 
                     <div className="flex h-36 w-36 items-center justify-center rounded-full bg-white/10">
                         <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white text-green-700">
@@ -65,21 +65,21 @@ export default function Journey({ listing, maker, steps, more_sources }) {
                             </svg>
                         </div>
                     </div>
-                    <span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold">Step {i + 1} · {step.label}</span>
+                    <span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold">Step {activeStep + 1} · {step.label}</span>
                     <h1 className="text-[26px] font-extrabold leading-tight tracking-tight">{step.title}</h1>
                     <p className="text-[15px] leading-relaxed text-green-50">{step.text}</p>
                     {step.place && <p className="text-xs font-semibold uppercase tracking-wide text-green-200">{step.place}</p>}
-                    {i === last && more_sources > 0 && <p className="text-xs text-green-200">Plus {more_sources} more {more_sources === 1 ? 'source' : 'sources'} of recycled material.</p>}
+                    {activeStep === last && more_sources > 0 && <p className="text-xs text-green-200">Plus {more_sources} more {more_sources === 1 ? 'source' : 'sources'} of recycled material.</p>}
                 </div>
 
                 {/* All steps at a glance */}
                 <ol className="mx-4 space-y-2 rounded-2xl bg-white/10 p-3">
-                    {steps.map((s, n) => (
-                        <li key={n}>
-                            <button type="button" onClick={() => setI(n)} className={`flex w-full items-center gap-3 text-left text-sm ${n === i ? 'font-bold' : 'opacity-75'}`}>
-                                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${n === i ? 'bg-green-200 text-green-900' : 'bg-white text-green-800'}`}>{n + 1}</span>
-                                <span className="min-w-0 flex-1 truncate">{s.label}</span>
-                                {s.place && <span className="shrink-0 truncate text-xs opacity-80">{s.place}</span>}
+                    {steps.map((step, stepIndex) => (
+                        <li key={stepIndex}>
+                            <button type="button" onClick={() => setActiveStep(stepIndex)} className={`flex w-full items-center gap-3 text-left text-sm ${stepIndex === activeStep ? 'font-bold' : 'opacity-75'}`}>
+                                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${stepIndex === activeStep ? 'bg-green-200 text-green-900' : 'bg-white text-green-800'}`}>{stepIndex + 1}</span>
+                                <span className="min-w-0 flex-1 truncate">{step.label}</span>
+                                {step.place && <span className="shrink-0 truncate text-xs opacity-80">{step.place}</span>}
                             </button>
                         </li>
                     ))}

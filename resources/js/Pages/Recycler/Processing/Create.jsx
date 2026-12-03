@@ -25,17 +25,17 @@ export default function ProcessingCreate({ batches, selected_batch_id, process_t
         lots: [{ ...emptyLot }],
     });
     const { data, setData, errors, processing } = form;
-    const batch = batches.find((b) => String(b.id) === String(data.material_batch_id));
+    const batch = batches.find((batch) => String(batch.id) === String(data.material_batch_id));
 
     const output = data.lots.reduce((sum, lot) => sum + (Number(lot.quantity_kg) || 0), 0);
     const loss = (Number(data.input_weight_kg) || 0) - output;
 
     const setLot = (i, field, value) => setData('lots', data.lots.map((lot, j) => (j === i ? { ...lot, [field]: value } : lot)));
     const addLot = () => setData('lots', [...data.lots, { ...emptyLot }]);
-    const removeLot = (i) => setData('lots', data.lots.filter((_, j) => j !== i));
+    const removeLot = (lotIndex) => setData('lots', data.lots.filter((_, index) => index !== lotIndex));
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('recycler.processing.store'));
     };
 
@@ -58,18 +58,18 @@ export default function ProcessingCreate({ batches, selected_batch_id, process_t
                     <div className="grid gap-4 sm:grid-cols-2">
                         <FormField id="material_batch_id" label="Batch" error={errors.material_batch_id}
                             hint={batch ? `${Number(batch.remaining_weight_kg)} kg left to process` : null}>
-                            <SelectInput id="material_batch_id" value={data.material_batch_id} onChange={(e) => setData('material_batch_id', e.target.value)}
-                                options={batches.map((b) => ({ value: b.id, label: `Batch #${b.id}` }))} />
+                            <SelectInput id="material_batch_id" value={data.material_batch_id} onChange={(event) => setData('material_batch_id', event.target.value)}
+                                options={batches.map((batch) => ({ value: batch.id, label: `Batch #${batch.id}` }))} />
                         </FormField>
                         <FormField id="process_type" label="Process" error={errors.process_type}>
-                            <SelectInput id="process_type" value={data.process_type} onChange={(e) => setData('process_type', e.target.value)} options={process_types} />
+                            <SelectInput id="process_type" value={data.process_type} onChange={(event) => setData('process_type', event.target.value)} options={process_types} />
                         </FormField>
                         <FormField id="input_weight_kg" label="Weight in (kg)" error={errors.input_weight_kg}>
                             <TextInput id="input_weight_kg" type="number" step="0.001" min="0" inputMode="decimal" className="block w-full"
-                                value={data.input_weight_kg} onChange={(e) => setData('input_weight_kg', e.target.value)} />
+                                value={data.input_weight_kg} onChange={(event) => setData('input_weight_kg', event.target.value)} />
                         </FormField>
                         <FormField id="processed_at" label="Date processed" error={errors.processed_at}>
-                            <TextInput id="processed_at" type="date" className="block w-full" value={data.processed_at} onChange={(e) => setData('processed_at', e.target.value)} />
+                            <TextInput id="processed_at" type="date" className="block w-full" value={data.processed_at} onChange={(event) => setData('processed_at', event.target.value)} />
                         </FormField>
                     </div>
                 </Card>
@@ -80,17 +80,17 @@ export default function ProcessingCreate({ batches, selected_batch_id, process_t
                             <div key={i} className="grid gap-3 rounded-md border border-gray-200 p-3 sm:grid-cols-[1fr_1fr_6rem_8rem_auto] sm:items-end">
                                 <FormField id={`lot-${i}-type`} label="Material" error={errors[`lots.${i}.material_type`]}>
                                     <SelectInput id={`lot-${i}-type`} value={lot.material_type} placeholder="Choose" options={material_types}
-                                        onChange={(e) => setLot(i, 'material_type', e.target.value)} />
+                                        onChange={(event) => setLot(i, 'material_type', event.target.value)} />
                                 </FormField>
                                 <FormField id={`lot-${i}-form`} label="Form" error={errors[`lots.${i}.form`]}>
-                                    <SelectInput id={`lot-${i}-form`} value={lot.form} placeholder="Choose" options={forms} onChange={(e) => setLot(i, 'form', e.target.value)} />
+                                    <SelectInput id={`lot-${i}-form`} value={lot.form} placeholder="Choose" options={forms} onChange={(event) => setLot(i, 'form', event.target.value)} />
                                 </FormField>
                                 <FormField id={`lot-${i}-grade`} label="Grade" error={errors[`lots.${i}.grade`]}>
-                                    <TextInput id={`lot-${i}-grade`} className="block w-full" value={lot.grade} onChange={(e) => setLot(i, 'grade', e.target.value)} />
+                                    <TextInput id={`lot-${i}-grade`} className="block w-full" value={lot.grade} onChange={(event) => setLot(i, 'grade', event.target.value)} />
                                 </FormField>
                                 <FormField id={`lot-${i}-kg`} label="Weight (kg)" error={errors[`lots.${i}.quantity_kg`]}>
                                     <TextInput id={`lot-${i}-kg`} type="number" step="0.001" min="0" inputMode="decimal" className="block w-full"
-                                        value={lot.quantity_kg} onChange={(e) => setLot(i, 'quantity_kg', e.target.value)} />
+                                        value={lot.quantity_kg} onChange={(event) => setLot(i, 'quantity_kg', event.target.value)} />
                                 </FormField>
                                 {data.lots.length > 1 && (
                                     <button type="button" onClick={() => removeLot(i)} className="py-2 text-sm text-red-600 hover:underline">Remove</button>
@@ -108,7 +108,7 @@ export default function ProcessingCreate({ batches, selected_batch_id, process_t
 
                 <Card>
                     <FormField id="notes" label="Notes (optional)" error={errors.notes}>
-                        <TextArea id="notes" rows={3} value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
+                        <TextArea id="notes" rows={3} value={data.notes} onChange={(event) => setData('notes', event.target.value)} />
                     </FormField>
                 </Card>
 

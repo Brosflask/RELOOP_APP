@@ -16,8 +16,8 @@ export default function Register({ roles }) {
         password_confirmation: '',
     });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         post(route('register'), { onFinish: () => reset('password', 'password_confirmation') });
     };
 
@@ -28,27 +28,27 @@ export default function Register({ roles }) {
             <p className="mt-1 text-sm text-gray-500">It takes a minute. You can change your roles later.</p>
 
             <form onSubmit={submit} className="mt-6 space-y-5">
-                <RolePicker roles={roles} value={data.roles} onChange={(v) => setData('roles', v)} error={errors.roles ?? errors['roles.0']} />
+                <RolePicker roles={roles} value={data.roles} onChange={(selectedRoles) => setData('roles', selectedRoles)} error={errors.roles ?? errors['roles.0']} />
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <FormField id="name" label="Full name or business name" error={errors.name} className="sm:col-span-2">
-                        <TextInput id="name" name="name" value={data.name} className="block w-full" autoComplete="name" isFocused onChange={(e) => setData('name', e.target.value)} required />
+                        <TextInput id="name" name="name" value={data.name} className="block w-full" autoComplete="name" isFocused onChange={(event) => setData('name', event.target.value)} required />
                     </FormField>
 
                     <FormField id="email" label="Email" error={errors.email}>
-                        <TextInput id="email" type="email" name="email" value={data.email} className="block w-full" autoComplete="username" onChange={(e) => setData('email', e.target.value)} required />
+                        <TextInput id="email" type="email" name="email" value={data.email} className="block w-full" autoComplete="username" onChange={(event) => setData('email', event.target.value)} required />
                     </FormField>
 
                     <FormField id="phone" label="Phone (MTN MoMo)" error={errors.phone} hint="For example 024 123 4567">
-                        <TextInput id="phone" type="tel" name="phone" value={data.phone} className="block w-full" autoComplete="tel" inputMode="tel" onChange={(e) => setData('phone', e.target.value)} />
+                        <TextInput id="phone" type="tel" name="phone" value={data.phone} className="block w-full" autoComplete="tel" inputMode="tel" onChange={(event) => setData('phone', event.target.value)} />
                     </FormField>
 
                     <FormField id="password" label="Password" error={errors.password} hint="At least 8 characters">
-                        <TextInput id="password" type="password" name="password" value={data.password} className="block w-full" autoComplete="new-password" onChange={(e) => setData('password', e.target.value)} required />
+                        <TextInput id="password" type="password" name="password" value={data.password} className="block w-full" autoComplete="new-password" onChange={(event) => setData('password', event.target.value)} required />
                     </FormField>
 
                     <FormField id="password_confirmation" label="Confirm password" error={errors.password_confirmation}>
-                        <TextInput id="password_confirmation" type="password" name="password_confirmation" value={data.password_confirmation} className="block w-full" autoComplete="new-password" onChange={(e) => setData('password_confirmation', e.target.value)} required />
+                        <TextInput id="password_confirmation" type="password" name="password_confirmation" value={data.password_confirmation} className="block w-full" autoComplete="new-password" onChange={(event) => setData('password_confirmation', event.target.value)} required />
                     </FormField>
                 </div>
 

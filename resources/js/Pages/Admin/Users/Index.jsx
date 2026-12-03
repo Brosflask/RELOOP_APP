@@ -17,7 +17,7 @@ export default function AdminUsers({ users, filters, roleOptions, counts }) {
 
     const apply = (changes) => {
         const params = { ...filters, search, ...changes };
-        Object.keys(params).forEach((k) => (params[k] === '' || params[k] === null) && delete params[k]);
+        Object.keys(params).forEach((key) => (params[key] === '' || params[key] === null) && delete params[key]);
         router.get(route('admin.users.index'), params, { preserveState: true, replace: true });
     };
 
@@ -25,10 +25,10 @@ export default function AdminUsers({ users, filters, roleOptions, counts }) {
         <AuthenticatedLayout header={<PageHeader title="Users" subtitle={`${counts.total} accounts · ${counts.suspended} suspended`} />}>
             <Head title="Users" />
             <div className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-                <form onSubmit={(e) => { e.preventDefault(); apply({}); }} className="grid gap-3 sm:grid-cols-[1fr_12rem_10rem_auto]">
-                    <TextInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email or phone" aria-label="Search users" />
-                    <SelectInput value={filters.role} onChange={(e) => apply({ role: e.target.value })} options={roleOptions} placeholder="All roles" aria-label="Role" />
-                    <SelectInput value={filters.status} onChange={(e) => apply({ status: e.target.value })}
+                <form onSubmit={(event) => { event.preventDefault(); apply({}); }} className="grid gap-3 sm:grid-cols-[1fr_12rem_10rem_auto]">
+                    <TextInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, email or phone" aria-label="Search users" />
+                    <SelectInput value={filters.role} onChange={(event) => apply({ role: event.target.value })} options={roleOptions} placeholder="All roles" aria-label="Role" />
+                    <SelectInput value={filters.status} onChange={(event) => apply({ status: event.target.value })}
                         options={[{ value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' }]} placeholder="Any status" aria-label="Status" />
                     <PrimaryButton className="justify-center">Search</PrimaryButton>
                 </form>
@@ -38,17 +38,17 @@ export default function AdminUsers({ users, filters, roleOptions, counts }) {
                         <EmptyState title="No accounts match" description="Try a different name, role or status." />
                     ) : (
                         <ul className="divide-y divide-gray-100">
-                            {users.data.map((u) => (
-                                <li key={u.id}>
-                                    <Link href={route('admin.users.show', u.id)} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-gray-50">
+                            {users.data.map((user) => (
+                                <li key={user.id}>
+                                    <Link href={route('admin.users.show', user.id)} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-gray-50">
                                         <div className="min-w-0">
-                                            <p className="truncate font-medium text-gray-900">{u.name}</p>
-                                            <p className="truncate text-sm text-gray-600">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
+                                            <p className="truncate font-medium text-gray-900">{user.name}</p>
+                                            <p className="truncate text-sm text-gray-600">{user.email}{user.phone ? ` · ${user.phone}` : ''}</p>
                                             <p className="mt-1 text-xs text-gray-500">
-                                                {u.roles.length ? u.roles.map((r) => r.label).join(', ') : 'No roles'} · joined <DateTime value={u.created_at} />
+                                                {user.roles.length ? user.roles.map((role) => role.label).join(', ') : 'No roles'} · joined <DateTime value={user.created_at} />
                                             </p>
                                         </div>
-                                        <StatusBadge status={u.status} />
+                                        <StatusBadge status={user.status} />
                                     </Link>
                                 </li>
                             ))}

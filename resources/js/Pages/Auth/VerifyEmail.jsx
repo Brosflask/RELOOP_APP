@@ -5,8 +5,8 @@ import { Head, Link, useForm } from '@inertiajs/react';
 export default function VerifyEmail({ status }) {
     const { post, processing } = useForm({});
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
 
         post(route('verification.send'));
     };

@@ -10,16 +10,16 @@ import { Head, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 export default function LotsIndex({ lots, filters, statuses, material_types }) {
-    const [q, setQ] = useState(filters.q ?? '');
+    const [searchText, setSearchText] = useState(filters.q ?? '');
     const first = useRef(true);
 
-    const go = (changes) => router.get(route('lots.index'), { ...filters, ...changes, page: undefined }, { preserveState: true, replace: true });
+    const applyFilters = (changes) => router.get(route('lots.index'), { ...filters, ...changes, page: undefined }, { preserveState: true, replace: true });
 
     useEffect(() => {
         if (first.current) { first.current = false; return; }
-        const t = setTimeout(() => go({ q: q || undefined }), 300);
-        return () => clearTimeout(t);
-    }, [q]);
+        const timer = setTimeout(() => applyFilters({ q: searchText || undefined }), 300);
+        return () => clearTimeout(timer);
+    }, [searchText]);
 
     const filtered = filters.q || filters.status || filters.material_type;
 
@@ -28,11 +28,11 @@ export default function LotsIndex({ lots, filters, statuses, material_types }) {
             <Head title="Material lots" />
             <div className="mx-auto max-w-5xl space-y-4 px-4 py-6">
                 <div className="flex flex-wrap gap-3">
-                    <TextInput type="search" placeholder="Search lot code" aria-label="Search lot code" value={q} onChange={(e) => setQ(e.target.value)} className="w-full sm:w-56" />
+                    <TextInput type="search" placeholder="Search lot code" aria-label="Search lot code" value={searchText} onChange={(event) => setSearchText(event.target.value)} className="w-full sm:w-56" />
                     <SelectInput aria-label="Material" className="w-full sm:w-48" value={filters.material_type ?? ''} placeholder="All materials"
-                        options={material_types} onChange={(e) => go({ material_type: e.target.value || undefined })} />
+                        options={material_types} onChange={(event) => applyFilters({ material_type: event.target.value || undefined })} />
                     <SelectInput aria-label="Status" className="w-full sm:w-40" value={filters.status ?? ''} placeholder="All statuses"
-                        options={statuses} onChange={(e) => go({ status: e.target.value || undefined })} />
+                        options={statuses} onChange={(event) => applyFilters({ status: event.target.value || undefined })} />
                 </div>
 
                 {lots.data.length === 0 ? (

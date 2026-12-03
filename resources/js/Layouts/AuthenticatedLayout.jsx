@@ -142,7 +142,7 @@ function BottomTabs({ role, user, onOpen, active }) {
     return (
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
             <ul className="mx-auto flex h-[68px] max-w-md items-center justify-around px-1">
-                {tabs.filter((t) => !t.route || route().has(t.route)).map((tab) => {
+                {tabs.filter((tabItem) => !tabItem.route || route().has(tabItem.route)).map((tab) => {
                     if (tab.big) {
                         return (
                             <li key={tab.label}>
@@ -180,7 +180,7 @@ function BottomTabs({ role, user, onOpen, active }) {
 /** A panel that slides up from the bottom of the phone screen. */
 function Sheet({ title, onClose, children }) {
     useEffect(() => {
-        const onKey = (e) => e.key === 'Escape' && onClose();
+        const onKey = (event) => event.key === 'Escape' && onClose();
         window.addEventListener('keydown', onKey);
         const stop = router.on('start', onClose);
         return () => { window.removeEventListener('keydown', onKey); stop(); };
@@ -211,13 +211,13 @@ function CreateSheet({ role, onClose }) {
     return (
         <Sheet title="What would you like to do?" onClose={onClose}>
             <ul className="space-y-2">
-                {actions.map((a) => (
-                    <li key={a.label}>
-                        <Link href={route(a.route, a.params ?? {})} className="flex min-h-16 items-center gap-3 rounded-2xl bg-green-50 px-3 py-2 hover:bg-green-100">
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-700 text-white"><Icon name={a.icon} className="h-6 w-6" /></span>
+                {actions.map((action) => (
+                    <li key={action.label}>
+                        <Link href={route(action.route, action.params ?? {})} className="flex min-h-16 items-center gap-3 rounded-2xl bg-green-50 px-3 py-2 hover:bg-green-100">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-700 text-white"><Icon name={action.icon} className="h-6 w-6" /></span>
                             <span className="min-w-0">
-                                <span className="block text-[15px] font-bold text-gray-900">{a.label}</span>
-                                <span className="block text-xs text-gray-600">{a.detail}</span>
+                                <span className="block text-[15px] font-bold text-gray-900">{action.label}</span>
+                                <span className="block text-xs text-gray-600">{action.detail}</span>
                             </span>
                         </Link>
                     </li>

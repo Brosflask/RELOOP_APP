@@ -8,8 +8,8 @@ export default function OfferForm({ conversationId, parentOfferId = null, defaul
         parent_offer_id: parentOfferId,
     });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('messages.offers.store', conversationId), {
             preserveScroll: true,
             onSuccess: () => {
@@ -25,14 +25,14 @@ export default function OfferForm({ conversationId, parentOfferId = null, defaul
                 <label className="block text-sm">
                     <span className="text-gray-700">Price per unit (GHS)</span>
                     <input type="number" step="0.01" min="0.01" inputMode="decimal" value={form.data.unit_price}
-                        onChange={(e) => form.setData('unit_price', e.target.value)}
+                        onChange={(event) => form.setData('unit_price', event.target.value)}
                         className="mt-1 w-full rounded-md border-gray-300 shadow-sm" required />
                     {form.errors.unit_price && <p className="mt-1 text-xs text-red-600">{form.errors.unit_price}</p>}
                 </label>
                 <label className="block text-sm">
                     <span className="text-gray-700">Quantity</span>
                     <input type="number" step="0.001" min="0.001" inputMode="decimal" value={form.data.quantity}
-                        onChange={(e) => form.setData('quantity', e.target.value)}
+                        onChange={(event) => form.setData('quantity', event.target.value)}
                         className="mt-1 w-full rounded-md border-gray-300 shadow-sm" required />
                     {form.errors.quantity && <p className="mt-1 text-xs text-red-600">{form.errors.quantity}</p>}
                 </label>
@@ -40,7 +40,7 @@ export default function OfferForm({ conversationId, parentOfferId = null, defaul
             <label className="block text-sm">
                 <span className="text-gray-700">Note (optional)</span>
                 <input type="text" maxLength={500} value={form.data.message}
-                    onChange={(e) => form.setData('message', e.target.value)}
+                    onChange={(event) => form.setData('message', event.target.value)}
                     className="mt-1 w-full rounded-md border-gray-300 shadow-sm" />
             </label>
             {form.errors.offer && <p className="text-sm text-red-600">{form.errors.offer}</p>}

@@ -12,8 +12,8 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, prof
         phone: profile.phone ?? '',
     });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         patch(route('profile.update'), { preserveScroll: true });
     };
 
@@ -21,15 +21,15 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, prof
         <section className={className}>
             <form onSubmit={submit} className="space-y-4">
                 <FormField id="name" label="Name" error={errors.name}>
-                    <TextInput id="name" className="block w-full" value={data.name} onChange={(e) => setData('name', e.target.value)} required autoComplete="name" />
+                    <TextInput id="name" className="block w-full" value={data.name} onChange={(event) => setData('name', event.target.value)} required autoComplete="name" />
                 </FormField>
 
                 <FormField id="email" label="Email" error={errors.email}>
-                    <TextInput id="email" type="email" className="block w-full" value={data.email} onChange={(e) => setData('email', e.target.value)} required autoComplete="username" />
+                    <TextInput id="email" type="email" className="block w-full" value={data.email} onChange={(event) => setData('email', event.target.value)} required autoComplete="username" />
                 </FormField>
 
                 <FormField id="phone" label="Phone (MTN MoMo)" error={errors.phone} hint="For example 024 123 4567">
-                    <TextInput id="phone" type="tel" inputMode="tel" className="block w-full" value={data.phone} onChange={(e) => setData('phone', e.target.value)} autoComplete="tel" />
+                    <TextInput id="phone" type="tel" inputMode="tel" className="block w-full" value={data.phone} onChange={(event) => setData('phone', event.target.value)} autoComplete="tel" />
                 </FormField>
 
                 {mustVerifyEmail && profile.email_verified_at === null && (

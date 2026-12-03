@@ -19,15 +19,15 @@ export default function RecyclerBatchesIndex({ incoming, history }) {
                         <EmptyState title="Nothing on the way" description="When a collector sends you a batch, it shows up here." />
                     ) : (
                         <ul className="divide-y divide-gray-100">
-                            {incoming.map((b) => (
-                                <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+                            {incoming.map((batch) => (
+                                <li key={batch.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
                                     <div>
-                                        <p className="font-medium text-gray-900">{b.code} · {b.material_label}</p>
-                                        <p className="text-sm text-gray-500">From {b.collector?.name} · sent <DateTime value={b.dispatched_at} /> · {b.records_count} record{b.records_count === 1 ? '' : 's'}</p>
+                                        <p className="font-medium text-gray-900">{batch.code} · {batch.material_label}</p>
+                                        <p className="text-sm text-gray-500">From {batch.collector?.name} · sent <DateTime value={batch.dispatched_at} /> · {batch.records_count} record{batch.records_count === 1 ? '' : 's'}</p>
                                     </div>
                                     <div className="flex items-center gap-4">
-                                        <Quantity value={b.total_weight_kg} className="font-semibold" />
-                                        <Link href={route('batches.show', b.id)} className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Receive</Link>
+                                        <Quantity value={batch.total_weight_kg} className="font-semibold" />
+                                        <Link href={route('batches.show', batch.id)} className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Receive</Link>
                                     </div>
                                 </li>
                             ))}
@@ -51,16 +51,16 @@ export default function RecyclerBatchesIndex({ incoming, history }) {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
-                                    {history.data.map((b) => (
-                                        <tr key={b.id}>
+                                    {history.data.map((batch) => (
+                                        <tr key={batch.id}>
                                             <td className="whitespace-nowrap px-4 py-3">
-                                                <Link href={route('batches.show', b.id)} className="font-medium text-green-700 hover:underline">{b.code}</Link>
-                                                <p className="text-xs text-gray-500">{b.collector?.name}</p>
+                                                <Link href={route('batches.show', batch.id)} className="font-medium text-green-700 hover:underline">{batch.code}</Link>
+                                                <p className="text-xs text-gray-500">{batch.collector?.name}</p>
                                             </td>
-                                            <td className="px-4 py-3">{b.material_label}</td>
-                                            <td className="whitespace-nowrap px-4 py-3 text-right"><Quantity value={b.total_weight_kg} /></td>
-                                            <td className="whitespace-nowrap px-4 py-3 text-right">{b.received_weight_kg ? <Quantity value={b.received_weight_kg} /> : '—'}</td>
-                                            <td className="px-4 py-3"><StatusBadge status={b.status} label={b.status_label} /></td>
+                                            <td className="px-4 py-3">{batch.material_label}</td>
+                                            <td className="whitespace-nowrap px-4 py-3 text-right"><Quantity value={batch.total_weight_kg} /></td>
+                                            <td className="whitespace-nowrap px-4 py-3 text-right">{batch.received_weight_kg ? <Quantity value={batch.received_weight_kg} /> : '—'}</td>
+                                            <td className="px-4 py-3"><StatusBadge status={batch.status} label={batch.status_label} /></td>
                                         </tr>
                                     ))}
                                 </tbody>

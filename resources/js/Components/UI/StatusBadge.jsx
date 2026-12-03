@@ -18,7 +18,7 @@ const STYLES = {
 };
 
 function styleFor(status) {
-    const group = Object.keys(GROUPS).find((g) => GROUPS[g].includes(status));
+    const group = Object.keys(GROUPS).find((groupName) => GROUPS[groupName].includes(status));
     return group ? STYLES[group] : 'bg-gray-100 text-gray-700';
 }
 

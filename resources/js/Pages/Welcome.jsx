@@ -75,11 +75,11 @@ export default function Welcome({ auth, canLogin, canRegister }) {
 
                 <section className="bg-gray-50 py-16">
                     <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
-                        {promises.map((p) => (
-                            <div key={p.title} className="rounded-lg bg-white p-6 shadow-sm">
+                        {promises.map((promise) => (
+                            <div key={promise.title} className="rounded-lg bg-white p-6 shadow-sm">
                                 <div className="h-1 w-10 rounded-full bg-green-600" aria-hidden="true" />
-                                <h2 className="mt-4 text-lg font-semibold text-gray-900">{p.title}</h2>
-                                <p className="mt-2 text-sm text-gray-600">{p.text}</p>
+                                <h2 className="mt-4 text-lg font-semibold text-gray-900">{promise.title}</h2>
+                                <p className="mt-2 text-sm text-gray-600">{promise.text}</p>
                             </div>
                         ))}
                     </div>

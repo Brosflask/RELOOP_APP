@@ -44,11 +44,11 @@ export default function TransactionShow({ payment, can_recheck, can_settle }) {
                         )}
                     </section>
                     {payment.requires_attention && (
-                        <form onSubmit={(e) => { e.preventDefault(); ack.post(route('admin.transactions.acknowledge', payment.id)); }}
+                        <form onSubmit={(event) => { event.preventDefault(); ack.post(route('admin.transactions.acknowledge', payment.id)); }}
                             className="space-y-2 rounded-lg bg-red-50 p-5 text-sm">
                             <p className="font-semibold text-red-800">Needs attention</p>
                             <p className="text-red-800">{payment.attention_reason}</p>
-                            <input value={ack.data.note} onChange={(e) => ack.setData('note', e.target.value)} placeholder="What did you do? (e.g. refunded on 21 Nov)"
+                            <input value={ack.data.note} onChange={(event) => ack.setData('note', event.target.value)} placeholder="What did you do? (e.g. refunded on 21 Nov)"
                                 className="w-full rounded-md border-gray-300" required />
                             {ack.errors.note && <p className="text-xs text-red-600">{ack.errors.note}</p>}
                             <button className="rounded-md bg-red-700 px-3 py-1.5 font-semibold text-white">Mark as handled</button>
@@ -58,12 +58,12 @@ export default function TransactionShow({ payment, can_recheck, can_settle }) {
                 <section className="rounded-lg bg-white p-5 shadow-sm lg:col-span-2">
                     <h3 className="font-semibold text-gray-900">MTN log</h3>
                     <ol className="mt-3 space-y-3">
-                        {payment.events.map((e) => (
-                            <li key={e.id} className="rounded-md border border-gray-100 p-3">
-                                <p className="text-sm font-medium text-gray-900">{e.type.replaceAll('_', ' ')} {e.http_status && <span className="text-gray-500">· HTTP {e.http_status}</span>}</p>
-                                <p className="text-xs text-gray-500">{formatDate(e.created_at, true)}</p>
-                                {e.payload && Object.keys(e.payload).length > 0 && (
-                                    <pre className="mt-2 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-gray-50 p-2 text-xs">{JSON.stringify(e.payload, null, 2)}</pre>
+                        {payment.events.map((event) => (
+                            <li key={event.id} className="rounded-md border border-gray-100 p-3">
+                                <p className="text-sm font-medium text-gray-900">{event.type.replaceAll('_', ' ')} {event.http_status && <span className="text-gray-500">· HTTP {event.http_status}</span>}</p>
+                                <p className="text-xs text-gray-500">{formatDate(event.created_at, true)}</p>
+                                {event.payload && Object.keys(event.payload).length > 0 && (
+                                    <pre className="mt-2 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-gray-50 p-2 text-xs">{JSON.stringify(event.payload, null, 2)}</pre>
                                 )}
                             </li>
                         ))}

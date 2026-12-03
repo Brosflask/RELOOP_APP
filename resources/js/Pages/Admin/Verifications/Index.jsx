@@ -12,7 +12,7 @@ import { Head, Link, router } from '@inertiajs/react';
 export default function AdminVerifications({ verifications, filters, statusOptions, roleOptions, pendingCount }) {
     const apply = (changes) => {
         const params = { ...filters, ...changes };
-        Object.keys(params).forEach((k) => params[k] === '' && delete params[k]);
+        Object.keys(params).forEach((key) => params[key] === '' && delete params[key]);
         router.get(route('admin.verifications.index'), params, { preserveState: true, replace: true });
     };
 
@@ -21,8 +21,8 @@ export default function AdminVerifications({ verifications, filters, statusOptio
             <Head title="Verifications" />
             <div className="mx-auto max-w-6xl space-y-4 px-4 py-6">
                 <div className="grid gap-3 sm:grid-cols-[14rem_14rem]">
-                    <SelectInput value={filters.status} onChange={(e) => apply({ status: e.target.value })} options={statusOptions} aria-label="Status" />
-                    <SelectInput value={filters.role} onChange={(e) => apply({ role: e.target.value })} options={roleOptions} placeholder="All roles" aria-label="Role" />
+                    <SelectInput value={filters.status} onChange={(event) => apply({ status: event.target.value })} options={statusOptions} aria-label="Status" />
+                    <SelectInput value={filters.role} onChange={(event) => apply({ role: event.target.value })} options={roleOptions} placeholder="All roles" aria-label="Role" />
                 </div>
 
                 <Card padded={false}>
@@ -30,20 +30,20 @@ export default function AdminVerifications({ verifications, filters, statusOptio
                         <EmptyState title="Nothing here" description={filters.status === 'pending' ? 'No one is waiting to be checked.' : 'No verifications match.'} />
                     ) : (
                         <ul className="divide-y divide-gray-100">
-                            {verifications.data.map((v) => (
-                                <li key={v.id}>
-                                    <Link href={route('admin.verifications.show', v.id)} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-gray-50">
+                            {verifications.data.map((verification) => (
+                                <li key={verification.id}>
+                                    <Link href={route('admin.verifications.show', verification.id)} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-gray-50">
                                         <div className="min-w-0">
                                             <p className="truncate font-medium text-gray-900">
-                                                {v.name}{v.business_name ? ` · ${v.business_name}` : ''}
+                                                {verification.name}{verification.business_name ? ` · ${verification.business_name}` : ''}
                                             </p>
-                                            <p className="truncate text-sm text-gray-600">{v.role.label} · {v.id_type}{v.location ? ` · ${v.location}` : ''}</p>
+                                            <p className="truncate text-sm text-gray-600">{verification.role.label} · {verification.id_type}{verification.location ? ` · ${verification.location}` : ''}</p>
                                             <p className="mt-1 text-xs text-gray-500">
-                                                Sent <DateTime value={v.submitted_at} withTime />
-                                                {v.reviewed_at && <> · reviewed <DateTime value={v.reviewed_at} /></>}
+                                                Sent <DateTime value={verification.submitted_at} withTime />
+                                                {verification.reviewed_at && <> · reviewed <DateTime value={verification.reviewed_at} /></>}
                                             </p>
                                         </div>
-                                        <StatusBadge status={v.status} />
+                                        <StatusBadge status={verification.status} />
                                     </Link>
                                 </li>
                             ))}

@@ -9,8 +9,8 @@ import { Head, Link, useForm } from '@inertiajs/react';
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({ email: '', password: '', remember: false });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         post(route('login'), { onFinish: () => reset('password') });
     };
 
@@ -24,16 +24,16 @@ export default function Login({ status, canResetPassword }) {
 
             <form onSubmit={submit} className="mt-6 space-y-4">
                 <FormField id="email" label="Email" error={errors.email}>
-                    <TextInput id="email" type="email" name="email" value={data.email} className="block w-full" autoComplete="username" isFocused onChange={(e) => setData('email', e.target.value)} required />
+                    <TextInput id="email" type="email" name="email" value={data.email} className="block w-full" autoComplete="username" isFocused onChange={(event) => setData('email', event.target.value)} required />
                 </FormField>
 
                 <FormField id="password" label="Password" error={errors.password}>
-                    <TextInput id="password" type="password" name="password" value={data.password} className="block w-full" autoComplete="current-password" onChange={(e) => setData('password', e.target.value)} required />
+                    <TextInput id="password" type="password" name="password" value={data.password} className="block w-full" autoComplete="current-password" onChange={(event) => setData('password', event.target.value)} required />
                 </FormField>
 
                 <div className="flex items-center justify-between gap-3">
                     <label className="flex items-center">
-                        <Checkbox name="remember" checked={data.remember} onChange={(e) => setData('remember', e.target.checked)} />
+                        <Checkbox name="remember" checked={data.remember} onChange={(event) => setData('remember', event.target.checked)} />
                         <span className="ms-2 text-sm text-gray-600">Remember me</span>
                     </label>
                     {canResetPassword && (

@@ -11,7 +11,7 @@ const icons = {
 
 export default function RolePicker({ roles, value = [], onChange, error }) {
     const toggle = (role) =>
-        onChange(value.includes(role) ? value.filter((r) => r !== role) : [...value, role]);
+        onChange(value.includes(role) ? value.filter((selectedRole) => selectedRole !== role) : [...value, role]);
 
     return (
         <fieldset>

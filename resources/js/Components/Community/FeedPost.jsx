@@ -35,8 +35,8 @@ function Body({ post }) {
                     Recycled <strong>{formatQuantity(post.weight_kg, 'kg')}</strong> of plastic{post.collector ? <> with <strong>{post.collector}</strong></> : null}.
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                    {post.materials.map((m) => (
-                        <span key={m.label} className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">{m.label} · {formatQuantity(m.weight_kg, 'kg')}</span>
+                    {post.materials.map((material) => (
+                        <span key={material.label} className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">{material.label} · {formatQuantity(material.weight_kg, 'kg')}</span>
                     ))}
                 </div>
             </div>
@@ -53,23 +53,23 @@ function Body({ post }) {
         );
     }
 
-    const l = post.listing;
+    const listing = post.listing;
     return (
         <div className="pt-3">
-            <Link href={route('marketplace.show', l.id)} className="block">
-                {l.image_url ? (
-                    <img src={l.image_url} alt={l.title} loading="lazy" decoding="async" className="aspect-[4/3] w-full bg-green-50 object-cover" />
+            <Link href={route('marketplace.show', listing.id)} className="block">
+                {listing.image_url ? (
+                    <img src={listing.image_url} alt={listing.title} loading="lazy" decoding="async" className="aspect-[4/3] w-full bg-green-50 object-cover" />
                 ) : (
                     <span className="flex aspect-[2/1] w-full items-center justify-center bg-green-50 text-green-700"><Icon name="bag" className="h-14 w-14" strokeWidth={1.3} /></span>
                 )}
             </Link>
             <div className="flex items-center justify-between gap-3 px-4 pt-3">
-                <p className="min-w-0 text-[15px] text-gray-800">New: <strong>{l.title}</strong></p>
-                <p className="shrink-0 font-extrabold text-gray-900"><Money amount={l.price} currency={l.currency} /></p>
+                <p className="min-w-0 text-[15px] text-gray-800">New: <strong>{listing.title}</strong></p>
+                <p className="shrink-0 font-extrabold text-gray-900"><Money amount={listing.price} currency={listing.currency} /></p>
             </div>
             <div className="flex gap-2 px-4 pt-3">
-                <Link href={route('trace.journey', l.id)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100">See its journey</Link>
-                <Link href={route('marketplace.show', l.id)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-green-700 text-sm font-bold text-white hover:bg-green-800">View</Link>
+                <Link href={route('trace.journey', listing.id)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100">See its journey</Link>
+                <Link href={route('marketplace.show', listing.id)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-green-700 text-sm font-bold text-white hover:bg-green-800">View</Link>
             </div>
         </div>
     );
@@ -79,7 +79,7 @@ function Actions({ post }) {
     // Optimistic: the heart fills at once; the server stays the source of truth.
     const [state, setState] = useState({ cheered: post.cheered, cheers: post.cheers });
     const toggle = () => {
-        setState((s) => ({ cheered: !s.cheered, cheers: s.cheers + (s.cheered ? -1 : 1) }));
+        setState((previous) => ({ cheered: !previous.cheered, cheers: previous.cheers + (previous.cheered ? -1 : 1) }));
         router.post(route('community.cheer'), { type: post.type, id: post.id }, {
             preserveScroll: true,
             preserveState: true,
@@ -121,10 +121,10 @@ function shareUrl(post) {
 /** "just now", "5 min", "3 h", "2 d", then the date. */
 export function timeAgo(iso) {
     if (!iso) return '';
-    const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-    if (s < 60) return 'just now';
-    if (s < 3600) return `${Math.floor(s / 60)} min`;
-    if (s < 86400) return `${Math.floor(s / 3600)} h`;
-    if (s < 7 * 86400) return `${Math.floor(s / 86400)} d`;
+    const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (seconds < 60) return 'just now';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} min`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} h`;
+    if (seconds < 7 * 86400) return `${Math.floor(seconds / 86400)} d`;
     return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }

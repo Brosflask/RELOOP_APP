@@ -65,22 +65,22 @@ export default function ListingsEdit({ listing, lots, categories, conditions, ma
                         ))}
                     </div>
                     {listing.images.length < max_images && (
-                        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); photos.post(route('listings.images.store', listing.id), { preserveScroll: true, onSuccess: () => photos.reset() }); }}>
+                        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); photos.post(route('listings.images.store', listing.id), { preserveScroll: true, onSuccess: () => photos.reset() }); }}>
                             <FormField id="images" label="Add photos" hint="JPG, PNG or WebP, up to 4 MB each" error={photos.errors.images ?? photos.errors['images.0']}>
-                                <input id="images" type="file" multiple accept="image/jpeg,image/png,image/webp" className="block text-sm" onChange={(e) => photos.setData('images', Array.from(e.target.files))} />
+                                <input id="images" type="file" multiple accept="image/jpeg,image/png,image/webp" className="block text-sm" onChange={(event) => photos.setData('images', Array.from(event.target.files))} />
                             </FormField>
                             <SecondaryButton type="submit" disabled={photos.processing || photos.data.images.length === 0}>{photos.processing ? 'Uploading…' : 'Upload'}</SecondaryButton>
                         </form>
                     )}
                 </Card>
 
-                <form onSubmit={(e) => { e.preventDefault(); form.put(route('listings.update', listing.id), { preserveScroll: true }); }} className="space-y-6">
+                <form onSubmit={(event) => { event.preventDefault(); form.put(route('listings.update', listing.id), { preserveScroll: true }); }} className="space-y-6">
                     {raw ? (
                         <Card title="Lot">
                             <p className="text-sm text-gray-700">Selling lot <Link href={route('lots.show', listing.lot.id)} className="text-green-700 hover:underline">{listing.lot.code}</Link> · <Quantity value={listing.available_quantity} unit="kg" /> available</p>
                             <FormField id="minimum_order_quantity" label="Minimum order (kg, optional)" error={form.errors.minimum_order_quantity} className="mt-4 max-w-xs">
                                 <TextInput id="minimum_order_quantity" type="number" min="0" step="0.001" className="block w-full" value={form.data.minimum_order_quantity ?? ''}
-                                    onChange={(e) => form.setData('minimum_order_quantity', e.target.value)} />
+                                    onChange={(event) => form.setData('minimum_order_quantity', event.target.value)} />
                             </FormField>
                         </Card>
                     ) : (

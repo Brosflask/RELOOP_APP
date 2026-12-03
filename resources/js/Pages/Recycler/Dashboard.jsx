@@ -8,7 +8,7 @@ import { Head } from '@inertiajs/react';
 
 export default function RecyclerDashboard({ stats, batches_waiting, lots, orders, inbox }) {
     const toShip = orders.counts.paid ?? 0;
-    const firstOrder = orders.to_fulfil.find((o) => o.status === 'paid');
+    const firstOrder = orders.to_fulfil.find((order) => order.status === 'paid');
     const message = inboxStep(inbox);
     const batch = batches_waiting[0];
 

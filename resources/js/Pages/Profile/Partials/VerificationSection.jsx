@@ -14,8 +14,8 @@ function ApplyForm({ role, idTypeOptions }) {
         role: role.value, id_type: '', id_number: '', document: null, note: '',
     });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         post(route('profile.verifications.store'), { preserveScroll: true, forceFormData: true, onSuccess: () => reset() });
     };
 
@@ -25,19 +25,19 @@ function ApplyForm({ role, idTypeOptions }) {
         <form onSubmit={submit} className="mt-3 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
                 <FormField id={id('id_type')} label="Document" error={errors.id_type}>
-                    <SelectInput id={id('id_type')} value={data.id_type} onChange={(e) => setData('id_type', e.target.value)} options={idTypeOptions} placeholder="Choose a document" required />
+                    <SelectInput id={id('id_type')} value={data.id_type} onChange={(event) => setData('id_type', event.target.value)} options={idTypeOptions} placeholder="Choose a document" required />
                 </FormField>
                 <FormField id={id('id_number')} label="Document number" error={errors.id_number}>
-                    <TextInput id={id('id_number')} className="block w-full" value={data.id_number} onChange={(e) => setData('id_number', e.target.value)} required />
+                    <TextInput id={id('id_number')} className="block w-full" value={data.id_number} onChange={(event) => setData('id_number', event.target.value)} required />
                 </FormField>
             </div>
             <FormField id={id('document')} label="Photo or scan" error={errors.document} hint="JPG, PNG or PDF, up to 5 MB. Only Reloop admins can see it.">
                 <input id={id('document')} type="file" accept=".jpg,.jpeg,.png,.pdf" required
-                    onChange={(e) => setData('document', e.target.files[0] ?? null)}
+                    onChange={(event) => setData('document', event.target.files[0] ?? null)}
                     className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-green-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-green-800 hover:file:bg-green-100" />
             </FormField>
             <FormField id={id('note')} label="Anything the admin should know (optional)" error={errors.note}>
-                <TextArea id={id('note')} rows={2} value={data.note} onChange={(e) => setData('note', e.target.value)} />
+                <TextArea id={id('note')} rows={2} value={data.note} onChange={(event) => setData('note', event.target.value)} />
             </FormField>
             {progress && <progress value={progress.percentage} max="100" className="w-full">{progress.percentage}%</progress>}
             <InputError message={errors.role} />

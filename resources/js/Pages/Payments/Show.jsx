@@ -67,8 +67,8 @@ export default function PaymentShow({ payment: initial, can_settle }) {
                                     <p className="text-sm text-gray-700">Check your MoMo account before confirming. Confirming marks the order as paid.</p>
                                     <button onClick={() => router.post(route('payments.confirm', payment.id))}
                                         className="w-full rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white">I received this payment</button>
-                                    <form onSubmit={(e) => { e.preventDefault(); reject.post(route('payments.reject', payment.id)); }} className="flex gap-2">
-                                        <input value={reject.data.reason} onChange={(e) => reject.setData('reason', e.target.value)} required maxLength={200}
+                                    <form onSubmit={(event) => { event.preventDefault(); reject.post(route('payments.reject', payment.id)); }} className="flex gap-2">
+                                        <input value={reject.data.reason} onChange={(event) => reject.setData('reason', event.target.value)} required maxLength={200}
                                             placeholder="Why not? e.g. nothing received" className="min-w-0 flex-1 rounded-md border-gray-300 text-sm" />
                                         <button className="rounded-md border border-red-300 px-3 py-2 text-sm text-red-700">Not received</button>
                                     </form>

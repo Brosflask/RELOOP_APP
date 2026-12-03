@@ -29,7 +29,7 @@ export default function CollectorDashboard({ available, mine, areas, filters, st
                     <NextStep
                         label="Next pickup"
                         title={[next.household?.name, next.area].filter(Boolean).join(' · ') || next.reference}
-                        detail={[when, next.items.map((i) => i.material_label).join(', ')].filter(Boolean).join(' · ')}
+                        detail={[when, next.items.map((item) => item.material_label).join(', ')].filter(Boolean).join(' · ')}
                         action={next.contact_phone ? { label: 'Call', href: `tel:${next.contact_phone}`, external: true } : { label: 'Open', href: route('collections.show', next.id) }}
                         secondary={next.contact_phone ? { label: 'Open', href: route('collections.show', next.id) } : undefined}
                     />
@@ -81,7 +81,7 @@ export default function CollectorDashboard({ available, mine, areas, filters, st
                 <Card title="Pickups waiting for a collector" padded={false}
                     actions={areas.length > 0 && (
                         <SelectInput aria-label="Filter by area" className="text-sm" placeholder="All areas" value={filters.area ?? ''}
-                            options={areas.map((a) => ({ value: a, label: a }))} onChange={(e) => filterArea(e.target.value)} />
+                            options={areas.map((area) => ({ value: area, label: area }))} onChange={(event) => filterArea(event.target.value)} />
                     )}>
                     {available.length === 0 ? (
                         <div className="p-4 sm:p-6"><EmptyState title="No open pickups" description="New requests from households will show here." /></div>

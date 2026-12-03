@@ -18,14 +18,14 @@ export default function ReviewsIndex({ user, average_rating, review_count, revie
                     ) : <p className="text-gray-600">No reviews yet.</p>}
                 </div>
                 <ul className="space-y-3">
-                    {reviews.data.map((r) => (
-                        <li key={r.id} className="rounded-lg bg-white p-4 shadow-sm">
+                    {reviews.data.map((review) => (
+                        <li key={review.id} className="rounded-lg bg-white p-4 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <StarRating value={r.rating} size="text-base" />
-                                <span className="text-xs text-gray-500">{formatDate(r.created_at)}</span>
+                                <StarRating value={review.rating} size="text-base" />
+                                <span className="text-xs text-gray-500">{formatDate(review.created_at)}</span>
                             </div>
-                            {r.comment && <p className="mt-2 text-sm text-gray-800">{r.comment}</p>}
-                            <p className="mt-1 text-xs text-gray-500">by {r.reviewer.name}</p>
+                            {review.comment && <p className="mt-2 text-sm text-gray-800">{review.comment}</p>}
+                            <p className="mt-1 text-xs text-gray-500">by {review.reviewer.name}</p>
                         </li>
                     ))}
                 </ul>

@@ -19,7 +19,7 @@ const STYLES = {
 };
 
 export default function OrderStatusBadge({ status, label }) {
-    const text = label ?? status.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+    const text = label ?? status.replaceAll('_', ' ').replace(/^./, (firstLetter) => firstLetter.toUpperCase());
     return (
         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STYLES[status] ?? 'bg-gray-100 text-gray-700'}`}>
             {text}

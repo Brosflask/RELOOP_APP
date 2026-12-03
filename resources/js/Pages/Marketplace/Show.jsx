@@ -85,7 +85,7 @@ export default function MarketplaceShow({ listing, traceability, can }) {
                             ) : (
                                 <>
                                     <Link href={route('trace.journey', listing.id)} className="mb-4 flex min-h-12 items-center justify-center rounded-xl bg-green-700 text-sm font-bold text-white hover:bg-green-800">See its journey</Link>
-                                    <ul className="space-y-3">{traceability.map((t, i) => <Origin key={i} item={t} />)}</ul>
+                                    <ul className="space-y-3">{traceability.map((origin, index) => <Origin key={index} item={origin} />)}</ul>
                                 </>
                             )}
                         </Card>
@@ -101,13 +101,13 @@ export default function MarketplaceShow({ listing, traceability, can }) {
                             {listing.minimum_order_quantity && <p className="text-sm text-gray-500">Minimum order <Quantity value={listing.minimum_order_quantity} unit={listing.unit} /></p>}
 
                             {can.buy && (
-                                <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); buy.post(route('orders.store')); }}>
+                                <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); buy.post(route('orders.store')); }}>
                                     <FormField id="quantity" label={`Quantity (${listing.unit})`} error={buy.errors.quantity}>
                                         <TextInput id="quantity" type="number" min="0" step={listing.unit === 'piece' ? '1' : '0.001'} inputMode="decimal" className="block w-full"
-                                            value={buy.data.quantity} onChange={(e) => buy.setData('quantity', e.target.value)} />
+                                            value={buy.data.quantity} onChange={(event) => buy.setData('quantity', event.target.value)} />
                                     </FormField>
                                     <FormField id="delivery_address" label="Delivery address" error={buy.errors.delivery_address}>
-                                        <TextInput id="delivery_address" className="block w-full" value={buy.data.delivery_address} onChange={(e) => buy.setData('delivery_address', e.target.value)} />
+                                        <TextInput id="delivery_address" className="block w-full" value={buy.data.delivery_address} onChange={(event) => buy.setData('delivery_address', event.target.value)} />
                                     </FormField>
                                     <InputError message={buy.errors.listing_id} />
                                     <p className="text-sm text-gray-600">Total about <Money amount={total} /></p>
@@ -125,9 +125,9 @@ export default function MarketplaceShow({ listing, traceability, can }) {
 
                         {can.message && (
                             <Card title="Ask the seller or make an offer">
-                                <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); message.post(route('messages.store')); }}>
+                                <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); message.post(route('messages.store')); }}>
                                     <TextArea aria-label="Message" rows={3} placeholder="Is this still available? Can you deliver to Tema?" value={message.data.body}
-                                        onChange={(e) => message.setData('body', e.target.value)} />
+                                        onChange={(event) => message.setData('body', event.target.value)} />
                                     <InputError message={message.errors.listing_id ?? message.errors.body} />
                                     <SecondaryButton type="submit" className="w-full justify-center" disabled={message.processing}>Message seller</SecondaryButton>
                                 </form>

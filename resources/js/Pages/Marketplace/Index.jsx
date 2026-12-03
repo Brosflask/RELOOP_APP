@@ -19,20 +19,20 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
     const [text, setText] = useState({ q: filters.q ?? '', location: filters.location ?? '', min_price: filters.min_price ?? '', max_price: filters.max_price ?? '' });
     const first = useRef(true);
 
-    const go = (changes) => {
+    const applyFilters = (changes) => {
         const params = { ...filters, ...changes };
-        Object.keys(params).forEach((k) => (params[k] === '' || params[k] === null) && delete params[k]);
+        Object.keys(params).forEach((key) => (params[key] === '' || params[key] === null) && delete params[key]);
         delete params.page;
         router.get(route('marketplace.index'), params, { preserveState: true, preserveScroll: true, replace: true });
     };
 
     useEffect(() => {
         if (first.current) { first.current = false; return; }
-        const t = setTimeout(() => go(text), 300);
-        return () => clearTimeout(t);
+        const timer = setTimeout(() => applyFilters(text), 300);
+        return () => clearTimeout(timer);
     }, [text.q, text.location, text.min_price, text.max_price]);
 
-    const setField = (k) => (e) => setText((t) => ({ ...t, [k]: e.target.value }));
+    const setField = (field) => (event) => setText((current) => ({ ...current, [field]: event.target.value }));
     const hasFilters = Object.entries(filters).some(([k, v]) => k !== 'sort' && v);
     // Phones: only search shows until "Filters" is tapped, so products are on the first screen.
     const [showFilters, setShowFilters] = useState(false);
@@ -44,7 +44,7 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                 <aside className="mb-4 space-y-4 rounded-2xl bg-white p-4 shadow-sm lg:mb-0 lg:self-start">
                     <div className="flex gap-2">
                         <TextInput type="search" aria-label="Search" placeholder="Search listings" className="block w-full" value={text.q} onChange={setField('q')} />
-                        <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}
+                        <button type="button" onClick={() => setShowFilters((isShown) => !isShown)} aria-expanded={showFilters}
                             className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-gray-300 px-3 text-sm font-semibold text-gray-700 lg:hidden">
                             Filters{hasFilters ? ' •' : ''}
                         </button>
@@ -52,16 +52,16 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                     <div className={`${showFilters ? 'block' : 'hidden'} space-y-4 lg:block`}>
                     <div>
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Type</p>
-                        <SelectInput aria-label="Type" value={filters.type ?? ''} placeholder="Everything" options={types} onChange={(e) => go({ type: e.target.value, category: filters.category })} />
+                        <SelectInput aria-label="Type" value={filters.type ?? ''} placeholder="Everything" options={types} onChange={(event) => applyFilters({ type: event.target.value, category: filters.category })} />
                     </div>
                     <div>
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Plastic type</p>
-                        <SelectInput aria-label="Plastic type" value={filters.material_type ?? ''} placeholder="Any plastic" options={material_types} onChange={(e) => go({ material_type: e.target.value })} />
+                        <SelectInput aria-label="Plastic type" value={filters.material_type ?? ''} placeholder="Any plastic" options={material_types} onChange={(event) => applyFilters({ material_type: event.target.value })} />
                     </div>
                     {filters.type !== 'raw_material' && (
                         <div>
                             <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Product category</p>
-                            <SelectInput aria-label="Product category" value={filters.category ?? ''} placeholder="Any category" options={categories} onChange={(e) => go({ category: e.target.value })} />
+                            <SelectInput aria-label="Product category" value={filters.category ?? ''} placeholder="Any category" options={categories} onChange={(event) => applyFilters({ category: event.target.value })} />
                         </div>
                     )}
                     <div>
@@ -87,14 +87,14 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                 <section className="min-w-0 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-sm text-gray-600">{listings.total} {listings.total === 1 ? 'listing' : 'listings'}</p>
-                        <SelectInput aria-label="Sort" className="w-48" value={filters.sort ?? 'newest'} options={SORTS} onChange={(e) => go({ sort: e.target.value })} />
+                        <SelectInput aria-label="Sort" className="w-48" value={filters.sort ?? 'newest'} options={SORTS} onChange={(event) => applyFilters({ sort: event.target.value })} />
                     </div>
                     {listings.data.length === 0 ? (
                         <EmptyState title={hasFilters ? 'Nothing matches these filters' : 'No listings yet'}
                             description={hasFilters ? 'Try a wider price range or another plastic type.' : 'Recyclers and artisans will list their material and products here.'} />
                     ) : (
                         <div className={LISTING_GRID}>
-                            {listings.data.map((l) => <ListingCard key={l.id} listing={l} />)}
+                            {listings.data.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
                         </div>
                     )}
                     <Pagination links={listings.links} />

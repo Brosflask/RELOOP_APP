@@ -15,31 +15,31 @@ function Row({ label, children }) {
     return <div><dt className="text-gray-500">{label}</dt><dd className="text-gray-900">{children || '—'}</dd></div>;
 }
 
-export default function AdminVerificationShow({ verification: v, person, profile, previous }) {
+export default function AdminVerificationShow({ verification, person, profile, previous }) {
     const { errors } = usePage().props;
     const form = useForm({ note: '' });
-    const send = (name) => form.post(route(`admin.verifications.${name}`, v.id), { preserveScroll: true });
+    const send = (name) => form.post(route(`admin.verifications.${name}`, verification.id), { preserveScroll: true });
     const reasonOk = form.data.note.trim().length >= 5;
 
     return (
         <AuthenticatedLayout header={
-            <PageHeader title={`${person.name}: ${v.role.label}`} subtitle={`Sent ${new Date(v.submitted_at).toLocaleDateString('en-GB')}`}
+            <PageHeader title={`${person.name}: ${verification.role.label}`} subtitle={`Sent ${new Date(verification.submitted_at).toLocaleDateString('en-GB')}`}
                 actions={<Link href={route('admin.verifications.index')} className="text-sm text-green-700 hover:underline">All verifications</Link>} />
         }>
             <Head title={`Verify ${person.name}`} />
             <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-3">
                 <div className="space-y-6 lg:col-span-2">
-                    <Card title="Document" actions={<StatusBadge status={v.status} label={v.status_label} />}>
+                    <Card title="Document" actions={<StatusBadge status={verification.status} label={verification.status_label} />}>
                         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                            <Row label="Type">{v.id_type}</Row>
-                            <Row label="Number"><span className="font-mono">{v.id_number}</span></Row>
-                            <Row label="File"><a href={v.document_url} target="_blank" rel="noreferrer" className="text-green-700 hover:underline">{v.document_name}</a></Row>
-                            {v.applicant_note && <div className="sm:col-span-2"><Row label="Their note">{v.applicant_note}</Row></div>}
+                            <Row label="Type">{verification.id_type}</Row>
+                            <Row label="Number"><span className="font-mono">{verification.id_number}</span></Row>
+                            <Row label="File"><a href={verification.document_url} target="_blank" rel="noreferrer" className="text-green-700 hover:underline">{verification.document_name}</a></Row>
+                            {verification.applicant_note && <div className="sm:col-span-2"><Row label="Their note">{verification.applicant_note}</Row></div>}
                         </dl>
                         <div className="mt-4 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
-                            {v.document_is_pdf
-                                ? <iframe src={v.document_url} title="Uploaded document" className="h-[32rem] w-full" />
-                                : <img src={v.document_url} alt="Uploaded document" className="mx-auto max-h-[32rem] object-contain" />}
+                            {verification.document_is_pdf
+                                ? <iframe src={verification.document_url} title="Uploaded document" className="h-[32rem] w-full" />
+                                : <img src={verification.document_url} alt="Uploaded document" className="mx-auto max-h-[32rem] object-contain" />}
                         </div>
                     </Card>
 
@@ -60,14 +60,14 @@ export default function AdminVerificationShow({ verification: v, person, profile
                     {previous.length > 0 && (
                         <Card title="Earlier attempts" padded={false}>
                             <ul className="divide-y divide-gray-100">
-                                {previous.map((p) => (
-                                    <li key={p.id} className="flex flex-wrap items-start justify-between gap-2 p-4 text-sm">
+                                {previous.map((previousVerification) => (
+                                    <li key={previousVerification.id} className="flex flex-wrap items-start justify-between gap-2 p-4 text-sm">
                                         <div>
-                                            <p className="text-gray-900">{p.role.label} · {p.id_type} {p.id_number_masked}</p>
-                                            <p className="text-xs text-gray-500">Sent <DateTime value={p.submitted_at} />{p.reviewer && ` · ${p.reviewer}`}</p>
-                                            {p.review_note && <p className="mt-1 text-gray-600">{p.review_note}</p>}
+                                            <p className="text-gray-900">{previousVerification.role.label} · {previousVerification.id_type} {previousVerification.id_number_masked}</p>
+                                            <p className="text-xs text-gray-500">Sent <DateTime value={previousVerification.submitted_at} />{previousVerification.reviewer && ` · ${previousVerification.reviewer}`}</p>
+                                            {previousVerification.review_note && <p className="mt-1 text-gray-600">{previousVerification.review_note}</p>}
                                         </div>
-                                        <Link href={route('admin.verifications.show', p.id)} className="shrink-0"><StatusBadge status={p.status} /></Link>
+                                        <Link href={route('admin.verifications.show', previousVerification.id)} className="shrink-0"><StatusBadge status={previousVerification.status} /></Link>
                                     </li>
                                 ))}
                             </ul>
@@ -86,14 +86,14 @@ export default function AdminVerificationShow({ verification: v, person, profile
                         <Link href={route('admin.users.show', person.id)} className="mt-4 inline-block text-sm text-green-700 hover:underline">Open account</Link>
                     </Card>
 
-                    {v.is_mine ? (
+                    {verification.is_mine ? (
                         <Card title="Review"><p className="text-sm text-gray-600">Another admin has to review your own verification.</p></Card>
-                    ) : v.status === 'pending' ? (
+                    ) : verification.status === 'pending' ? (
                         <Card title="Review">
                             <div className="space-y-3">
-                                {!person.still_has_role && <p className="text-sm text-amber-700">They no longer have the {v.role.label} role.</p>}
+                                {!person.still_has_role && <p className="text-sm text-amber-700">They no longer have the {verification.role.label} role.</p>}
                                 <FormField id="note" label="Note" error={form.errors.note} hint="Required to reject; they will see it.">
-                                    <TextArea id="note" rows={3} value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
+                                    <TextArea id="note" rows={3} value={form.data.note} onChange={(event) => form.setData('note', event.target.value)} />
                                 </FormField>
                                 <div className="flex flex-wrap gap-2">
                                     <PrimaryButton type="button" disabled={form.processing} onClick={() => send('approve')}>Approve</PrimaryButton>
@@ -105,12 +105,12 @@ export default function AdminVerificationShow({ verification: v, person, profile
                                 <InputError message={errors.general} />
                             </div>
                         </Card>
-                    ) : v.status === 'approved' ? (
+                    ) : verification.status === 'approved' ? (
                         <Card title="Remove verification">
                             <div className="space-y-3">
                                 <p className="text-sm text-gray-600">Use this if the document turns out to be false or the business has closed.</p>
                                 <FormField id="note" label="Reason" error={form.errors.note}>
-                                    <TextArea id="note" rows={3} value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
+                                    <TextArea id="note" rows={3} value={form.data.note} onChange={(event) => form.setData('note', event.target.value)} />
                                 </FormField>
                                 <ConfirmButton title="Remove this verification?" confirmLabel="Remove" disabled={form.processing || !reasonOk}
                                     message="They will lose their verified status straight away and see your reason." onConfirm={() => send('revoke')}>
@@ -122,9 +122,9 @@ export default function AdminVerificationShow({ verification: v, person, profile
                     ) : (
                         <Card title="Review">
                             <p className="text-sm text-gray-600">
-                                {v.status_label}{v.reviewer && ` by ${v.reviewer}`} on <DateTime value={v.reviewed_at} withTime />.
+                                {verification.status_label}{verification.reviewer && ` by ${verification.reviewer}`} on <DateTime value={verification.reviewed_at} withTime />.
                             </p>
-                            {v.review_note && <p className="mt-2 text-sm text-gray-800">{v.review_note}</p>}
+                            {verification.review_note && <p className="mt-2 text-sm text-gray-800">{verification.review_note}</p>}
                         </Card>
                     )}
                 </div>

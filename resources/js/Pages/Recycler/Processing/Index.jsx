@@ -35,18 +35,18 @@ export default function ProcessingIndex({ records }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {records.data.map((r) => (
-                                    <tr key={r.id} className="hover:bg-gray-50">
+                                {records.data.map((processingRecord) => (
+                                    <tr key={processingRecord.id} className="hover:bg-gray-50">
                                         <td className="whitespace-nowrap px-4 py-3">
-                                            <Link href={route('recycler.processing.show', r.id)} className="font-medium text-green-700 hover:underline">{r.reference}</Link>
-                                            <p className="text-xs text-gray-500">Batch #{r.material_batch_id}</p>
+                                            <Link href={route('recycler.processing.show', processingRecord.id)} className="font-medium text-green-700 hover:underline">{processingRecord.reference}</Link>
+                                            <p className="text-xs text-gray-500">Batch #{processingRecord.material_batch_id}</p>
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-gray-700"><DateTime value={r.processed_at} /></td>
-                                        <td className="px-4 py-3 capitalize text-gray-700">{r.process_type}</td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Quantity value={r.input_weight_kg} /></td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Quantity value={r.output_weight_kg} /></td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-right text-gray-500"><Quantity value={r.loss_weight_kg} /></td>
-                                        <td className="px-4 py-3 text-right">{r.lots_count}</td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-gray-700"><DateTime value={processingRecord.processed_at} /></td>
+                                        <td className="px-4 py-3 capitalize text-gray-700">{processingRecord.process_type}</td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Quantity value={processingRecord.input_weight_kg} /></td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Quantity value={processingRecord.output_weight_kg} /></td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-gray-500"><Quantity value={processingRecord.loss_weight_kg} /></td>
+                                        <td className="px-4 py-3 text-right">{processingRecord.lots_count}</td>
                                     </tr>
                                 ))}
                             </tbody>

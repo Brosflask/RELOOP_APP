@@ -1,7 +1,7 @@
 // Developer 1: installable app (PWA) helpers. See public/sw.js and public/manifest.webmanifest.
 let deferredPrompt = null;
 const listeners = new Set();
-const notify = () => listeners.forEach((fn) => fn());
+const notify = () => listeners.forEach((listener) => listener());
 
 export function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
@@ -11,9 +11,9 @@ export function registerServiceWorker() {
 }
 
 if (typeof window !== 'undefined') {
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault(); // show our own button instead of the browser's mini bar
-        deferredPrompt = e;
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault(); // show our own button instead of the browser's mini bar
+        deferredPrompt = event;
         notify();
     });
     window.addEventListener('appinstalled', () => {
@@ -30,9 +30,9 @@ export const isIos = () => typeof navigator !== 'undefined' && /iphone|ipad|ipod
 
 export const canPromptInstall = () => deferredPrompt !== null;
 
-export function onInstallChange(fn) {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
+export function onInstallChange(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
 }
 
 export async function promptInstall() {
