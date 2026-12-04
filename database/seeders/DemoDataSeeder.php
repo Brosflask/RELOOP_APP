@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ActivitySharing;
 use App\Enums\GhanaRegion;
 use App\Enums\IdDocumentType;
 use App\Enums\MaterialType;
@@ -11,6 +12,7 @@ use App\Models\CollectionRecord;
 use App\Models\MaterialLot;
 use App\Models\User;
 use App\Services\AvatarService;
+use App\Services\Community\CommunityPostService;
 use App\Services\Community\StoryService;
 use App\Services\Collection\BatchService;
 use App\Services\CollectionService;
@@ -259,6 +261,18 @@ class DemoDataSeeder extends Seeder
 
         // 12. A few stories so the strip on Community is not empty: a photo with a
         //     tagged product, and text cards in different colours (none in brand green).
+        // 13. Consent for the Community feed: the recycler and the maker post their
+        //     activity automatically; Ama keeps "ask me each time" and chose to share
+        //     her pickup. Abena also writes a post of her own.
+        $people['recycler']->forceFill(['activity_sharing' => ActivitySharing::Automatic])->save();
+        $people['artisan']->forceFill(['activity_sharing' => ActivitySharing::Automatic])->save();
+        $communityPosts = app(CommunityPostService::class);
+        $communityPosts->decide($people['household'], 'pickup', $request->id, share: true);
+        $communityPosts->write($people['artisan'], [
+            'body' => "Workshop day with six students from Osu. Each of them wove a coaster from bottles their families sorted at home. Proud of them!",
+            'listing_id' => $bags->id,
+        ]);
+
         $stories = app(StoryService::class);
         try {
             $stories->share($people['artisan'], ['kind' => 'photo', 'caption' => 'New weave pattern drying in the sun. Six bottles in every bag.', 'listing_id' => $bags->id], $this->demoImage('tote-bag-weave.jpg'));

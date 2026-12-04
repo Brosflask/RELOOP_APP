@@ -48,7 +48,7 @@ class CommunityTest extends TestCase
 
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Community/Index')
-            ->where('posts', fn ($posts) => collect($posts)->pluck('type')->unique()->sort()->values()->all() === ['pickup', 'product', 'recycling']));
+            ->where('posts', fn ($posts) => collect($posts)->pluck('type')->unique()->sort()->values()->all() === ['pickup', 'post', 'product', 'recycling']));
 
         $pickup = collect($response->viewData('page')['props']['posts'])->firstWhere('type', 'pickup');
         $this->assertSame(strtok($household->name, ' '), $pickup['actor']['name'], 'first name only');

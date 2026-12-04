@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Profile;
 
+use App\Enums\ActivitySharing;
 use App\Enums\GhanaRegion;
 use App\Enums\IdDocumentType;
 use App\Enums\RoleName;
@@ -45,6 +46,8 @@ class ProfileController extends Controller
             'regionOptions' => GhanaRegion::options(),
             'idTypeOptions' => IdDocumentType::options(),
             'verifications' => $this->verificationsFor($user),
+            'sharing' => ($user->activity_sharing ?? ActivitySharing::DEFAULT)->value,
+            'sharingOptions' => ActivitySharing::options(),
         ]);
     }
 

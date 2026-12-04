@@ -54,6 +54,8 @@ One account can hold several roles (for example artisan and buyer) and switch be
 
 **Stories:** everyone except admins can share a story for 24 hours: words on a colour card they pick (charcoal, slate, sand, sage, forest, terracotta, plum, ocean, two soft gradients or Reloop green), or a photo with a caption. Sellers can tag one of their products. Others react with ♻️ 💚 👏 🔥; authors see views and reactions; admins can remove stories (audited).
 
+**Community and privacy:** nothing a person does appears in the Community feed without their consent. In Profile → Community sharing they pick *Ask me each time* (the default: new pickups, recycling runs and products wait at the top of Community as "Share this?" cards that only they can see), *Post my activity automatically*, or *Never show my activity*. Anything shared can be taken back from the ⋯ menu. People can also write their own posts (text, an optional photo, and for sellers an optional product tag); authors delete their own posts and admins can remove any post (audited).
+
 **Traceability:** every product has a public "journey" page: sorted at home → picked up → recycled → made by hand, showing areas and dates (never household names).
 
 ---
