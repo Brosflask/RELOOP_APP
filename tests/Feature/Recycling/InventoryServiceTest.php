@@ -59,7 +59,7 @@ class InventoryServiceTest extends TestCase
     public function test_buying_reserves_stock_and_cancelling_gives_it_back(): void
     {
         $listing = $this->rawListing('500');
-        $order = $this->orders->buyAtListedPrice($listing, User::factory()->create(), '100', 'Kumasi');
+        $order = $this->orders->buyAtListedPrice($listing, User::factory()->withRole('artisan')->create(), '100', 'Kumasi');
 
         $this->assertSame('400.000', $this->inventory->availableQuantity($listing));
         $this->assertSame('400.000', (string) $listing->rawMaterialDetail->fresh()->available_quantity);
@@ -77,7 +77,7 @@ class InventoryServiceTest extends TestCase
     {
         $listing = $this->rawListing('500');
         $sellerLot = $listing->rawMaterialDetail->materialLot;
-        $artisan = User::factory()->create();
+        $artisan = User::factory()->withRole('artisan')->create();
         $order = $this->orders->buyAtListedPrice($listing, $artisan, '120', 'Accra');
 
         $this->orders->transition($order, OrderStatus::Paid);
@@ -97,7 +97,7 @@ class InventoryServiceTest extends TestCase
     public function test_selling_everything_marks_the_listing_sold_out_and_the_lot_used_up(): void
     {
         $listing = $this->rawListing('50');
-        $order = $this->orders->buyAtListedPrice($listing, User::factory()->create(), '50', 'Tamale');
+        $order = $this->orders->buyAtListedPrice($listing, User::factory()->withRole('artisan')->create(), '50', 'Tamale');
         $this->orders->transition($order, OrderStatus::Paid);
         $this->inventory->commitSale($order->load('items'));
 
@@ -108,16 +108,16 @@ class InventoryServiceTest extends TestCase
     public function test_you_cannot_order_more_than_is_available(): void
     {
         $listing = $this->rawListing('30');
-        $this->orders->buyAtListedPrice($listing, User::factory()->create(), '20', 'Accra');
+        $this->orders->buyAtListedPrice($listing, User::factory()->withRole('artisan')->create(), '20', 'Accra');
 
         $this->expectException(BusinessRuleException::class);
-        $this->orders->buyAtListedPrice($listing, User::factory()->create(), '15', 'Accra');
+        $this->orders->buyAtListedPrice($listing, User::factory()->withRole('artisan')->create(), '15', 'Accra');
     }
 
     public function test_reserve_itself_refuses_short_stock(): void
     {
         $listing = $this->rawListing('10');
-        $order = $this->orders->buyAtListedPrice($listing, User::factory()->create(), '10', 'Accra');
+        $order = $this->orders->buyAtListedPrice($listing, User::factory()->withRole('artisan')->create(), '10', 'Accra');
         $this->inventory->release($order->load('items'));
         $this->inventory->adjust($listing->rawMaterialDetail->materialLot, '-5', 'Recount');
 
@@ -142,7 +142,7 @@ class InventoryServiceTest extends TestCase
     {
         $listing = $this->rawListing('100');
         $lot = $listing->rawMaterialDetail->materialLot;
-        $this->orders->buyAtListedPrice($listing, User::factory()->create(), '80', 'Accra');
+        $this->orders->buyAtListedPrice($listing, User::factory()->withRole('artisan')->create(), '80', 'Accra');
 
         $this->inventory->adjust($lot, '-15', 'Water damage');
         $this->assertSame('5.000', $this->inventory->balances($lot)['available']);

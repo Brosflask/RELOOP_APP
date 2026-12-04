@@ -47,7 +47,7 @@ export default function MarketplaceShow({ listing, traceability, can }) {
         <MarketplaceShell>
             <Head title={listing.title} />
             <div className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-                <Link href={route('marketplace.index')} className="text-sm text-green-700 hover:underline">‹ Back to marketplace</Link>
+                <Link href={route('marketplace.index', listing.listing_type === 'raw_material' ? { type: 'raw_material' } : {})} className="text-sm text-green-700 hover:underline">‹ Back to marketplace</Link>
 
                 <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
                     <div className="min-w-0 space-y-6">

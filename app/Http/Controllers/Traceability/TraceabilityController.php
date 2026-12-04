@@ -19,6 +19,7 @@ class TraceabilityController extends Controller
     public function listing(Listing $listing): Response
     {
         abort_unless(in_array($listing->status, [ListingStatus::Active, ListingStatus::SoldOut], true), 404);
+        abort_unless($listing->isVisibleTo(request()->user()), 404);
 
         return Inertia::render('Traceability/Show', [
             'title' => $listing->title,

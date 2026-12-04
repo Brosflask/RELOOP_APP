@@ -23,6 +23,7 @@ class JourneyController extends Controller
     public function __invoke(Listing $listing, TraceabilityService $trace): Response
     {
         abort_unless(in_array($listing->status, [ListingStatus::Active, ListingStatus::SoldOut], true), 404);
+        abort_unless($listing->isVisibleTo(request()->user()), 404);
         $listing->load(['images', 'productDetail', 'rawMaterialDetail', 'seller.profile', 'productMaterials']);
 
         $traces = $trace->forListing($listing);

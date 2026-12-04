@@ -15,7 +15,15 @@ const SORTS = [
     { value: 'price_desc', label: 'Price: high to low' },
 ];
 
-export default function MarketplaceIndex({ listings, filters, types, material_types, categories }) {
+// Finished products are for everyone. Recycled materials are a separate shelf
+// that only artisans and recyclers can open (the server enforces this too).
+const SHELVES = [
+    { value: 'finished_product', label: 'Products', hint: 'Made by hand from recycled plastic' },
+    { value: 'raw_material', label: 'Recycled materials', hint: 'Flakes, pellets and sheets for makers' },
+];
+
+export default function MarketplaceIndex({ listings, filters, can_see_materials, material_types, categories }) {
+    const onMaterialsShelf = filters.type === 'raw_material';
     const [text, setText] = useState({ q: filters.q ?? '', location: filters.location ?? '', min_price: filters.min_price ?? '', max_price: filters.max_price ?? '' });
     const first = useRef(true);
 
@@ -33,12 +41,12 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
     }, [text.q, text.location, text.min_price, text.max_price]);
 
     const setField = (field) => (event) => setText((current) => ({ ...current, [field]: event.target.value }));
-    const hasFilters = Object.entries(filters).some(([k, v]) => k !== 'sort' && v);
+    const hasFilters = Object.entries(filters).some(([filterName, filterValue]) => !['sort', 'type'].includes(filterName) && filterValue);
     // Phones: only search shows until "Filters" is tapped, so products are on the first screen.
     const [showFilters, setShowFilters] = useState(false);
 
     return (
-        <MarketplaceShell header={<PageHeader title="Marketplace" subtitle="Recycled plastic and products made from it, traceable to where it was collected" />}>
+        <MarketplaceShell header={<PageHeader title="Marketplace" subtitle={onMaterialsShelf ? "Recycled material from Reloop recyclers, for makers" : "Products made from recycled plastic, traceable to where it was collected"} />}>
             <Head title="Marketplace" />
             <div className="mx-auto max-w-7xl gap-6 px-4 py-6 lg:grid lg:grid-cols-[16rem_1fr]">
                 <aside className="mb-4 space-y-4 rounded-2xl bg-white p-4 shadow-sm lg:mb-0 lg:self-start">
@@ -51,14 +59,10 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                     </div>
                     <div className={`${showFilters ? 'block' : 'hidden'} space-y-4 lg:block`}>
                     <div>
-                        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Type</p>
-                        <SelectInput aria-label="Type" value={filters.type ?? ''} placeholder="Everything" options={types} onChange={(event) => applyFilters({ type: event.target.value, category: filters.category })} />
-                    </div>
-                    <div>
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Plastic type</p>
                         <SelectInput aria-label="Plastic type" value={filters.material_type ?? ''} placeholder="Any plastic" options={material_types} onChange={(event) => applyFilters({ material_type: event.target.value })} />
                     </div>
-                    {filters.type !== 'raw_material' && (
+                    {!onMaterialsShelf && (
                         <div>
                             <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Product category</p>
                             <SelectInput aria-label="Product category" value={filters.category ?? ''} placeholder="Any category" options={categories} onChange={(event) => applyFilters({ category: event.target.value })} />
@@ -77,7 +81,7 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                     </div>
                     {hasFilters && (
                         <button type="button" className="text-sm font-medium text-green-700 hover:underline"
-                            onClick={() => { setText({ q: '', location: '', min_price: '', max_price: '' }); router.get(route('marketplace.index')); }}>
+                            onClick={() => { setText({ q: '', location: '', min_price: '', max_price: '' }); router.get(route('marketplace.index', onMaterialsShelf ? { type: 'raw_material' } : {})); }}>
                             Clear filters
                         </button>
                     )}
@@ -85,13 +89,28 @@ export default function MarketplaceIndex({ listings, filters, types, material_ty
                 </aside>
 
                 <section className="min-w-0 space-y-4">
+                    {can_see_materials && (
+                        <div role="tablist" aria-label="Marketplace shelves" className="grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1">
+                            {SHELVES.map((shelf) => {
+                                const active = filters.type === shelf.value;
+                                return (
+                                    <button key={shelf.value} type="button" role="tab" aria-selected={active}
+                                        onClick={() => !active && applyFilters({ type: shelf.value, category: null })}
+                                        className={`rounded-xl px-3 py-2 text-left transition ${active ? 'bg-white shadow-sm' : 'hover:bg-white/60'}`}>
+                                        <span className={`block text-sm font-bold ${active ? 'text-gray-900' : 'text-gray-600'}`}>{shelf.label}</span>
+                                        <span className="block truncate text-xs text-gray-500">{shelf.hint}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm text-gray-600">{listings.total} {listings.total === 1 ? 'listing' : 'listings'}</p>
+                        <p className="text-sm text-gray-600">{listings.total} {onMaterialsShelf ? (listings.total === 1 ? 'material' : 'materials') : (listings.total === 1 ? 'product' : 'products')}</p>
                         <SelectInput aria-label="Sort" className="w-48" value={filters.sort ?? 'newest'} options={SORTS} onChange={(event) => applyFilters({ sort: event.target.value })} />
                     </div>
                     {listings.data.length === 0 ? (
                         <EmptyState title={hasFilters ? 'Nothing matches these filters' : 'No listings yet'}
-                            description={hasFilters ? 'Try a wider price range or another plastic type.' : 'Recyclers and artisans will list their material and products here.'} />
+                            description={hasFilters ? 'Try a wider price range or another plastic type.' : (onMaterialsShelf ? 'Recyclers will list their recycled material here.' : 'Artisans will list products made from recycled plastic here.')} />
                     ) : (
                         <div className={LISTING_GRID}>
                             {listings.data.map((listing) => <ListingCard key={listing.id} listing={listing} />)}

@@ -34,6 +34,9 @@ class MessagingService
         if ($terms->sellerId === $buyer->id) {
             throw new BusinessRuleException('You cannot start a conversation about your own listing.', 'listing_id');
         }
+        if (! $listing->isVisibleTo($buyer)) {
+            throw new BusinessRuleException('Recycled materials are sold to artisans only. Add the artisan role to your account to ask about them.', 'listing_id');
+        }
 
         return Conversation::firstOrCreate(
             ['listing_id' => $listing->id, 'buyer_id' => $buyer->id],

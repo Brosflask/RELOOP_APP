@@ -234,12 +234,13 @@ class DemoDataSeeder extends Seeder
         // 9. Yaw orders two bags and has not paid yet.
         $orders->buyAtListedPrice($bags, $people['buyer'], '2', 'Kotokuraba Road, Cape Coast');
 
-        // 10. Kojo asks the recycler about the flakes and makes an offer, still open.
+        // 10. Kojo (a buyer, so he only sees finished products) asks Abena about the
+        //     tote bags and makes an offer, still open.
         $messaging = app(MessagingService::class);
-        $chat = $messaging->openConversation($people['household2'], $raw->fresh());
-        $messaging->sendMessage($chat, $people['household2'], 'Hello, are these flakes food-grade? I need about 10 kg for a school project.');
-        $messaging->sendMessage($chat, $people['recycler'], 'Hi Kojo, they are washed grade A but not certified food-grade. Fine for crafts and moulding.');
-        $messaging->makeOffer($chat, $people['household2'], '6.00', '10', 'Would you take GHS 6.00 per kg for 10 kg?');
+        $chat = $messaging->openConversation($people['household2'], $bags->fresh());
+        $messaging->sendMessage($chat, $people['household2'], 'Hello, could I get three of these bags for my shop? Is the weave strong enough for groceries?');
+        $messaging->sendMessage($chat, $people['artisan'], 'Hi Kojo, yes, each bag holds about 10 kg of shopping. I can do three this week.');
+        $messaging->makeOffer($chat, $people['household2'], '75.00', '3', 'Would you take GHS 75.00 each for 3 bags?');
 
         // 11. Sample pictures (drawn illustrations in database/seeders/demo-images) so pages
         //     show what photos look like. Kojo and the second collector keep initials.

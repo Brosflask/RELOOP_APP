@@ -80,6 +80,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return false;
     }
 
+    /**
+     * Recycled materials (raw-material listings) are a trade market between
+     * recyclers and artisans. Everyone else only sees finished products.
+     */
+    public function canSeeRawMaterials(): bool
+    {
+        return $this->hasAnyRole([RoleName::Artisan, RoleName::Recycler, RoleName::Admin]);
+    }
+
     /** @return list<string> */
     public function roleNames(): array
     {

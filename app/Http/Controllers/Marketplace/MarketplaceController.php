@@ -33,18 +33,27 @@ class MarketplaceController extends Controller
             'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc'])],
         ]);
 
+        // Finished products and recycled materials are separate shelves. Only
+        // artisans and recyclers may open the materials shelf.
+        $viewer = $request->user();
+        $canSeeMaterials = (bool) $viewer?->canSeeRawMaterials();
+        $shelf = $canSeeMaterials && ($filters['type'] ?? null) === ListingType::RawMaterial->value
+            ? ListingType::RawMaterial
+            : ListingType::FinishedProduct;
+        $filters['type'] = $shelf->value;
+
         $listings = Listing::query()
             ->where('status', ListingStatus::Active->value)
+            ->ofType($shelf)
             ->with(['images', 'rawMaterialDetail', 'productDetail', 'seller:id,name'])
             ->when($filters['q'] ?? null, function (Builder $query, string $term) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                 $query->where(fn ($textMatch) => $textMatch->where('title', 'like', $like)->orWhere('description', 'like', $like));
             })
-            ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('listing_type', $type))
             ->when($filters['material_type'] ?? null, fn ($query, $materialType) => $query->where(fn ($materialMatch) => $materialMatch
                 ->whereHas('rawMaterialDetail', fn ($detail) => $detail->where('material_type', $materialType))
                 ->orWhereHas('sourceLots', fn ($lot) => $lot->where('material_type', $materialType))))
-            ->when($filters['category'] ?? null, fn ($query, $category) => $query->whereHas('productDetail', fn ($detail) => $detail->where('product_category', $category)))
+            ->when($shelf === ListingType::FinishedProduct ? ($filters['category'] ?? null) : null, fn ($query, $category) => $query->whereHas('productDetail', fn ($detail) => $detail->where('product_category', $category)))
             ->when(isset($filters['min_price']), fn ($query) => $query->where('price', '>=', $filters['min_price']))
             ->when(isset($filters['max_price']), fn ($query) => $query->where('price', '<=', $filters['max_price']))
             ->when($filters['location'] ?? null, fn ($query, $location) => $query->where('location', 'like', '%'.$location.'%'))
@@ -59,7 +68,7 @@ class MarketplaceController extends Controller
         return Inertia::render('Marketplace/Index', [
             'listings' => $listings,
             'filters' => array_merge(array_fill_keys(['q', 'type', 'material_type', 'category', 'min_price', 'max_price', 'location', 'sort'], null), $filters),
-            'types' => array_map(fn ($type) => ['value' => $type->value, 'label' => $type->label()], ListingType::cases()),
+            'can_see_materials' => $canSeeMaterials,
             'material_types' => MaterialType::options(),
             'categories' => ListingPresenter::categoryOptions(),
         ]);

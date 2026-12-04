@@ -39,6 +39,7 @@ class PersonController extends Controller
         $verified = $user->isVerifiedFor($role);
 
         $listings = Listing::where('seller_id', $user->id)
+            ->visibleTo(request()->user())
             ->whereIn('status', [ListingStatus::Active->value, ListingStatus::SoldOut->value])
             ->with(['images', 'productDetail', 'rawMaterialDetail'])
             ->latest('published_at')
