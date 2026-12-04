@@ -122,6 +122,10 @@ php artisan test
 
 On a server, run `php artisan queue:work` and add `* * * * * php artisan schedule:run` to cron (payment checks, offer expiry, unpaid order cancellation, auto-completion, auto-confirmation of weights).
 
+### Deploy online
+
+Step-by-step guide for Railway (free `up.railway.app` address, MySQL, background worker): [docs/deploy-railway.md](docs/deploy-railway.md).
+
 ---
 
 ## 👥 Team

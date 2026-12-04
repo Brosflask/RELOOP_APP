@@ -17,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hosts such as Railway put the app behind a proxy that ends HTTPS. Set
+        // TRUSTED_PROXIES=* there (or the proxy's IPs) so links stay https://.
+        if ($trusted = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $trusted === '*' ? '*' : array_map('trim', explode(',', $trusted)));
+        }
+
         $middleware->web(append: [
             SignOutSuspendedUsers::class,
             HandleInertiaRequests::class,
