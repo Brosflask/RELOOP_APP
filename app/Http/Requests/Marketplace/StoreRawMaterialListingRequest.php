@@ -23,6 +23,8 @@ class StoreRawMaterialListingRequest extends FormRequest
             'location' => ['nullable', 'string', 'max:100'],
             'minimum_order_quantity' => ['nullable', 'numeric', 'gt:0', 'decimal:0,3'],
             'publish' => ['boolean'],
+            'images' => ['nullable', 'array', 'max:5'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 

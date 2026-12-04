@@ -32,6 +32,8 @@ class StoreProductListingRequest extends FormRequest
             'materials.*.material_lot_id' => ['required', 'integer', 'distinct', 'exists:material_lots,id'],
             'materials.*.quantity_used' => ['nullable', 'numeric', 'gt:0', 'decimal:0,3'],
             'publish' => ['boolean'],
+            'images' => ['nullable', 'array', 'max:5'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 

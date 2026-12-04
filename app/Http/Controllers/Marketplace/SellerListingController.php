@@ -70,14 +70,16 @@ class SellerListingController extends Controller
 
     public function storeRawMaterial(StoreRawMaterialListingRequest $request): RedirectResponse
     {
-        $listing = $this->listings->createRawMaterialListing($request->user(), $request->validated());
+        $listing = $this->listings->createRawMaterialListing($request->user(), $request->safe()->except('images'));
+        $this->listings->addImages($listing, $request->file('images', []));
 
         return to_route('listings.edit', $listing)->with('success', $listing->status === ListingStatus::Active ? 'Listing published.' : 'Draft saved. Add photos, then publish it.');
     }
 
     public function storeProduct(StoreProductListingRequest $request): RedirectResponse
     {
-        $listing = $this->listings->createProductListing($request->user(), $request->validated());
+        $listing = $this->listings->createProductListing($request->user(), $request->safe()->except('images'));
+        $this->listings->addImages($listing, $request->file('images', []));
 
         return to_route('listings.edit', $listing)->with('success', $listing->status === ListingStatus::Active ? 'Listing published.' : 'Draft saved. Add photos, then publish it.');
     }

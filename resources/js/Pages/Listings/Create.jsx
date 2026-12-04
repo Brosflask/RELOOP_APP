@@ -15,9 +15,9 @@ import { Head, Link, useForm } from '@inertiajs/react';
 export default function ListingsCreate({ type, lots, selected_lot_id, categories, conditions }) {
     const raw = type === 'raw_material';
     const form = useForm(raw
-        ? { material_lot_id: selected_lot_id ?? lots[0]?.id ?? '', title: '', description: '', price: '', location: '', minimum_order_quantity: '', publish: false }
+        ? { material_lot_id: selected_lot_id ?? lots[0]?.id ?? '', title: '', description: '', price: '', location: '', minimum_order_quantity: '', images: [], publish: false }
         : { title: '', description: '', price: '', location: '', product_category: '', product_condition: 'new', production_quantity: '1',
-            materials: [{ material_lot_id: lots[0]?.id ?? '', quantity_used: '' }], publish: false });
+            materials: [{ material_lot_id: lots[0]?.id ?? '', quantity_used: '' }], images: [], publish: false });
     const lot = raw ? lots.find((lot) => String(lot.id) === String(form.data.material_lot_id)) : null;
 
     const submit = (publish) => {
@@ -68,6 +68,21 @@ export default function ListingsCreate({ type, lots, selected_lot_id, categories
                         <MaterialsPicker form={form} lots={lots} />
                     </Card>
                 )}
+
+                <Card title="Photos">
+                    <FormField id="images" label="Add up to 5 photos" hint="JPG, PNG or WebP, up to 4 MB each. Square, daylight, plain background looks best."
+                        error={form.errors.images ?? Object.entries(form.errors).find(([key]) => key.startsWith('images.'))?.[1]}>
+                        <input id="images" type="file" multiple accept="image/jpeg,image/png,image/webp" className="block text-sm"
+                            onChange={(event) => form.setData('images', Array.from(event.target.files).slice(0, 5))} />
+                    </FormField>
+                    {form.data.images.length > 0 && (
+                        <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">
+                            {form.data.images.map((file, index) => (
+                                <img key={index} src={URL.createObjectURL(file)} alt="" className="aspect-square w-full rounded-md object-cover" />
+                            ))}
+                        </div>
+                    )}
+                </Card>
 
                 <InputError message={form.errors.general} />
                 <div className="flex flex-wrap items-center justify-end gap-3">

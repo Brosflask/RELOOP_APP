@@ -195,6 +195,28 @@ class ListingsAndMarketplaceTest extends TestCase
         Storage::disk('public')->assertMissing($image->path);
     }
 
+    public function test_photos_can_be_added_while_creating_a_listing(): void
+    {
+        Storage::fake('public');
+        $lot = $this->lot($this->artisan, '40', 'hdpe');
+        $this->actingAs($this->artisan)->post(route('listings.store-product'), [
+            'title' => 'Woven tote', 'price' => '85', 'product_category' => 'bags', 'product_condition' => 'new', 'production_quantity' => 5,
+            'materials' => [['material_lot_id' => $lot->id]], 'publish' => true,
+            'images' => [UploadedFile::fake()->image('front.jpg'), UploadedFile::fake()->image('side.png')],
+        ])->assertSessionHasNoErrors();
+
+        $listing = Listing::sole();
+        $this->assertCount(2, $listing->images);
+        Storage::disk('public')->assertExists($listing->images->first()->path);
+
+        $raw = $this->lot($this->recycler);
+        $this->actingAs($this->recycler)->post(route('listings.store-raw-material'), $this->rawPayload($raw, ['images' => [UploadedFile::fake()->create('notes.pdf', 10)]]))
+            ->assertSessionHasErrors('images.0');
+        $this->actingAs($this->recycler)->post(route('listings.store-raw-material'), $this->rawPayload($raw, ['images' => [UploadedFile::fake()->image('flakes.jpg')]]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(1, Listing::where('seller_id', $this->recycler->id)->sole()->images()->count());
+    }
+
     public function test_seller_pages_and_artisan_dashboard_render(): void
     {
         Listing::factory()->finishedProduct(5)->create(['seller_id' => $this->artisan->id]);
