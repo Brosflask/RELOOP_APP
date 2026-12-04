@@ -93,7 +93,7 @@ Open http://127.0.0.1:8000. Keep `APP_URL` in `.env` the same as the address you
 
 ### Demo accounts
 
-With `SEED_DEMO_DATA=true`, the seeder creates one account per role and one complete plastic journey (a pickup, a batch, a recycled lot, a raw-material sale, a finished product and an unpaid order). All use the password `password` (change with `DEMO_PASSWORD`).
+With `SEED_DEMO_DATA=true`, the seeder creates one account per role and one complete plastic journey (a pickup, a batch, a recycled lot, a raw-material sale, a finished product and an unpaid order). All use the password `password` (change with `DEMO_PASSWORD`). On a live site they are only created when `ALLOW_DEMO_DATA_IN_PRODUCTION=true` and `DEMO_PASSWORD` is strong (see the deploy guide).
 
 | Role | Email |
 |---|---|
