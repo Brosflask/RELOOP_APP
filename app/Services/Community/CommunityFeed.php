@@ -75,7 +75,7 @@ class CommunityFeed
             ->groupBy('collection_request_id')
             ->map(function (Collection $records, $requestId) {
                 $first = $records->first();
-                $kg = $records->sum(fn ($r) => Money::toMilli((string) $r->actual_weight_kg)) / 1000;
+                $kg = $records->sum(fn ($record) => Money::toMilli((string) $record->actual_weight_kg)) / 1000;
 
                 return [
                     'key' => "pickup-{$requestId}",
@@ -85,7 +85,7 @@ class CommunityFeed
                     // Households: no picture and no link in the public-ish feed (privacy).
                     'actor' => ['name' => self::firstName($first->household), 'subtitle' => $first->collectionRequest?->area, 'user_id' => null, 'avatar_url' => null],
                     'weight_kg' => Money::quantity($kg),
-                    'materials' => $records->map(fn ($r) => ['label' => $r->material_type->label(), 'weight_kg' => (string) $r->actual_weight_kg])->values()->all(),
+                    'materials' => $records->map(fn ($record) => ['label' => $record->material_type->label(), 'weight_kg' => (string) $record->actual_weight_kg])->values()->all(),
                     'collector' => self::firstName($first->collector),
                 ];
             })
@@ -99,15 +99,15 @@ class CommunityFeed
             ->latest('processed_at')
             ->limit($limit)
             ->get()
-            ->map(fn (ProcessingRecord $r) => [
-                'key' => "recycling-{$r->id}",
+            ->map(fn (ProcessingRecord $processingRecord) => [
+                'key' => "recycling-{$processingRecord->id}",
                 'type' => 'recycling',
-                'id' => $r->id,
-                'at' => $r->processed_at?->toIso8601String(),
-                'actor' => ['name' => self::displayName($r->recycler), 'subtitle' => $r->recycler?->profile?->town, 'user_id' => $r->recycler_id, 'avatar_url' => $r->recycler?->avatarUrl()],
-                'process_type' => $r->process_type,
-                'input_kg' => Money::quantity((string) $r->input_weight_kg),
-                'output_kg' => Money::quantity((string) $r->output_weight_kg),
+                'id' => $processingRecord->id,
+                'at' => $processingRecord->processed_at?->toIso8601String(),
+                'actor' => ['name' => self::displayName($processingRecord->recycler), 'subtitle' => $processingRecord->recycler?->profile?->town, 'user_id' => $processingRecord->recycler_id, 'avatar_url' => $processingRecord->recycler?->avatarUrl()],
+                'process_type' => $processingRecord->process_type,
+                'input_kg' => Money::quantity((string) $processingRecord->input_weight_kg),
+                'output_kg' => Money::quantity((string) $processingRecord->output_weight_kg),
             ]);
     }
 
@@ -121,13 +121,13 @@ class CommunityFeed
             ->latest('published_at')
             ->limit($limit)
             ->get()
-            ->map(fn (Listing $l) => [
-                'key' => "product-{$l->id}",
+            ->map(fn (Listing $listing) => [
+                'key' => "product-{$listing->id}",
                 'type' => 'product',
-                'id' => $l->id,
-                'at' => $l->published_at->toIso8601String(),
-                'actor' => ['name' => self::displayName($l->seller), 'subtitle' => $l->seller?->profile?->town ?? $l->location, 'user_id' => $l->seller_id, 'avatar_url' => $l->seller?->avatarUrl()],
-                'listing' => ListingPresenter::card($l),
+                'id' => $listing->id,
+                'at' => $listing->published_at->toIso8601String(),
+                'actor' => ['name' => self::displayName($listing->seller), 'subtitle' => $listing->seller?->profile?->town ?? $listing->location, 'user_id' => $listing->seller_id, 'avatar_url' => $listing->seller?->avatarUrl()],
+                'listing' => ListingPresenter::card($listing),
             ]);
     }
 
@@ -138,9 +138,9 @@ class CommunityFeed
         }
 
         $counts = Cheer::query()
-            ->where(function ($q) use ($items) {
+            ->where(function ($query) use ($items) {
                 foreach ($items->groupBy('type') as $type => $group) {
-                    $q->orWhere(fn ($q) => $q->where('subject_type', $type)->whereIn('subject_id', $group->pluck('id')));
+                    $query->orWhere(fn ($subjectMatch) => $subjectMatch->where('subject_type', $type)->whereIn('subject_id', $group->pluck('id')));
                 }
             })
             ->selectRaw('subject_type, subject_id, COUNT(*) AS total, MAX(CASE WHEN user_id = ? THEN 1 ELSE 0 END) AS mine', [$viewer?->id ?? 0])

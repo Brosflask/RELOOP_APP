@@ -24,7 +24,7 @@ class ProcessingAndLotsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->recycler = User::factory()->create()->assignRole('recycler');
+        $this->recycler = User::factory()->verifiedAs('recycler')->create();
     }
 
     /** A batch this recycler received, using Developer 2's factory (writes the batch_receipts row). */
@@ -148,7 +148,7 @@ class ProcessingAndLotsTest extends TestCase
         $this->actingAs($this->recycler)->get(route('recycler.processing.index'))->assertOk()
             ->assertInertia(fn (Assert $p) => $p->has('records.data', 1));
 
-        $other = User::factory()->create()->assignRole('recycler');
+        $other = User::factory()->verifiedAs('recycler')->create();
         $this->actingAs($other)->get(route('recycler.processing.show', $record))->assertForbidden();
     }
 
@@ -175,7 +175,12 @@ class ProcessingAndLotsTest extends TestCase
 
         $this->actingAs($this->recycler)->post(route('lots.adjust', $lot), ['quantity' => '-100', 'reason' => 'Oops'])
             ->assertSessionHasErrors('quantity');
+        // Someone who is not a verified recycler or artisan is stopped before the policy runs.
         $this->actingAs(User::factory()->create())->post(route('lots.adjust', $lot), ['quantity' => '5', 'reason' => 'x'])
+            ->assertRedirect(route('profile.edit'));
+        // A verified recycler who does not own the lot is refused by the policy.
+        $this->actingAs(User::factory()->verifiedAs('recycler')->create())->post(route('lots.adjust', $lot), ['quantity' => '5', 'reason' => 'x'])
             ->assertForbidden();
+        $this->assertSame('47.500', app(InventoryService::class)->balances($lot)['available']);
     }
 }

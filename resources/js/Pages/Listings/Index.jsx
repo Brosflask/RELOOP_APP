@@ -26,26 +26,26 @@ export default function ListingsIndex({ listings, filters, statuses, can }) {
             <Head title="My listings" />
             <div className="mx-auto max-w-5xl space-y-4 px-4 py-6">
                 <SelectInput aria-label="Status" className="w-48" value={filters.status ?? ''} placeholder="All statuses" options={statuses}
-                    onChange={(e) => router.get(route('listings.index'), e.target.value ? { status: e.target.value } : {}, { preserveState: true, replace: true })} />
+                    onChange={(event) => router.get(route('listings.index'), event.target.value ? { status: event.target.value } : {}, { preserveState: true, replace: true })} />
 
                 {listings.data.length === 0 ? (
                     <EmptyState title={filters.status ? 'No listings with this status' : 'You haven’t listed anything yet'}
                         description="Listings you create appear here, including drafts." action={filters.status ? null : actions} />
                 ) : (
                     <ul className="divide-y divide-gray-100 rounded-lg bg-white shadow-sm">
-                        {listings.data.map((l) => (
-                            <li key={l.id}>
-                                <Link href={route('listings.edit', l.id)} className="flex flex-wrap items-center gap-4 p-4 hover:bg-gray-50">
+                        {listings.data.map((listing) => (
+                            <li key={listing.id}>
+                                <Link href={route('listings.edit', listing.id)} className="flex flex-wrap items-center gap-4 p-4 hover:bg-gray-50">
                                     <div className="h-14 w-16 shrink-0 overflow-hidden rounded bg-gray-100">
-                                        {l.image_url && <img src={l.image_url} alt="" className="h-full w-full object-cover" />}
+                                        {listing.image_url && <img src={listing.image_url} alt="" className="h-full w-full object-cover" />}
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="truncate font-medium text-gray-900">{l.title}</p>
-                                        <p className="text-sm text-gray-500">{l.listing_type_label}{l.subtitle ? ` · ${l.subtitle}` : ''} · <Quantity value={l.available_quantity} unit={l.unit} /> available</p>
+                                        <p className="truncate font-medium text-gray-900">{listing.title}</p>
+                                        <p className="text-sm text-gray-500">{listing.listing_type_label}{listing.subtitle ? ` · ${listing.subtitle}` : ''} · <Quantity value={listing.available_quantity} unit={listing.unit} /> available</p>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <span className="text-sm font-semibold"><Money amount={l.price} currency={l.currency} /> / {l.unit}</span>
-                                        <StatusBadge status={l.status} label={l.status_label} />
+                                        <span className="text-sm font-semibold"><Money amount={listing.price} currency={listing.currency} /> / {listing.unit}</span>
+                                        <StatusBadge status={listing.status} label={listing.status_label} />
                                     </div>
                                 </Link>
                             </li>

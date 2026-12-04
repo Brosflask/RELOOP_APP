@@ -90,6 +90,28 @@ class Listing extends Model
             : ($this->productDetail?->unit ?? 'piece');
     }
 
+    /** Whether this person may see this listing's type (finished products are for everyone). */
+    public function isVisibleTo(?User $viewer): bool
+    {
+        if (! $this->isRawMaterial()) {
+            return true;
+        }
+
+        return $viewer !== null && ($viewer->id === $this->seller_id || $viewer->canSeeRawMaterials());
+    }
+
+    /** Only listing types this person may see: raw materials are hidden from non-artisans. */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): Builder
+    {
+        if ($viewer?->canSeeRawMaterials()) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $visible) => $visible
+            ->where('listing_type', ListingType::FinishedProduct->value)
+            ->when($viewer, fn (Builder $ownListings) => $ownListings->orWhere('seller_id', $viewer->id)));
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', ListingStatus::Active->value);

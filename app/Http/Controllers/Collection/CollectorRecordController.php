@@ -27,13 +27,13 @@ class CollectorRecordController extends Controller
         ]);
 
         $records = CollectionRecord::where('collector_id', $request->user()->id)
-            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->when($filters['material_type'] ?? null, fn ($q, $t) => $q->where('material_type', $t))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['material_type'] ?? null, fn ($query, $materialType) => $query->where('material_type', $materialType))
             ->with('batchCollection')
             ->latest('collected_at')
             ->paginate(25)
             ->withQueryString()
-            ->through(fn (CollectionRecord $r) => CollectionPresenter::record($r));
+            ->through(fn (CollectionRecord $record) => CollectionPresenter::record($record));
 
         return Inertia::render('Collector/Records/Index', [
             'records' => $records,

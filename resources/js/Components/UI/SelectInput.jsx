@@ -6,8 +6,8 @@ export default function SelectInput({ options = [], placeholder, className = '',
             className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-600 focus:ring-green-600 ${className}`}
         >
             {placeholder !== undefined && <option value="">{placeholder}</option>}
-            {options.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
+            {options.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
             ))}
         </select>
     );

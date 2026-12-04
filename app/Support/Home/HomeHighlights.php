@@ -23,15 +23,15 @@ class HomeHighlights
     public static function inbox(User $user): array
     {
         $unread = Conversation::query()
-            ->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))
-            ->whereHas('messages', fn ($q) => $q->whereNull('read_at')->where('sender_id', '!=', $user->id))
+            ->where(fn ($query) => $query->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))
+            ->whereHas('messages', fn ($query) => $query->whereNull('read_at')->where('sender_id', '!=', $user->id))
             ->with(['listing:id,title', 'buyer:id,name', 'seller:id,name'])
             ->orderByDesc('last_message_at')
             ->limit(20)
             ->get();
 
         $people = $unread
-            ->map(fn (Conversation $c) => $c->buyer_id === $user->id ? $c->seller?->name : $c->buyer?->name)
+            ->map(fn (Conversation $conversation) => $conversation->buyer_id === $user->id ? $conversation->seller?->name : $conversation->buyer?->name)
             ->filter()
             ->unique()
             ->values();

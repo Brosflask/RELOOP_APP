@@ -29,7 +29,7 @@ class PersonController extends Controller
 
     public function __invoke(User $user): Response
     {
-        $role = collect(self::PUBLIC_ROLES)->first(fn (RoleName $r) => $user->hasRole($r));
+        $role = collect(self::PUBLIC_ROLES)->first(fn (RoleName $publicRole) => $user->hasRole($publicRole));
         abort_if(! $role || $user->isSuspended(), 404);
 
         $user->load('profile');
@@ -39,6 +39,7 @@ class PersonController extends Controller
         $verified = $user->isVerifiedFor($role);
 
         $listings = Listing::where('seller_id', $user->id)
+            ->visibleTo(request()->user())
             ->whereIn('status', [ListingStatus::Active->value, ListingStatus::SoldOut->value])
             ->with(['images', 'productDetail', 'rawMaterialDetail'])
             ->latest('published_at')
@@ -71,7 +72,7 @@ class PersonController extends Controller
                 ['key' => 'traceable', 'label' => 'Traceable', 'earned' => $listings->isNotEmpty()],
                 ['key' => 'fifty_kg', 'label' => '50 kg club', 'earned' => $impactKg >= 50],
             ],
-            'listings' => $listings->map(fn (Listing $l) => ListingPresenter::card($l))->values(),
+            'listings' => $listings->map(fn (Listing $listing) => ListingPresenter::card($listing))->values(),
         ]);
     }
 

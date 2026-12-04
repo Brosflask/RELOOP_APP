@@ -97,7 +97,7 @@ export function Stats({ items }) {
  * items without a count are plain links. items: [{ label, detail, count?, href }]
  */
 export function Todo({ title = 'To do', items, empty = 'Nothing waiting for you. Nice work.' }) {
-    const shown = items.filter((i) => i.href && (i.count === undefined || i.count > 0));
+    const shown = items.filter((item) => item.href && (item.count === undefined || item.count > 0));
     return (
         <section>
             <h2 className="mb-2 text-sm font-bold text-gray-500">{title}</h2>
@@ -160,7 +160,7 @@ export function CommunityProduct({ product }) {
 }
 
 export function initials(name = '') {
-    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((namePart) => namePart[0].toUpperCase()).join('');
 }
 
 /** "Yaw Ofori", "Yaw Ofori and Ama", "Yaw Ofori and 2 others" */

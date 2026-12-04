@@ -85,15 +85,15 @@ class RoleHomesTest extends TestCase
 
     public function test_inbox_groups_unread_conversations_into_one_summary(): void
     {
-        $seller = $this->demo('recycler'); // the demo chat is about the recycler's flakes
+        $seller = $this->demo('artisan'); // the demo chat is about the artisan's tote bags
         $conversation = Conversation::where('seller_id', $seller->id)->firstOrFail();
         $buyerName = $conversation->buyer->name;
 
         // Two more people ask about the same product.
         foreach (['Kofi Asare', 'Efua Mensah'] as $name) {
             $buyer = User::factory()->create(['name' => $name]);
-            $c = Conversation::create(['listing_id' => $conversation->listing_id, 'buyer_id' => $buyer->id, 'seller_id' => $seller->id, 'status' => $conversation->status, 'last_message_at' => now()]);
-            $c->messages()->create(['sender_id' => $buyer->id, 'body' => 'Is this still available?']);
+            $otherConversation = Conversation::create(['listing_id' => $conversation->listing_id, 'buyer_id' => $buyer->id, 'seller_id' => $seller->id, 'status' => $conversation->status, 'last_message_at' => now()]);
+            $otherConversation->messages()->create(['sender_id' => $buyer->id, 'body' => 'Is this still available?']);
         }
         $conversation->messages()->where('sender_id', '!=', $seller->id)->update(['read_at' => null]);
 
@@ -106,7 +106,7 @@ class RoleHomesTest extends TestCase
         $this->assertContains($buyerName, $inbox['people']);
 
         // Once read, nothing is left.
-        Conversation::where('seller_id', $seller->id)->each(fn ($c) => $c->messages()->update(['read_at' => now()]));
+        Conversation::where('seller_id', $seller->id)->each(fn ($sellerConversation) => $sellerConversation->messages()->update(['read_at' => now()]));
         $this->assertSame(0, HomeHighlights::inbox($seller)['count']);
     }
 }

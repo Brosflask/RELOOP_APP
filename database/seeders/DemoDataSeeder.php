@@ -11,6 +11,7 @@ use App\Models\CollectionRecord;
 use App\Models\MaterialLot;
 use App\Models\User;
 use App\Services\AvatarService;
+use App\Services\Community\StoryService;
 use App\Services\Collection\BatchService;
 use App\Services\CollectionService;
 use App\Services\ListingService;
@@ -60,7 +61,7 @@ class DemoDataSeeder extends Seeder
         }
 
         $this->password = (string) env('DEMO_PASSWORD', 'password');
-        $reviewer = User::whereHas('roles', fn ($q) => $q->where('name', RoleName::Admin->value))->oldest('id')->first();
+        $reviewer = User::whereHas('roles', fn ($query) => $query->where('name', RoleName::Admin->value))->oldest('id')->first();
 
         DB::transaction(function () use ($reviewer) {
             $people = $this->people($reviewer);
@@ -68,32 +69,32 @@ class DemoDataSeeder extends Seeder
         });
 
         $this->command?->table(['Role', 'Email', 'Password'], collect($this->accounts())
-            ->map(fn ($a) => [implode(', ', array_map(fn (RoleName $r) => $r->label(), $a['roles'])), $a['email'], $this->password])
+            ->map(fn ($account) => [implode(', ', array_map(fn (RoleName $role) => $role->label(), $account['roles'])), $account['email'], $this->password])
             ->all());
     }
 
     /** @return list<array{key: string, name: string, email: string, phone: string, roles: list<RoleName>, profile: array, verified?: bool, pending?: bool}> */
     private function accounts(): array
     {
-        $d = '@'.self::DOMAIN;
+        $emailDomain = '@'.self::DOMAIN;
 
         return [
-            ['key' => 'household', 'name' => 'Ama Mensah', 'email' => "household{$d}", 'phone' => '0241000001', 'roles' => [RoleName::Household],
+            ['key' => 'household', 'name' => 'Ama Mensah', 'email' => "household{$emailDomain}", 'phone' => '0241000001', 'roles' => [RoleName::Household],
                 'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Madina', 'address' => 'House 14, Zongo Junction Road', 'gps_address' => 'GM-123-4567']],
-            ['key' => 'household2', 'name' => 'Kojo Asante', 'email' => "household2{$d}", 'phone' => '0241000002', 'roles' => [RoleName::Household, RoleName::Buyer],
+            ['key' => 'household2', 'name' => 'Kojo Asante', 'email' => "household2{$emailDomain}", 'phone' => '0241000002', 'roles' => [RoleName::Household, RoleName::Buyer],
                 'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Adenta', 'address' => 'Near Adenta Barrier, Block C']],
-            ['key' => 'collector', 'name' => 'Kwame Boateng', 'email' => "collector{$d}", 'phone' => '0241000003', 'roles' => [RoleName::Collector], 'verified' => true,
+            ['key' => 'collector', 'name' => 'Kwame Boateng', 'email' => "collector{$emailDomain}", 'phone' => '0241000003', 'roles' => [RoleName::Collector], 'verified' => true,
                 'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Madina', 'address' => 'Madina Market, Stall 22', 'business_name' => 'Boateng Collections']],
-            ['key' => 'collector2', 'name' => 'Kofi Adjei', 'email' => "collector2{$d}", 'phone' => '0241000004', 'roles' => [RoleName::Collector], 'pending' => true,
+            ['key' => 'collector2', 'name' => 'Kofi Adjei', 'email' => "collector2{$emailDomain}", 'phone' => '0241000004', 'roles' => [RoleName::Collector], 'pending' => true,
                 'profile' => ['region' => GhanaRegion::Ashanti, 'town' => 'Kumasi', 'address' => 'Kejetia, near the lorry station']],
-            ['key' => 'recycler', 'name' => 'Efua Owusu', 'email' => "recycler{$d}", 'phone' => '0241000005', 'roles' => [RoleName::Recycler], 'verified' => true,
+            ['key' => 'recycler', 'name' => 'Efua Owusu', 'email' => "recycler{$emailDomain}", 'phone' => '0241000005', 'roles' => [RoleName::Recycler], 'verified' => true,
                 'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Tema', 'address' => 'Light Industrial Area, Plot 7', 'gps_address' => 'GT-018-2290',
                     'business_name' => 'Accra Plastics Recovery Ltd', 'business_registration_number' => 'CS123456789',
                     'bio' => 'We wash and shred PET bottles into clean flakes for manufacturers and artisans.']],
-            ['key' => 'artisan', 'name' => 'Abena Darko', 'email' => "artisan{$d}", 'phone' => '0241000006', 'roles' => [RoleName::Artisan, RoleName::Buyer], 'verified' => true,
+            ['key' => 'artisan', 'name' => 'Abena Darko', 'email' => "artisan{$emailDomain}", 'phone' => '0241000006', 'roles' => [RoleName::Artisan, RoleName::Buyer], 'verified' => true,
                 'profile' => ['region' => GhanaRegion::GreaterAccra, 'town' => 'Osu', 'address' => 'Oxford Street, behind the craft market',
                     'business_name' => 'Abena Weaves', 'bio' => 'Bags and baskets woven from recycled plastic.']],
-            ['key' => 'buyer', 'name' => 'Yaw Ofori', 'email' => "buyer{$d}", 'phone' => '0241000007', 'roles' => [RoleName::Buyer],
+            ['key' => 'buyer', 'name' => 'Yaw Ofori', 'email' => "buyer{$emailDomain}", 'phone' => '0241000007', 'roles' => [RoleName::Buyer],
                 'profile' => ['region' => GhanaRegion::Central, 'town' => 'Cape Coast', 'address' => 'Kotokuraba Road']],
         ];
     }
@@ -103,18 +104,18 @@ class DemoDataSeeder extends Seeder
     {
         $people = [];
 
-        foreach ($this->accounts() as $a) {
-            $user = User::create(['name' => $a['name'], 'email' => $a['email'], 'phone' => $a['phone'], 'password' => $this->password]);
+        foreach ($this->accounts() as $account) {
+            $user = User::create(['name' => $account['name'], 'email' => $account['email'], 'phone' => $account['phone'], 'password' => $this->password]);
             $user->forceFill(['email_verified_at' => now()])->save();
-            $user->assignRole(...$a['roles']);
-            $user->switchRole($a['roles'][0]);
-            $user->profile()->create($a['profile']);
+            $user->assignRole(...$account['roles']);
+            $user->switchRole($account['roles'][0]);
+            $user->profile()->create($account['profile']);
 
-            if (($a['verified'] ?? false) || ($a['pending'] ?? false)) {
-                $this->verification($user, $a['roles'][0], ($a['verified'] ?? false) ? $reviewer : null);
+            if (($account['verified'] ?? false) || ($account['pending'] ?? false)) {
+                $this->verification($user, $account['roles'][0], ($account['verified'] ?? false) ? $reviewer : null);
             }
 
-            $people[$a['key']] = $user;
+            $people[$account['key']] = $user;
         }
 
         return $people;
@@ -140,13 +141,13 @@ class DemoDataSeeder extends Seeder
     }
 
     /** Household pickup -> batch -> recycler lot -> raw listing -> artisan order -> product listing -> buyer order. */
-    private function journey(array $p): void
+    private function journey(array $people): void
     {
         $collection = app(CollectionService::class);
         $batches = app(BatchService::class);
 
         // 1. A completed and confirmed pickup from Ama.
-        $request = $collection->createRequest($p['household'], [
+        $request = $collection->createRequest($people['household'], [
             'pickup_address' => 'House 14, Zongo Junction Road',
             'area' => 'Madina',
             'gps_address' => 'GM-123-4567',
@@ -155,9 +156,9 @@ class DemoDataSeeder extends Seeder
             'notes' => 'Bottles are bagged by the gate.',
             'items' => [['material_type' => MaterialType::Pet->value, 'estimated_weight_kg' => '15'], ['material_type' => MaterialType::Ldpe->value, 'estimated_weight_kg' => '4']],
         ]);
-        $collection->accept($request, $p['collector']);
-        $collection->start($request, $p['collector']);
-        $collection->complete($request, $p['collector'], [
+        $collection->accept($request, $people['collector']);
+        $collection->start($request, $people['collector']);
+        $collection->complete($request, $people['collector'], [
             ['material_type' => MaterialType::Pet->value, 'actual_weight_kg' => '16.4'],
             ['material_type' => MaterialType::Ldpe->value, 'actual_weight_kg' => '3.8'],
         ], 'Demo pickup');
@@ -166,7 +167,7 @@ class DemoDataSeeder extends Seeder
         }
 
         // 2. An open request waiting for a collector, from Kojo.
-        $collection->createRequest($p['household2'], [
+        $collection->createRequest($people['household2'], [
             'pickup_address' => 'Near Adenta Barrier, Block C',
             'area' => 'Adenta',
             'contact_phone' => '0241000002',
@@ -176,28 +177,28 @@ class DemoDataSeeder extends Seeder
 
         // 3. Walk-in drop-offs at the collector's stall.
         foreach (['42.0', '38.6'] as $kg) {
-            $collection->recordWalkIn($p['collector'], ['material_type' => MaterialType::Pet->value, 'actual_weight_kg' => $kg, 'notes' => 'Demo walk-in']);
+            $collection->recordWalkIn($people['collector'], ['material_type' => MaterialType::Pet->value, 'actual_weight_kg' => $kg, 'notes' => 'Demo walk-in']);
         }
 
         // 4. The collector batches the PET and sends it to the recycler, who weighs it in.
-        $petRecords = CollectionRecord::where('collector_id', $p['collector']->id)->where('material_type', MaterialType::Pet->value)->pluck('id')->all();
-        $batch = $batches->create($p['collector'], MaterialType::Pet, $petRecords, 'Demo PET batch');
-        $batches->dispatch($batch, $p['collector'], $p['recycler']);
-        $batches->receive($batch->fresh(), $p['recycler'], '95.5', 'Dry, some labels still on.');
+        $petRecords = CollectionRecord::where('collector_id', $people['collector']->id)->where('material_type', MaterialType::Pet->value)->pluck('id')->all();
+        $batch = $batches->create($people['collector'], MaterialType::Pet, $petRecords, 'Demo PET batch');
+        $batches->dispatch($batch, $people['collector'], $people['recycler']);
+        $batches->receive($batch->fresh(), $people['recycler'], '95.5', 'Dry, some labels still on.');
 
         // 5. The recycler washes and shreds it into a lot of clean flakes.
-        app(ProcessingService::class)->record($p['recycler'], [
+        app(ProcessingService::class)->record($people['recycler'], [
             'material_batch_id' => $batch->id,
             'process_type' => 'shredding',
             'input_weight_kg' => '95.5',
             'notes' => 'Washed, shredded, dried.',
             'lots' => [['material_type' => MaterialType::Pet->value, 'form' => 'flakes', 'grade' => 'A', 'quantity_kg' => '88.0']],
         ]);
-        $lot = MaterialLot::where('owner_id', $p['recycler']->id)->latest('id')->firstOrFail();
+        $lot = MaterialLot::where('owner_id', $people['recycler']->id)->latest('id')->firstOrFail();
 
         // 6. ...and lists it on the marketplace.
         $listings = app(ListingService::class);
-        $raw = $listings->createRawMaterialListing($p['recycler'], [
+        $raw = $listings->createRawMaterialListing($people['recycler'], [
             'material_lot_id' => $lot->id,
             'title' => 'Clean PET flakes, grade A',
             'description' => 'Washed and dried PET flakes from post-consumer bottles collected in Madina. Traceable to the household pickups.',
@@ -210,16 +211,16 @@ class DemoDataSeeder extends Seeder
         // 7. Abena buys 20 kg. She pays the recycler directly and the recycler confirms (manual flow).
         $orders = app(OrderService::class);
         $payments = app(PaymentService::class);
-        $order = $orders->buyAtListedPrice($raw, $p['artisan'], '20', 'Oxford Street, behind the craft market');
-        $payment = $payments->initiateManual($order, $p['artisan'], '233241000006', 'DEMO-'.$order->code);
-        $payments->confirmManual($payment, $p['recycler']);
-        $orders->ship($order->fresh(), $p['recycler'], 'Demo delivery');
-        $orders->markDelivered($order->fresh(), $p['recycler']);
-        $orders->confirmDelivery($order->fresh(), $p['artisan']);
+        $order = $orders->buyAtListedPrice($raw, $people['artisan'], '20', 'Oxford Street, behind the craft market');
+        $payment = $payments->initiateManual($order, $people['artisan'], '233241000006', 'DEMO-'.$order->code);
+        $payments->confirmManual($payment, $people['recycler']);
+        $orders->ship($order->fresh(), $people['recycler'], 'Demo delivery');
+        $orders->markDelivered($order->fresh(), $people['recycler']);
+        $orders->confirmDelivery($order->fresh(), $people['artisan']);
 
         // 8. Abena turns her flakes into bags and lists them.
-        $abenaLot = MaterialLot::where('owner_id', $p['artisan']->id)->latest('id')->firstOrFail();
-        $bags = $listings->createProductListing($p['artisan'], [
+        $abenaLot = MaterialLot::where('owner_id', $people['artisan']->id)->latest('id')->firstOrFail();
+        $bags = $listings->createProductListing($people['artisan'], [
             'title' => 'Woven tote bag',
             'description' => 'Strong everyday tote woven from recycled PET. You can trace the plastic back to where it was collected.',
             'price' => '85.00',
@@ -232,14 +233,15 @@ class DemoDataSeeder extends Seeder
         ]);
 
         // 9. Yaw orders two bags and has not paid yet.
-        $orders->buyAtListedPrice($bags, $p['buyer'], '2', 'Kotokuraba Road, Cape Coast');
+        $orders->buyAtListedPrice($bags, $people['buyer'], '2', 'Kotokuraba Road, Cape Coast');
 
-        // 10. Kojo asks the recycler about the flakes and makes an offer, still open.
+        // 10. Kojo (a buyer, so he only sees finished products) asks Abena about the
+        //     tote bags and makes an offer, still open.
         $messaging = app(MessagingService::class);
-        $chat = $messaging->openConversation($p['household2'], $raw->fresh());
-        $messaging->sendMessage($chat, $p['household2'], 'Hello, are these flakes food-grade? I need about 10 kg for a school project.');
-        $messaging->sendMessage($chat, $p['recycler'], 'Hi Kojo, they are washed grade A but not certified food-grade. Fine for crafts and moulding.');
-        $messaging->makeOffer($chat, $p['household2'], '6.00', '10', 'Would you take GHS 6.00 per kg for 10 kg?');
+        $chat = $messaging->openConversation($people['household2'], $bags->fresh());
+        $messaging->sendMessage($chat, $people['household2'], 'Hello, could I get three of these bags for my shop? Is the weave strong enough for groceries?');
+        $messaging->sendMessage($chat, $people['artisan'], 'Hi Kojo, yes, each bag holds about 10 kg of shopping. I can do three this week.');
+        $messaging->makeOffer($chat, $people['household2'], '75.00', '3', 'Would you take GHS 75.00 each for 3 bags?');
 
         // 11. Sample pictures (drawn illustrations in database/seeders/demo-images) so pages
         //     show what photos look like. Kojo and the second collector keep initials.
@@ -248,12 +250,24 @@ class DemoDataSeeder extends Seeder
         $avatars = app(AvatarService::class);
         foreach (['household' => 'avatar-ama.jpg', 'collector' => 'avatar-kwame.jpg', 'buyer' => 'avatar-yaw.jpg', 'artisan' => 'avatar-abena-weaves.jpg', 'recycler' => 'avatar-accra-plastics.jpg'] as $key => $file) {
             try {
-                $avatars->set($p[$key], $this->demoImage($file));
-            } catch (\Throwable $e) {
+                $avatars->set($people[$key], $this->demoImage($file));
+            } catch (\Throwable $exception) {
                 // Pictures are a nice-to-have: never stop the demo data because of one.
-                $this->command?->warn("Skipped profile picture {$file}: {$e->getMessage()}");
+                $this->command?->warn("Skipped profile picture {$file}: {$exception->getMessage()}");
             }
         }
+
+        // 12. A few stories so the strip on Community is not empty: a photo with a
+        //     tagged product, and text cards in different colours (none in brand green).
+        $stories = app(StoryService::class);
+        try {
+            $stories->share($people['artisan'], ['kind' => 'photo', 'caption' => 'New weave pattern drying in the sun. Six bottles in every bag.', 'listing_id' => $bags->id], $this->demoImage('tote-bag-weave.jpg'));
+        } catch (\Throwable $exception) {
+            $this->command?->warn("Skipped the photo story: {$exception->getMessage()}");
+        }
+        $stories->share($people['recycler'], ['kind' => 'text', 'body' => "95 kg of PET washed and flaked this week.\nThank you, Kumasi collectors!", 'background' => 'ocean', 'font' => 'clean']);
+        $stories->share($people['collector'], ['kind' => 'text', 'body' => 'Tip: rinse and squash your bottles. They pack tighter and weigh true.', 'background' => 'sand', 'font' => 'serif']);
+        $stories->share($people['household'], ['kind' => 'text', 'body' => 'First pickup done. 4.5 kg of plastic out of our compound!', 'background' => 'sage', 'font' => 'clean']);
     }
 
     private function demoImage(string $name): UploadedFile
@@ -276,14 +290,14 @@ class DemoDataSeeder extends Seeder
 
         $pdf = "%PDF-1.4\n";
         $offsets = [];
-        foreach ($objects as $i => $body) {
+        foreach ($objects as $index => $body) {
             $offsets[] = strlen($pdf);
-            $pdf .= ($i + 1)." 0 obj\n{$body}\nendobj\n";
+            $pdf .= ($index + 1)." 0 obj\n{$body}\nendobj\n";
         }
         $xref = strlen($pdf);
         $pdf .= 'xref'."\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
-        foreach ($offsets as $o) {
-            $pdf .= sprintf("%010d 00000 n \n", $o);
+        foreach ($offsets as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
         }
 
         return $pdf.'trailer << /Size '.(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";

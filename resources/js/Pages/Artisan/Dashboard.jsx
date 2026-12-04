@@ -6,7 +6,7 @@ import { Head, Link } from '@inertiajs/react';
 
 export default function ArtisanDashboard({ stats, products, orders, inbox }) {
     const toShip = orders.counts.paid ?? 0;
-    const firstOrder = orders.to_fulfil.find((o) => o.status === 'paid');
+    const firstOrder = orders.to_fulfil.find((order) => order.status === 'paid');
     const message = inboxStep(inbox);
     const newProduct = route('listings.create', { type: 'finished_product' });
 
@@ -40,7 +40,7 @@ export default function ArtisanDashboard({ stats, products, orders, inbox }) {
                 {products.length > 0 && (
                     <HomeSection title="Your products" action={<Link href={route('listings.index')} className="inline-flex min-h-10 items-center text-sm font-semibold text-green-700">See all</Link>}>
                         <div className="grid grid-cols-2 gap-3">
-                            {products.slice(0, 4).map((p) => <ListingCard key={p.id} listing={p} href={route('listings.edit', p.id)} />)}
+                            {products.slice(0, 4).map((product) => <ListingCard key={product.id} listing={product} href={route('listings.edit', product.id)} />)}
                         </div>
                     </HomeSection>
                 )}

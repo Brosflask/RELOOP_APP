@@ -4,7 +4,7 @@ export default function Avatar({ name = '', src, className = 'h-10 w-10 text-sm'
     if (src) {
         return <img src={src} alt="" loading="lazy" decoding="async" className={`shrink-0 rounded-full bg-gray-100 object-cover ${className}`} />;
     }
-    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((namePart) => namePart[0].toUpperCase()).join('');
     return (
         <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-extrabold ${tone} ${className}`}>
             {initials || '?'}

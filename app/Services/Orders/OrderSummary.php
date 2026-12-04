@@ -24,7 +24,7 @@ class OrderSummary
             ->pluck('total', 'status');
 
         return collect(OrderStatus::cases())
-            ->mapWithKeys(fn ($s) => [$s->value => (int) ($counts[$s->value] ?? 0)])
+            ->mapWithKeys(fn ($status) => [$status->value => (int) ($counts[$status->value] ?? 0)])
             ->all();
     }
 
@@ -39,16 +39,16 @@ class OrderSummary
             ->latest('id')
             ->limit($limit)
             ->get()
-            ->map(fn (Order $o) => [
-                'id' => $o->id,
-                'code' => $o->code,
-                'status' => $o->status->value,
-                'status_label' => $o->status->label(),
-                'title' => $o->items->first()?->title,
-                'total_amount' => (string) $o->total_amount,
-                'currency' => $o->currency,
-                'other_party' => $side === 'seller' ? $o->buyer->only('id', 'name') : $o->seller->only('id', 'name'),
-                'created_at' => $o->created_at->toIso8601String(),
+            ->map(fn (Order $order) => [
+                'id' => $order->id,
+                'code' => $order->code,
+                'status' => $order->status->value,
+                'status_label' => $order->status->label(),
+                'title' => $order->items->first()?->title,
+                'total_amount' => (string) $order->total_amount,
+                'currency' => $order->currency,
+                'other_party' => $side === 'seller' ? $order->buyer->only('id', 'name') : $order->seller->only('id', 'name'),
+                'created_at' => $order->created_at->toIso8601String(),
             ])
             ->all();
     }

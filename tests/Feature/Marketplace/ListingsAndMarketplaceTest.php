@@ -28,8 +28,8 @@ class ListingsAndMarketplaceTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
-        $this->recycler = User::factory()->create()->assignRole('recycler');
-        $this->artisan = User::factory()->create()->assignRole('artisan');
+        $this->recycler = User::factory()->verifiedAs('recycler')->create();
+        $this->artisan = User::factory()->verifiedAs('artisan')->create();
     }
 
     private function lot(User $owner, string $kg = '500', string $type = 'pet'): MaterialLot
@@ -156,7 +156,7 @@ class ListingsAndMarketplaceTest extends TestCase
         $listing = Listing::sole();
         $this->assertSame(ListingStatus::Draft, $listing->status);
 
-        $this->actingAs($this->artisan)->get(route('marketplace.show', $listing))->assertForbidden();
+        $this->actingAs($this->artisan)->get(route('marketplace.show', $listing))->assertNotFound();
         $this->get(route('marketplace.index'))->assertInertia(fn (Assert $p) => $p->has('listings.data', 0));
 
         $this->actingAs($this->recycler)->patch(route('listings.status', $listing), ['status' => 'active'])->assertSessionHasNoErrors();
@@ -208,12 +208,42 @@ class ListingsAndMarketplaceTest extends TestCase
 
     public function test_guests_can_browse_but_not_see_drafts(): void
     {
-        $live = Listing::factory()->rawMaterial($this->lot($this->recycler))->create();
+        $live = Listing::factory()->finishedProduct(4)->create(['seller_id' => $this->artisan->id]);
         $draft = Listing::factory()->draft()->create();
 
         $this->get(route('marketplace.index'))->assertOk()->assertInertia(fn (Assert $p) => $p->has('listings.data', 1));
         $this->get(route('marketplace.show', $live))->assertOk()->assertInertia(fn (Assert $p) => $p->where('can.buy', false));
-        $this->get(route('marketplace.show', $draft))->assertForbidden();
+        $this->get(route('marketplace.show', $draft))->assertNotFound();
         $this->get(route('listings.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_recycled_materials_are_a_separate_shelf_for_artisans_and_recyclers_only(): void
+    {
+        $material = Listing::factory()->rawMaterial($this->lot($this->recycler))->create();
+        $product = Listing::factory()->finishedProduct(4)->create(['seller_id' => $this->artisan->id]);
+        $buyer = User::factory()->withRole('buyer')->create();
+
+        // Guests and plain buyers: products only, even when they ask for the materials shelf.
+        foreach ([null, $buyer] as $viewer) {
+            ($viewer ? $this->actingAs($viewer) : $this)->get(route('marketplace.index', ['type' => 'raw_material']))->assertOk()
+                ->assertInertia(fn (Assert $p) => $p->where('can_see_materials', false)->where('filters.type', 'finished_product')
+                    ->has('listings.data', 1)->where('listings.data.0.id', $product->id));
+        }
+        $this->get(route('marketplace.show', $material))->assertNotFound();
+        $this->actingAs($buyer)->get(route('marketplace.show', $material))->assertNotFound();
+        $this->actingAs($buyer)->get(route('trace.listing', $material))->assertNotFound();
+
+        // The server refuses orders and conversations too, not just the page.
+        $this->actingAs($buyer)->post(route('orders.store'), ['listing_id' => $material->id, 'quantity' => '5', 'delivery_address' => 'Accra'])
+            ->assertSessionHasErrors('listing_id');
+        $this->actingAs($buyer)->post(route('messages.store'), ['listing_id' => $material->id, 'body' => 'Hi'])
+            ->assertSessionHasErrors('listing_id');
+
+        // Artisans see both shelves, separately.
+        $this->actingAs($this->artisan)->get(route('marketplace.index'))->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->where('can_see_materials', true)->where('filters.type', 'finished_product')->has('listings.data', 1));
+        $this->actingAs($this->artisan)->get(route('marketplace.index', ['type' => 'raw_material']))->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->where('filters.type', 'raw_material')->has('listings.data', 1)->where('listings.data.0.id', $material->id));
+        $this->actingAs($this->artisan)->get(route('marketplace.show', $material))->assertOk();
     }
 }

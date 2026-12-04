@@ -14,7 +14,7 @@ export default function AdminHome({ todo, stats }) {
         { label: 'Complaints', detail: 'Open or being reviewed', count: todo.complaints, href: route('admin.complaints.index') },
     ];
 
-    const first = items.find((i) => i.count > 0);
+    const first = items.find((item) => item.count > 0);
 
     return (
         <AuthenticatedLayout>

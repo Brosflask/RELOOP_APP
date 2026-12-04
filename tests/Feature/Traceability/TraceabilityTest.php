@@ -34,8 +34,8 @@ class TraceabilityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->collector = User::factory()->create(['name' => 'Kofi Boateng'])->assignRole(RoleName::Collector);
-        $this->recycler = User::factory()->create(['name' => 'Tamale Recycling Ltd'])->assignRole(RoleName::Recycler);
+        $this->collector = User::factory()->verifiedAs(RoleName::Collector)->create(['name' => 'Kofi Boateng']);
+        $this->recycler = User::factory()->verifiedAs(RoleName::Recycler)->create(['name' => 'Tamale Recycling Ltd']);
     }
 
     /** Two households in different areas give PET; it is batched, sent, received and processed. */
@@ -112,7 +112,7 @@ class TraceabilityTest extends TestCase
     public function test_product_made_from_a_bought_lot_traces_through_the_seller(): void
     {
         $lot = $this->processedLot();
-        $artisan = User::factory()->create(['name' => 'Accra Weavers'])->assignRole(RoleName::Artisan);
+        $artisan = User::factory()->verifiedAs(RoleName::Artisan)->create(['name' => 'Accra Weavers']);
         // What Developer 3's InventoryService does when an artisan buys raw material: a child lot.
         $bought = MaterialLot::factory()->create(['owner_id' => $artisan->id, 'parent_lot_id' => $lot->id, 'processing_record_id' => null, 'initial_quantity' => '5']);
         $product = Listing::factory()->finishedProduct()->create(['seller_id' => $artisan->id, 'title' => 'Woven bag']);

@@ -30,7 +30,7 @@ class CollectionWorkflowTest extends TestCase
     {
         parent::setUp();
         $this->household = User::factory()->create()->assignRole(RoleName::Household);
-        $this->collector = User::factory()->create()->assignRole(RoleName::Collector);
+        $this->collector = User::factory()->verifiedAs(RoleName::Collector)->create();
         $this->admin = User::factory()->create()->assignRole(RoleName::Admin);
     }
 
@@ -173,7 +173,7 @@ class CollectionWorkflowTest extends TestCase
     public function test_two_collectors_cannot_take_the_same_job(): void
     {
         $request = CollectionRequest::factory()->create(['household_id' => $this->household->id]);
-        $second = User::factory()->create()->assignRole(RoleName::Collector);
+        $second = User::factory()->verifiedAs(RoleName::Collector)->create();
 
         $this->actingAs($this->collector)->post(route('collector.jobs.accept', $request))->assertSessionHasNoErrors();
         $this->actingAs($second)->post(route('collector.jobs.accept', $request))->assertSessionHasErrors('general');

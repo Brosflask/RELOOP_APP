@@ -10,12 +10,12 @@ import { useForm } from '@inertiajs/react';
 export default function ProfileDetailsForm({ details, regionOptions, isBusiness, className = '' }) {
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm(details);
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         patch(route('profile.details.update'), { preserveScroll: true });
     };
 
-    const field = (name) => ({ id: name, value: data[name], onChange: (e) => setData(name, e.target.value) });
+    const field = (name) => ({ id: name, value: data[name], onChange: (event) => setData(name, event.target.value) });
 
     return (
         <form onSubmit={submit} className={`space-y-4 ${className}`}>

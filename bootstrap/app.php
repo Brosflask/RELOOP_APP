@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
             'verified_role' => EnsureRoleIsVerified::class,
+            'verified' => \App\Http\Middleware\EnsureEmailIsVerifiedWhenRequired::class, // REQUIRE_EMAIL_VERIFICATION
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

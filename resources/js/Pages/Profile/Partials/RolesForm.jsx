@@ -9,8 +9,8 @@ export default function RolesForm({ availableRoles = [] }) {
     const { auth } = usePage().props;
     const { data, setData, post, processing, errors, reset } = useForm({ role: availableRoles[0]?.value ?? '' });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         post(route('profile.roles.store'), { preserveScroll: true, onSuccess: () => reset() });
     };
 
@@ -28,7 +28,7 @@ export default function RolesForm({ availableRoles = [] }) {
             {availableRoles.length > 0 && (
                 <form onSubmit={submit} className="flex max-w-xl flex-wrap items-end gap-3">
                     <FormField id="role" label="Add a role" error={errors.role} hint={roleBlurbs[data.role]} className="min-w-56 flex-1">
-                        <SelectInput id="role" value={data.role} onChange={(e) => setData('role', e.target.value)} options={availableRoles} className="block w-full" />
+                        <SelectInput id="role" value={data.role} onChange={(event) => setData('role', event.target.value)} options={availableRoles} className="block w-full" />
                     </FormField>
                     <PrimaryButton disabled={processing} className="mb-5">{processing ? 'Adding…' : 'Add role'}</PrimaryButton>
                 </form>

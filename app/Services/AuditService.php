@@ -42,8 +42,8 @@ class AuditService
 
         try {
             return AuditLog::create($entry);
-        } catch (Throwable $e) {
-            Log::error('Audit log write failed', $entry + ['error' => $e->getMessage()]);
+        } catch (Throwable $exception) {
+            Log::error('Audit log write failed', $entry + ['error' => $exception->getMessage()]);
 
             return null;
         }

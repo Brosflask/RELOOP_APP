@@ -4,8 +4,8 @@ import { Head, useForm } from '@inertiajs/react';
 
 export default function ComplaintsCreate({ order, categories }) {
     const form = useForm({ order_id: order?.id ?? '', category: categories[0]?.value ?? '', subject: '', description: '' });
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('complaints.store'));
     };
     const field = 'mt-1 w-full rounded-md border-gray-300 shadow-sm';
@@ -22,18 +22,18 @@ export default function ComplaintsCreate({ order, categories }) {
                     )}
                     <label className="block text-sm">
                         <span className="font-medium text-gray-700">Category</span>
-                        <select value={form.data.category} onChange={(e) => form.setData('category', e.target.value)} className={field}>
-                            {categories.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                        <select value={form.data.category} onChange={(event) => form.setData('category', event.target.value)} className={field}>
+                            {categories.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
                         </select>
                     </label>
                     <label className="block text-sm">
                         <span className="font-medium text-gray-700">Subject</span>
-                        <input type="text" maxLength={150} value={form.data.subject} onChange={(e) => form.setData('subject', e.target.value)} className={field} required />
+                        <input type="text" maxLength={150} value={form.data.subject} onChange={(event) => form.setData('subject', event.target.value)} className={field} required />
                         {form.errors.subject && <p className="mt-1 text-xs text-red-600">{form.errors.subject}</p>}
                     </label>
                     <label className="block text-sm">
                         <span className="font-medium text-gray-700">What happened?</span>
-                        <textarea rows={6} maxLength={5000} value={form.data.description} onChange={(e) => form.setData('description', e.target.value)} className={field} required />
+                        <textarea rows={6} maxLength={5000} value={form.data.description} onChange={(event) => form.setData('description', event.target.value)} className={field} required />
                         {form.errors.description && <p className="mt-1 text-xs text-red-600">{form.errors.description}</p>}
                     </label>
                     {form.errors.order_id && <p className="text-sm text-red-600">{form.errors.order_id}</p>}

@@ -22,5 +22,5 @@ export function formatDate(value, withTime = false) {
 
 export function labelFromValue(value) {
     if (!value) return '';
-    return value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+    return value.replaceAll('_', ' ').replace(/^./, (firstLetter) => firstLetter.toUpperCase());
 }

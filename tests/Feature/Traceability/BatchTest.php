@@ -27,8 +27,8 @@ class BatchTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->collector = User::factory()->create()->assignRole(RoleName::Collector);
-        $this->recycler = User::factory()->create()->assignRole(RoleName::Recycler);
+        $this->collector = User::factory()->verifiedAs(RoleName::Collector)->create();
+        $this->recycler = User::factory()->verifiedAs(RoleName::Recycler)->create();
     }
 
     /** Confirmed walk-in records of this collector. */
@@ -180,7 +180,7 @@ class BatchTest extends TestCase
     public function test_who_can_see_and_change_a_batch(): void
     {
         $batch = $this->batchOf($this->records(1));
-        $otherCollector = User::factory()->create()->assignRole(RoleName::Collector);
+        $otherCollector = User::factory()->verifiedAs(RoleName::Collector)->create();
         $admin = User::factory()->create()->assignRole(RoleName::Admin);
 
         $this->actingAs($otherCollector)->get(route('batches.show', $batch))->assertForbidden();

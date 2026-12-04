@@ -80,16 +80,25 @@ class User extends Authenticatable implements MustVerifyEmail
         return false;
     }
 
+    /**
+     * Recycled materials (raw-material listings) are a trade market between
+     * recyclers and artisans. Everyone else only sees finished products.
+     */
+    public function canSeeRawMaterials(): bool
+    {
+        return $this->hasAnyRole([RoleName::Artisan, RoleName::Recycler, RoleName::Admin]);
+    }
+
     /** @return list<string> */
     public function roleNames(): array
     {
-        return $this->roles->map(fn (Role $r) => $r->name->value)->values()->all();
+        return $this->roles->map(fn (Role $role) => $role->name->value)->values()->all();
     }
 
     /** Give roles to this user. Safe to call twice. Returns $this so it chains after create(). */
     public function assignRole(RoleName|string ...$roles): static
     {
-        $ids = array_map(fn ($r) => Role::for($r)->id, $roles);
+        $ids = array_map(fn ($roleName) => Role::for($roleName)->id, $roles);
         $this->roles()->syncWithoutDetaching($ids);
         $this->unsetRelation('roles');
 
@@ -222,11 +231,11 @@ class User extends Authenticatable implements MustVerifyEmail
     /** 233241234567 -> "024 123 4567", for showing in forms. */
     public function displayPhone(): ?string
     {
-        if (! $this->phone || ! preg_match('/^233(\d{2})(\d{3})(\d{4})$/', $this->phone, $m)) {
+        if (! $this->phone || ! preg_match('/^233(\d{2})(\d{3})(\d{4})$/', $this->phone, $matches)) {
             return $this->phone;
         }
 
-        return "0{$m[1]} {$m[2]} {$m[3]}";
+        return "0{$matches[1]} {$matches[2]} {$matches[3]}";
     }
 
     public static function normalisePhone(?string $value): ?string

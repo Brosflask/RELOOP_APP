@@ -21,22 +21,22 @@ class ComplaintController extends Controller
         return Inertia::render('Admin/Complaints/Index', [
             'complaints' => Complaint::query()
                 ->with(['complainant:id,name', 'againstUser:id,name', 'order:id,code,status'])
-                ->when($status, fn ($q, $s) => $q->where('status', $s), fn ($q) => $q->whereIn('status', [ComplaintStatus::Open, ComplaintStatus::UnderReview]))
+                ->when($status, fn ($query, $status) => $query->where('status', $status), fn ($query) => $query->whereIn('status', [ComplaintStatus::Open, ComplaintStatus::UnderReview]))
                 ->oldest('id')
                 ->paginate(25)
                 ->withQueryString()
-                ->through(fn (Complaint $c) => [
-                    'id' => $c->id,
-                    'subject' => $c->subject,
-                    'category' => $c->category->value,
-                    'status' => $c->status->value,
-                    'complainant' => $c->complainant->name,
-                    'against' => $c->againstUser?->name,
-                    'order' => $c->order ? ['id' => $c->order->id, 'code' => $c->order->code, 'status' => $c->order->status->value] : null,
-                    'created_at' => $c->created_at->toIso8601String(),
+                ->through(fn (Complaint $complaint) => [
+                    'id' => $complaint->id,
+                    'subject' => $complaint->subject,
+                    'category' => $complaint->category->value,
+                    'status' => $complaint->status->value,
+                    'complainant' => $complaint->complainant->name,
+                    'against' => $complaint->againstUser?->name,
+                    'order' => $complaint->order ? ['id' => $complaint->order->id, 'code' => $complaint->order->code, 'status' => $complaint->order->status->value] : null,
+                    'created_at' => $complaint->created_at->toIso8601String(),
                 ]),
             'filters' => ['status' => $status],
-            'statuses' => array_map(fn ($s) => $s->value, ComplaintStatus::cases()),
+            'statuses' => array_map(fn ($status) => $status->value, ComplaintStatus::cases()),
         ]);
     }
 

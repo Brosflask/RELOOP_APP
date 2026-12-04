@@ -16,19 +16,19 @@ class ReviewModerationController extends Controller
         return Inertia::render('Admin/Reviews/Index', [
             'reviews' => Review::query()
                 ->with(['reviewer:id,name', 'reviewee:id,name', 'order:id,code'])
-                ->when($request->boolean('low'), fn ($q) => $q->where('rating', '<=', 2))
+                ->when($request->boolean('low'), fn ($query) => $query->where('rating', '<=', 2))
                 ->latest('id')
                 ->paginate(30)
                 ->withQueryString()
-                ->through(fn (Review $r) => [
-                    'id' => $r->id,
-                    'rating' => $r->rating,
-                    'comment' => $r->comment,
-                    'is_hidden' => $r->is_hidden,
-                    'reviewer' => $r->reviewer->name,
-                    'reviewee' => $r->reviewee->name,
-                    'order' => $r->order->code,
-                    'created_at' => $r->created_at->toIso8601String(),
+                ->through(fn (Review $review) => [
+                    'id' => $review->id,
+                    'rating' => $review->rating,
+                    'comment' => $review->comment,
+                    'is_hidden' => $review->is_hidden,
+                    'reviewer' => $review->reviewer->name,
+                    'reviewee' => $review->reviewee->name,
+                    'order' => $review->order->code,
+                    'created_at' => $review->created_at->toIso8601String(),
                 ]),
             'filters' => ['low' => $request->boolean('low')],
         ]);

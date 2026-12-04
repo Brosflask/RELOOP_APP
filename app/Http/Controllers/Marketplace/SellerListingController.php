@@ -37,16 +37,16 @@ class SellerListingController extends Controller
 
         $listings = Listing::where('seller_id', $request->user()->id)
             ->with(['images', 'rawMaterialDetail', 'productDetail'])
-            ->when($status, fn ($q, $s) => $q->where('status', $s))
+            ->when($status, fn ($query, $status) => $query->where('status', $status))
             ->latest('id')
             ->paginate(20)
             ->withQueryString()
-            ->through(fn (Listing $l) => ListingPresenter::card($l));
+            ->through(fn (Listing $listing) => ListingPresenter::card($listing));
 
         return Inertia::render('Listings/Index', [
             'listings' => $listings,
             'filters' => ['status' => $status],
-            'statuses' => array_map(fn ($s) => ['value' => $s->value, 'label' => $s->label()], ListingStatus::cases()),
+            'statuses' => array_map(fn ($status) => ['value' => $status->value, 'label' => $status->label()], ListingStatus::cases()),
             'can' => [
                 'create_raw_material' => $request->user()->can('createRawMaterial', Listing::class),
                 'create_product' => $request->user()->can('createProduct', Listing::class),
@@ -96,11 +96,11 @@ class SellerListingController extends Controller
                 'lot' => $raw && $listing->rawMaterialDetail ? ['id' => $listing->rawMaterialDetail->material_lot_id, 'code' => $listing->rawMaterialDetail->materialLot->code] : null,
                 'product_category' => $listing->productDetail?->product_category,
                 'product_condition' => $listing->productDetail?->product_condition,
-                'materials' => $listing->productMaterials->map(fn ($pm) => [
-                    'material_lot_id' => $pm->material_lot_id,
-                    'quantity_used' => $pm->quantity_used ? (string) $pm->quantity_used : '',
+                'materials' => $listing->productMaterials->map(fn ($productMaterial) => [
+                    'material_lot_id' => $productMaterial->material_lot_id,
+                    'quantity_used' => $productMaterial->quantity_used ? (string) $productMaterial->quantity_used : '',
                 ])->values(),
-                'images' => $listing->images->map(fn ($i) => ['id' => $i->id, 'url' => $i->url])->values(),
+                'images' => $listing->images->map(fn ($image) => ['id' => $image->id, 'url' => $image->url])->values(),
             ],
             'lots' => $raw ? [] : $this->lotOptions($request, false),
             'categories' => ListingPresenter::categoryOptions(),
@@ -118,10 +118,10 @@ class SellerListingController extends Controller
 
     public function updateStatus(UpdateListingStatusRequest $request, Listing $listing): RedirectResponse
     {
-        $to = ListingStatus::from($request->validated('status'));
-        $this->listings->changeStatus($listing, $to);
+        $newStatus = ListingStatus::from($request->validated('status'));
+        $this->listings->changeStatus($listing, $newStatus);
 
-        return back()->with('success', match ($to) {
+        return back()->with('success', match ($newStatus) {
             ListingStatus::Active => 'Listing is live.',
             ListingStatus::Paused => 'Listing paused. Buyers can’t order until you resume it.',
             default => 'Listing closed.',
@@ -133,8 +133,8 @@ class SellerListingController extends Controller
     {
         $lots = MaterialLot::ownedBy($request->user())
             ->where('status', MaterialLotStatus::Available->value)
-            ->when($unlistedOnly, fn ($q) => $q->whereDoesntHave('rawMaterialListingDetail.listing', fn ($l) => $l
-                ->whereIn('status', array_map(fn ($s) => $s->value, ListingStatus::holdingStock()))))
+            ->when($unlistedOnly, fn ($query) => $query->whereDoesntHave('rawMaterialListingDetail.listing', fn ($listingQuery) => $listingQuery
+                ->whereIn('status', array_map(fn ($status) => $status->value, ListingStatus::holdingStock()))))
             ->latest('id')
             ->get();
         $available = $this->inventory->availableForLots($lots->pluck('id')->all());

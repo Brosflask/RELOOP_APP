@@ -28,7 +28,7 @@ class HouseholdCollectionController extends Controller
             ->latest()
             ->paginate(15)
             ->withQueryString()
-            ->through(fn (CollectionRequest $r) => CollectionPresenter::request($r));
+            ->through(fn (CollectionRequest $collectionRequest) => CollectionPresenter::request($collectionRequest));
 
         return Inertia::render('Household/Collections/Index', [
             'requests' => $requests,
@@ -108,7 +108,7 @@ class HouseholdCollectionController extends Controller
     {
         return [
             'material_types' => MaterialType::options(),
-            'time_slots' => array_map(fn ($s) => ['value' => $s, 'label' => ucfirst($s)], StoreCollectionRequestRequest::TIME_SLOTS),
+            'time_slots' => array_map(fn ($timeSlot) => ['value' => $timeSlot, 'label' => ucfirst($timeSlot)], StoreCollectionRequestRequest::TIME_SLOTS),
         ];
     }
 }

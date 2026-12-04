@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Community\CommunityController;
+use App\Http\Controllers\Community\StoryController;
 use App\Http\Controllers\Community\JourneyController;
 use App\Http\Controllers\Community\PersonController;
 use App\Http\Controllers\DashboardController;
@@ -26,12 +27,22 @@ Route::get('/trace/listings/{listing}/journey', JourneyController::class)->name(
 
 Route::middleware('auth')->group(function () {
     // Sends each user to the dashboard of the role they are using now.
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->middleware('verified')->name('dashboard');
 
     Route::post('/roles/switch', RoleSwitchController::class)->name('roles.switch');
 
-    Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
-    Route::post('/community/cheers', [CommunityController::class, 'cheer'])->middleware('throttle:60,1')->name('community.cheer');
+    Route::get('/community', [CommunityController::class, 'index'])->middleware('verified')->name('community.index');
+    Route::post('/community/cheers', [CommunityController::class, 'cheer'])->middleware(['verified', 'throttle:60,1'])->name('community.cheer');
+
+    // Stories: text on a colour card or a photo, live for 24 hours.
+    Route::middleware('verified')->group(function () {
+        Route::get('/stories/create', [StoryController::class, 'create'])->name('stories.create');
+        Route::post('/stories', [StoryController::class, 'store'])->middleware('throttle:10,1')->name('stories.store');
+        Route::get('/stories/{author}', [StoryController::class, 'show'])->whereNumber('author')->name('stories.show');
+        Route::post('/stories/{story}/seen', [StoryController::class, 'seen'])->middleware('throttle:240,1')->name('stories.seen');
+        Route::post('/stories/{story}/reactions', [StoryController::class, 'react'])->middleware('throttle:60,1')->name('stories.react');
+        Route::delete('/stories/{story}', [StoryController::class, 'destroy'])->middleware('throttle:30,1')->name('stories.destroy');
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

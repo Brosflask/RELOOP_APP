@@ -29,37 +29,37 @@ class TransactionController extends Controller
 
         $payments = Payment::query()
             ->with(['order:id,code', 'payer:id,name', 'payee:id,name'])
-            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->when($request->boolean('attention'), fn ($q) => $q->where('requires_attention', true))
-            ->when($request->boolean('stuck'), fn ($q) => $q->where('status', PaymentStatus::Pending)->where('created_at', '<=', now()->subHour()))
-            ->when($filters['search'] ?? null, function ($q, $term) {
-                $q->where(fn ($w) => $w->where('transaction_reference', $term)
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($request->boolean('attention'), fn ($query) => $query->where('requires_attention', true))
+            ->when($request->boolean('stuck'), fn ($query) => $query->where('status', PaymentStatus::Pending)->where('created_at', '<=', now()->subHour()))
+            ->when($filters['search'] ?? null, function ($query, $term) {
+                $query->where(fn ($conditions) => $conditions->where('transaction_reference', $term)
                     ->orWhere('provider_reference', $term)
                     ->orWhere('payer_msisdn', $term)
-                    ->orWhereHas('order', fn ($o) => $o->where('code', $term)));
+                    ->orWhereHas('order', fn ($orderQuery) => $orderQuery->where('code', $term)));
             })
-            ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
-            ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
+            ->when($filters['from'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
+            ->when($filters['to'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
             ->latest('id')
             ->paginate(25)
             ->withQueryString()
-            ->through(fn (Payment $p) => [
-                'id' => $p->id,
-                'created_at' => $p->created_at->toIso8601String(),
-                'order' => $p->order?->only('id', 'code'),
-                'payer' => $p->payer?->name,
-                'payee' => $p->payee?->name,
-                'amount' => (string) $p->amount,
-                'currency' => $p->currency,
-                'status' => $p->status->value,
-                'provider' => $p->provider->value,
-                'requires_attention' => $p->requires_attention,
+            ->through(fn (Payment $payment) => [
+                'id' => $payment->id,
+                'created_at' => $payment->created_at->toIso8601String(),
+                'order' => $payment->order?->only('id', 'code'),
+                'payer' => $payment->payer?->name,
+                'payee' => $payment->payee?->name,
+                'amount' => (string) $payment->amount,
+                'currency' => $payment->currency,
+                'status' => $payment->status->value,
+                'provider' => $payment->provider->value,
+                'requires_attention' => $payment->requires_attention,
             ]);
 
         return Inertia::render('Admin/Transactions/Index', [
             'payments' => $payments,
             'filters' => $filters + ['attention' => $request->boolean('attention'), 'stuck' => $request->boolean('stuck')],
-            'statuses' => array_map(fn ($s) => $s->value, PaymentStatus::cases()),
+            'statuses' => array_map(fn ($status) => $status->value, PaymentStatus::cases()),
         ]);
     }
 
@@ -92,12 +92,12 @@ class TransactionController extends Controller
                     'status' => $payment->order->status->value,
                     'total_amount' => (string) $payment->order->total_amount,
                 ] : null,
-                'events' => $payment->events->map(fn ($e) => [
-                    'id' => $e->id,
-                    'type' => $e->type->value,
-                    'http_status' => $e->http_status,
-                    'payload' => $e->payload,
-                    'created_at' => $e->created_at->toIso8601String(),
+                'events' => $payment->events->map(fn ($event) => [
+                    'id' => $event->id,
+                    'type' => $event->type->value,
+                    'http_status' => $event->http_status,
+                    'payload' => $event->payload,
+                    'created_at' => $event->created_at->toIso8601String(),
                 ]),
             ],
             'can_recheck' => $payment->status === PaymentStatus::Pending && $payment->provider === PaymentProvider::MtnMomo,

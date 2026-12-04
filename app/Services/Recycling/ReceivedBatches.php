@@ -44,7 +44,7 @@ class ReceivedBatches
                     'received_at' => $row->received_at ? \Illuminate\Support\Carbon::parse($row->received_at)->toIso8601String() : null,
                 ];
             })
-            ->filter(fn ($b) => Money::toMilli($b['remaining_weight_kg']) > 0)
+            ->filter(fn ($batch) => Money::toMilli($batch['remaining_weight_kg']) > 0)
             ->values();
     }
 

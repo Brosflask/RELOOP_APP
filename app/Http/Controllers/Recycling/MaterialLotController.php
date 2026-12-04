@@ -27,9 +27,9 @@ class MaterialLotController extends Controller
         ]);
 
         $lots = MaterialLot::ownedBy($request->user())
-            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->when($filters['material_type'] ?? null, fn ($q, $t) => $q->where('material_type', $t))
-            ->when($filters['q'] ?? null, fn ($q, $s) => $q->where('code', 'like', '%'.$s.'%'))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['material_type'] ?? null, fn ($query, $materialType) => $query->where('material_type', $materialType))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('code', 'like', '%'.$search.'%'))
             ->latest('id')
             ->paginate(20)
             ->withQueryString();
@@ -43,7 +43,7 @@ class MaterialLotController extends Controller
                 'material_type' => $filters['material_type'] ?? null,
                 'q' => $filters['q'] ?? null,
             ],
-            'statuses' => array_map(fn ($s) => ['value' => $s->value, 'label' => $s->label()], MaterialLotStatus::cases()),
+            'statuses' => array_map(fn ($status) => ['value' => $status->value, 'label' => $status->label()], MaterialLotStatus::cases()),
             'material_types' => MaterialType::options(),
         ]);
     }
@@ -54,16 +54,16 @@ class MaterialLotController extends Controller
         $lot->load(['processingRecord', 'parentLot', 'rawMaterialListingDetail.listing']);
 
         $history = $inventory->history($lot)->paginate(25)->withQueryString()
-            ->through(fn (InventoryMovement $m) => [
-                'id' => $m->id,
-                'movement_type' => $m->movement_type->value,
-                'movement_label' => $m->movement_type->label(),
-                'quantity_change' => (string) $m->quantity_change,
-                'reserved_change' => (string) $m->reserved_change,
-                'unit' => $m->unit,
-                'note' => $m->note,
-                'order_id' => $m->order_id,
-                'created_at' => $m->created_at->toIso8601String(),
+            ->through(fn (InventoryMovement $movement) => [
+                'id' => $movement->id,
+                'movement_type' => $movement->movement_type->value,
+                'movement_label' => $movement->movement_type->label(),
+                'quantity_change' => (string) $movement->quantity_change,
+                'reserved_change' => (string) $movement->reserved_change,
+                'unit' => $movement->unit,
+                'note' => $movement->note,
+                'order_id' => $movement->order_id,
+                'created_at' => $movement->created_at->toIso8601String(),
             ]);
 
         $listing = $lot->rawMaterialListingDetail?->listing;

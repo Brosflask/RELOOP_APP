@@ -5,13 +5,13 @@ export default function OfflineBanner() {
     const [offline, setOffline] = useState(typeof navigator !== 'undefined' && navigator.onLine === false);
 
     useEffect(() => {
-        const down = () => setOffline(true);
-        const up = () => setOffline(false);
-        window.addEventListener('offline', down);
-        window.addEventListener('online', up);
+        const markOffline = () => setOffline(true);
+        const markOnline = () => setOffline(false);
+        window.addEventListener('offline', markOffline);
+        window.addEventListener('online', markOnline);
         return () => {
-            window.removeEventListener('offline', down);
-            window.removeEventListener('online', up);
+            window.removeEventListener('offline', markOffline);
+            window.removeEventListener('online', markOnline);
         };
     }, []);
 

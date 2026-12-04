@@ -99,7 +99,7 @@ class UserAdminService
     {
         return User::query()
             ->whereNull('suspended_at')
-            ->whereHas('roles', fn ($q) => $q->where('name', RoleName::Admin->value))
+            ->whereHas('roles', fn ($query) => $query->where('name', RoleName::Admin->value))
             ->count();
     }
 

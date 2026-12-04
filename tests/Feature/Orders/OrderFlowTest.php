@@ -54,7 +54,7 @@ class OrderFlowTest extends TestCase
             'available_quantity' => 500, 'unit' => 'kg', 'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        $this->actingAs($this->user())->post('/orders', [
+        $this->actingAs($this->user()->assignRole('artisan'))->post('/orders', [
             'listing_id' => $listing->id, 'quantity' => '120.5', 'delivery_address' => 'Accra',
         ])->assertSessionHasNoErrors();
 

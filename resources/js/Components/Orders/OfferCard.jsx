@@ -25,7 +25,7 @@ export default function OfferCard({ offer, conversationId, isMine }) {
                     {offer.can_respond && (
                         <>
                             <button onClick={() => act('accept')} className="rounded-md bg-green-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-800">Accept</button>
-                            <button onClick={() => setCountering((v) => !v)} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm">Counter</button>
+                            <button onClick={() => setCountering((isOpen) => !isOpen)} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm">Counter</button>
                             <button onClick={() => act('reject')} className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700">Reject</button>
                         </>
                     )}

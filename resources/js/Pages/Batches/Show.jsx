@@ -16,35 +16,35 @@ import TextInput from '@/Components/TextInput';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
-export default function BatchShow({ batch: b, records, merged_batches, receipt, addable, recyclers, can }) {
+export default function BatchShow({ batch, records, merged_batches, receipt, addable, recyclers, can }) {
     const { errors } = usePage().props;
 
     return (
-        <AuthenticatedLayout header={<PageHeader title={b.code} subtitle={<StatusBadge status={b.status} label={b.status_label} />} />}>
-            <Head title={b.code} />
+        <AuthenticatedLayout header={<PageHeader title={batch.code} subtitle={<StatusBadge status={batch.status} label={batch.status_label} />} />}>
+            <Head title={batch.code} />
             <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
                 <InputError message={errors.general} />
 
                 <div className="grid gap-6 md:grid-cols-2">
                     <Card title="Batch">
                         <dl className="space-y-3 text-sm">
-                            <Row label="Plastic">{b.material_label}</Row>
-                            <Row label="Total weight"><strong><Quantity value={b.total_weight_kg} /></strong></Row>
-                            <Row label="Collector">{b.collector?.name}</Row>
-                            <Row label="Recycler">{b.recycler?.name ?? <span className="text-gray-500">Not sent yet</span>}</Row>
-                            {b.consolidated_into && (
-                                <Row label="Merged into"><Link href={route('batches.show', b.consolidated_into.id)} className="text-green-700 hover:underline">{b.consolidated_into.code}</Link></Row>
+                            <Row label="Plastic">{batch.material_label}</Row>
+                            <Row label="Total weight"><strong><Quantity value={batch.total_weight_kg} /></strong></Row>
+                            <Row label="Collector">{batch.collector?.name}</Row>
+                            <Row label="Recycler">{batch.recycler?.name ?? <span className="text-gray-500">Not sent yet</span>}</Row>
+                            {batch.consolidated_into && (
+                                <Row label="Merged into"><Link href={route('batches.show', batch.consolidated_into.id)} className="text-green-700 hover:underline">{batch.consolidated_into.code}</Link></Row>
                             )}
-                            {b.notes && <Row label="Notes"><span className="whitespace-pre-line">{b.notes}</span></Row>}
-                            {b.rejection_reason && <Row label="Rejected because"><span className="text-red-700">{b.rejection_reason}</span></Row>}
+                            {batch.notes && <Row label="Notes"><span className="whitespace-pre-line">{batch.notes}</span></Row>}
+                            {batch.rejection_reason && <Row label="Rejected because"><span className="text-red-700">{batch.rejection_reason}</span></Row>}
                         </dl>
                     </Card>
                     <Card title="History">
                         <ol className="space-y-1 text-sm text-gray-600">
-                            <Step label="Created" at={b.created_at} />
-                            <Step label="Sent to recycler" at={b.dispatched_at} />
-                            {b.rejected_at && <Step label="Rejected" at={b.rejected_at} />}
-                            <Step label="Received" at={b.received_at} />
+                            <Step label="Created" at={batch.created_at} />
+                            <Step label="Sent to recycler" at={batch.dispatched_at} />
+                            {batch.rejected_at && <Step label="Rejected" at={batch.rejected_at} />}
+                            <Step label="Received" at={batch.received_at} />
                         </ol>
                         {receipt && (
                             <dl className="mt-4 space-y-2 border-t border-gray-100 pt-4 text-sm">
@@ -56,26 +56,26 @@ export default function BatchShow({ batch: b, records, merged_batches, receipt, 
                     </Card>
                 </div>
 
-                {can.receive && <ReceiveForm batch={b} />}
+                {can.receive && <ReceiveForm batch={batch} />}
                 {can.reopen && (
                     <Card title="This batch was rejected">
                         <p className="mb-3 text-sm text-gray-600">Open it again to add or remove records, then send it to the same or another recycler.</p>
-                        <PrimaryButton onClick={() => router.post(route('collector.batches.reopen', b.id))}>Open batch again</PrimaryButton>
+                        <PrimaryButton onClick={() => router.post(route('collector.batches.reopen', batch.id))}>Open batch again</PrimaryButton>
                     </Card>
                 )}
                 {can.process && route().has('recycler.processing.create') && (
-                    <Link href={route('recycler.processing.create', { batch: b.id })}
+                    <Link href={route('recycler.processing.create', { batch: batch.id })}
                         className="inline-block rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Record processing for this batch</Link>
                 )}
-                {can.dispatch && <DispatchForm batch={b} recyclers={recyclers} />}
+                {can.dispatch && <DispatchForm batch={batch} recyclers={recyclers} />}
 
                 {merged_batches.length > 0 && (
                     <Card title="Batches merged into this one" padded={false}>
                         <ul className="divide-y divide-gray-100 text-sm">
-                            {merged_batches.map((m) => (
-                                <li key={m.id} className="flex justify-between px-4 py-3 sm:px-6">
-                                    <Link href={route('batches.show', m.id)} className="font-medium text-green-700 hover:underline">{m.code}</Link>
-                                    <Quantity value={m.total_weight_kg} />
+                            {merged_batches.map((mergedBatch) => (
+                                <li key={mergedBatch.id} className="flex justify-between px-4 py-3 sm:px-6">
+                                    <Link href={route('batches.show', mergedBatch.id)} className="font-medium text-green-700 hover:underline">{mergedBatch.code}</Link>
+                                    <Quantity value={mergedBatch.total_weight_kg} />
                                 </li>
                             ))}
                         </ul>
@@ -87,17 +87,17 @@ export default function BatchShow({ batch: b, records, merged_batches, receipt, 
                         <p className="p-4 text-sm text-gray-500 sm:p-6">{merged_batches.length ? 'The records are in the merged batches above.' : 'No records in this batch yet.'}</p>
                     ) : (
                         <ul className="divide-y divide-gray-100 text-sm">
-                            {records.map((r) => (
-                                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+                            {records.map((record) => (
+                                <li key={record.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
                                     <span>
-                                        <span className="font-medium">{r.reference}</span>{' '}
-                                        <span className="text-gray-500"><DateTime value={r.collected_at} /></span>
+                                        <span className="font-medium">{record.reference}</span>{' '}
+                                        <span className="text-gray-500"><DateTime value={record.collected_at} /></span>
                                     </span>
                                     <span className="flex items-center gap-4">
-                                        <Quantity value={r.batched_weight_kg} />
+                                        <Quantity value={record.batched_weight_kg} />
                                         {can.manage && (
                                             <button type="button" className="text-red-600 hover:underline"
-                                                onClick={() => router.delete(route('collector.batches.records.remove', [b.id, r.id]), { preserveScroll: true })}>Remove</button>
+                                                onClick={() => router.delete(route('collector.batches.records.remove', [batch.id, record.id]), { preserveScroll: true })}>Remove</button>
                                         )}
                                     </span>
                                 </li>
@@ -106,7 +106,7 @@ export default function BatchShow({ batch: b, records, merged_batches, receipt, 
                     )}
                 </Card>
 
-                {can.manage && addable.length > 0 && <AddRecords batch={b} records={addable} />}
+                {can.manage && addable.length > 0 && <AddRecords batch={batch} records={addable} />}
             </div>
         </AuthenticatedLayout>
     );
@@ -160,9 +160,9 @@ function ReceiveForm({ batch }) {
     if (rejecting) {
         return (
             <Card title="Reject this batch">
-                <form onSubmit={(e) => { e.preventDefault(); reject.post(route('recycler.batches.reject', batch.id)); }} className="space-y-3">
+                <form onSubmit={(event) => { event.preventDefault(); reject.post(route('recycler.batches.reject', batch.id)); }} className="space-y-3">
                     <FormField id="reason" label="Why are you rejecting it?" error={reject.errors.reason}>
-                        <TextArea id="reason" rows={3} value={reject.data.reason} onChange={(e) => reject.setData('reason', e.target.value)}
+                        <TextArea id="reason" rows={3} value={reject.data.reason} onChange={(event) => reject.setData('reason', event.target.value)}
                             placeholder="For example: mixed with other plastics, too wet" required />
                     </FormField>
                     <div className="flex justify-end gap-2">
@@ -176,14 +176,14 @@ function ReceiveForm({ batch }) {
 
     return (
         <Card title="Confirm you received this batch">
-            <form onSubmit={(e) => { e.preventDefault(); receive.post(route('recycler.batches.receive', batch.id)); }} className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={(event) => { event.preventDefault(); receive.post(route('recycler.batches.receive', batch.id)); }} className="grid gap-4 sm:grid-cols-2">
                 <FormField id="received_weight_kg" label="Weight you measured (kg)" error={receive.errors.received_weight_kg}
                     hint={`The collector sent ${batch.total_weight_kg} kg.`}>
                     <TextInput id="received_weight_kg" type="number" step="0.001" min="0" inputMode="decimal" className="block w-full"
-                        value={receive.data.received_weight_kg} onChange={(e) => receive.setData('received_weight_kg', e.target.value)} required />
+                        value={receive.data.received_weight_kg} onChange={(event) => receive.setData('received_weight_kg', event.target.value)} required />
                 </FormField>
                 <FormField id="condition_notes" label="Condition notes (optional)" error={receive.errors.condition_notes}>
-                    <TextArea id="condition_notes" rows={2} value={receive.data.condition_notes} onChange={(e) => receive.setData('condition_notes', e.target.value)} />
+                    <TextArea id="condition_notes" rows={2} value={receive.data.condition_notes} onChange={(event) => receive.setData('condition_notes', event.target.value)} />
                 </FormField>
                 <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
                     <p className={`text-sm ${diff < 0 ? 'text-amber-700' : 'text-gray-500'}`}>
@@ -201,8 +201,8 @@ function ReceiveForm({ batch }) {
 
 function DispatchForm({ batch, recyclers }) {
     const form = useForm({ recycler_id: '', notes: '' });
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('collector.batches.dispatch', batch.id));
     };
     return (
@@ -213,10 +213,10 @@ function DispatchForm({ batch, recyclers }) {
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField id="recycler_id" label="Recycling company" error={form.errors.recycler_id}>
                         <SelectInput id="recycler_id" placeholder="Choose" options={recyclers} value={form.data.recycler_id}
-                            onChange={(e) => form.setData('recycler_id', e.target.value)} required />
+                            onChange={(event) => form.setData('recycler_id', event.target.value)} required />
                     </FormField>
                     <FormField id="dispatch-notes" label="Notes for the recycler (optional)" error={form.errors.notes}>
-                        <TextArea id="dispatch-notes" rows={2} value={form.data.notes} onChange={(e) => form.setData('notes', e.target.value)} />
+                        <TextArea id="dispatch-notes" rows={2} value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
                     </FormField>
                     <div className="flex items-center justify-between gap-3 sm:col-span-2">
                         <p className="text-sm text-gray-500">After sending, the batch can’t be changed.</p>

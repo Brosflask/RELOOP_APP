@@ -26,10 +26,10 @@ export default function AdminComplaintShow({ complaint }) {
                     )}
                     <p className="whitespace-pre-wrap text-sm text-gray-800">{complaint.description}</p>
                 </section>
-                <form onSubmit={(e) => { e.preventDefault(); form.patch(route('admin.complaints.update', complaint.id)); }}
+                <form onSubmit={(event) => { event.preventDefault(); form.patch(route('admin.complaints.update', complaint.id)); }}
                     className="space-y-3 rounded-lg bg-white p-5 shadow-sm">
                     <label className="block text-sm">Status
-                        <select value={form.data.status} onChange={(e) => form.setData('status', e.target.value)} className="mt-1 w-full rounded-md border-gray-300">
+                        <select value={form.data.status} onChange={(event) => form.setData('status', event.target.value)} className="mt-1 w-full rounded-md border-gray-300">
                             <option value="open">Open</option>
                             <option value="under_review">Under review</option>
                             <option value="resolved">Resolved</option>
@@ -37,7 +37,7 @@ export default function AdminComplaintShow({ complaint }) {
                         </select>
                     </label>
                     <label className="block text-sm">Response to the complainant
-                        <textarea rows={5} value={form.data.resolution} onChange={(e) => form.setData('resolution', e.target.value)} className="mt-1 w-full rounded-md border-gray-300" />
+                        <textarea rows={5} value={form.data.resolution} onChange={(event) => form.setData('resolution', event.target.value)} className="mt-1 w-full rounded-md border-gray-300" />
                         {form.errors.resolution && <p className="mt-1 text-xs text-red-600">{form.errors.resolution}</p>}
                     </label>
                     <button disabled={form.processing} className="w-full rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save</button>

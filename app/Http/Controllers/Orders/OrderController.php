@@ -34,28 +34,28 @@ class OrderController extends Controller
 
         $orders = Order::query()
             ->where($tab === 'selling' ? 'seller_id' : 'buyer_id', $user->id)
-            ->when($validated['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->with(['items:id,order_id,title,quantity,unit', 'buyer:id,name', 'seller:id,name'])
             ->latest('id')
             ->paginate(15)
             ->withQueryString()
-            ->through(fn (Order $o) => [
-                'id' => $o->id,
-                'code' => $o->code,
-                'status' => $o->status->value,
-                'status_label' => $o->status->label(),
-                'total_amount' => (string) $o->total_amount,
-                'currency' => $o->currency,
-                'title' => $o->items->first()?->title,
-                'other_party' => $tab === 'selling' ? $o->buyer->only('id', 'name') : $o->seller->only('id', 'name'),
-                'created_at' => $o->created_at->toIso8601String(),
+            ->through(fn (Order $order) => [
+                'id' => $order->id,
+                'code' => $order->code,
+                'status' => $order->status->value,
+                'status_label' => $order->status->label(),
+                'total_amount' => (string) $order->total_amount,
+                'currency' => $order->currency,
+                'title' => $order->items->first()?->title,
+                'other_party' => $tab === 'selling' ? $order->buyer->only('id', 'name') : $order->seller->only('id', 'name'),
+                'created_at' => $order->created_at->toIso8601String(),
             ]);
 
         return Inertia::render('Orders/Index', [
             'orders' => $orders,
             'tab' => $tab,
             'filters' => ['status' => $validated['status'] ?? null],
-            'statuses' => collect(OrderStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
+            'statuses' => collect(OrderStatus::cases())->map(fn ($status) => ['value' => $status->value, 'label' => $status->label()]),
         ]);
     }
 
@@ -95,32 +95,32 @@ class OrderController extends Controller
                 'conversation_id' => $order->conversation_id,
                 'buyer' => $order->buyer->only('id', 'name'),
                 'seller' => $order->seller->only('id', 'name'),
-                'items' => $order->items->map(fn ($i) => [
-                    'id' => $i->id,
-                    'listing_id' => $i->listing_id,
-                    'title' => $i->title,
-                    'listing_type' => $i->listing_type,
-                    'quantity' => (string) $i->quantity,
-                    'unit' => $i->unit,
-                    'unit_price' => (string) $i->unit_price,
-                    'line_total' => (string) $i->line_total,
+                'items' => $order->items->map(fn ($item) => [
+                    'id' => $item->id,
+                    'listing_id' => $item->listing_id,
+                    'title' => $item->title,
+                    'listing_type' => $item->listing_type,
+                    'quantity' => (string) $item->quantity,
+                    'unit' => $item->unit,
+                    'unit_price' => (string) $item->unit_price,
+                    'line_total' => (string) $item->line_total,
                 ]),
-                'history' => $order->statusHistories->map(fn ($h) => [
-                    'to_status' => $h->to_status->value,
-                    'label' => $h->to_status->label(),
-                    'by' => $h->changedBy?->name,
-                    'note' => $h->note,
-                    'at' => $h->created_at->toIso8601String(),
+                'history' => $order->statusHistories->map(fn ($historyEntry) => [
+                    'to_status' => $historyEntry->to_status->value,
+                    'label' => $historyEntry->to_status->label(),
+                    'by' => $historyEntry->changedBy?->name,
+                    'note' => $historyEntry->note,
+                    'at' => $historyEntry->created_at->toIso8601String(),
                 ]),
-                'payments' => $order->payments->sortByDesc('id')->values()->map(fn ($p) => [
-                    'id' => $p->id,
-                    'provider' => $p->provider->value,
-                    'provider_label' => $p->provider->label(),
-                    'reference' => $p->provider->value === 'manual' ? $p->provider_reference : null,
-                    'can_settle' => $p->provider->value === 'manual' && $p->status->value === 'pending' && $user->can('settleManual', $p),
-                    'status' => $p->status->value,
-                    'amount' => (string) $p->amount,
-                    'created_at' => $p->created_at->toIso8601String(),
+                'payments' => $order->payments->sortByDesc('id')->values()->map(fn ($payment) => [
+                    'id' => $payment->id,
+                    'provider' => $payment->provider->value,
+                    'provider_label' => $payment->provider->label(),
+                    'reference' => $payment->provider->value === 'manual' ? $payment->provider_reference : null,
+                    'can_settle' => $payment->provider->value === 'manual' && $payment->status->value === 'pending' && $user->can('settleManual', $payment),
+                    'status' => $payment->status->value,
+                    'amount' => (string) $payment->amount,
+                    'created_at' => $payment->created_at->toIso8601String(),
                 ]),
             ],
             'viewer_role' => $user->id === $order->buyer_id ? 'buyer' : ($user->id === $order->seller_id ? 'seller' : 'admin'),

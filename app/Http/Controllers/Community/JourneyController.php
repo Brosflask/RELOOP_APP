@@ -23,6 +23,7 @@ class JourneyController extends Controller
     public function __invoke(Listing $listing, TraceabilityService $trace): Response
     {
         abort_unless(in_array($listing->status, [ListingStatus::Active, ListingStatus::SoldOut], true), 404);
+        abort_unless($listing->isVisibleTo(request()->user()), 404);
         $listing->load(['images', 'productDetail', 'rawMaterialDetail', 'seller.profile', 'productMaterials']);
 
         $traces = $trace->forListing($listing);
@@ -42,7 +43,7 @@ class JourneyController extends Controller
         $collections = collect($trace['batches'] ?? [])->pluck('collections');
         $areas = $collections->pluck('areas')->flatten()->unique()->values();
         $homes = $collections->sum('households');
-        $collectedKg = $collections->sum(fn ($c) => Money::toMilli((string) $c['total_kg'])) / 1000;
+        $collectedKg = $collections->sum(fn ($collection) => Money::toMilli((string) $collection['total_kg'])) / 1000;
         $collectors = collect($trace['batches'] ?? [])->pluck('collector')->filter()->unique()->values();
         $processing = $trace['processing'] ?? null;
         $place = $areas->isNotEmpty() ? $areas->join(', ', ' and ') : null;

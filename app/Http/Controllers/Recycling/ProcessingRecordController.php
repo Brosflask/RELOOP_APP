@@ -26,16 +26,16 @@ class ProcessingRecordController extends Controller
             ->latest('processed_at')
             ->paginate(20)
             ->withQueryString()
-            ->through(fn (ProcessingRecord $r) => [
-                'id' => $r->id,
-                'reference' => $r->reference,
-                'material_batch_id' => $r->material_batch_id,
-                'process_type' => $r->process_type,
-                'input_weight_kg' => (string) $r->input_weight_kg,
-                'output_weight_kg' => (string) $r->output_weight_kg,
-                'loss_weight_kg' => (string) $r->loss_weight_kg,
-                'lots_count' => $r->material_lots_count,
-                'processed_at' => $r->processed_at->toIso8601String(),
+            ->through(fn (ProcessingRecord $processingRecord) => [
+                'id' => $processingRecord->id,
+                'reference' => $processingRecord->reference,
+                'material_batch_id' => $processingRecord->material_batch_id,
+                'process_type' => $processingRecord->process_type,
+                'input_weight_kg' => (string) $processingRecord->input_weight_kg,
+                'output_weight_kg' => (string) $processingRecord->output_weight_kg,
+                'loss_weight_kg' => (string) $processingRecord->loss_weight_kg,
+                'lots_count' => $processingRecord->material_lots_count,
+                'processed_at' => $processingRecord->processed_at->toIso8601String(),
             ]);
 
         return Inertia::render('Recycler/Processing/Index', ['records' => $records]);
@@ -48,8 +48,8 @@ class ProcessingRecordController extends Controller
         return Inertia::render('Recycler/Processing/Create', [
             'batches' => $batches->waitingFor($request->user()),
             'selected_batch_id' => $request->integer('batch') ?: null,
-            'process_types' => array_map(fn ($t) => ['value' => $t, 'label' => ucfirst($t)], StoreProcessingRecordRequest::PROCESS_TYPES),
-            'forms' => array_map(fn ($f) => ['value' => $f, 'label' => ucfirst($f)], StoreProcessingRecordRequest::FORMS),
+            'process_types' => array_map(fn ($processType) => ['value' => $processType, 'label' => ucfirst($processType)], StoreProcessingRecordRequest::PROCESS_TYPES),
+            'forms' => array_map(fn ($form) => ['value' => $form, 'label' => ucfirst($form)], StoreProcessingRecordRequest::FORMS),
             'material_types' => MaterialType::options(),
         ]);
     }

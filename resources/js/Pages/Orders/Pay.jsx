@@ -8,8 +8,8 @@ export default function Pay({ order, pending_payment_id, sandbox, driver, manual
     const manual = driver === 'manual';
     const form = useForm({ msisdn: '', delivery_address: order.delivery_address ?? '', ...(manual ? { reference: '' } : {}) });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('payments.store', order.id));
     };
 
@@ -42,10 +42,10 @@ export default function Pay({ order, pending_payment_id, sandbox, driver, manual
 
                 <section className="rounded-lg bg-white p-5 shadow-sm">
                     <ul className="divide-y divide-gray-100 text-sm">
-                        {order.items.map((i) => (
-                            <li key={i.id} className="flex justify-between py-2">
-                                <span>{i.title} · {formatQuantity(i.quantity, i.unit)}</span>
-                                <Money amount={i.line_total} currency={order.currency} />
+                        {order.items.map((item) => (
+                            <li key={item.id} className="flex justify-between py-2">
+                                <span>{item.title} · {formatQuantity(item.quantity, item.unit)}</span>
+                                <Money amount={item.line_total} currency={order.currency} />
                             </li>
                         ))}
                     </ul>
@@ -58,7 +58,7 @@ export default function Pay({ order, pending_payment_id, sandbox, driver, manual
                     <label className="block text-sm">
                         <span className="font-medium text-gray-700">{manual ? 'Number you paid from' : 'MTN Mobile Money number'}</span>
                         <input type="tel" inputMode="tel" autoComplete="tel" placeholder="024 123 4567" value={form.data.msisdn}
-                            onChange={(e) => form.setData('msisdn', e.target.value)}
+                            onChange={(event) => form.setData('msisdn', event.target.value)}
                             className="mt-1 w-full rounded-md border-gray-300 shadow-sm" required />
                         {form.errors.msisdn && <p className="mt-1 text-xs text-red-600">{form.errors.msisdn}</p>}
                     </label>
@@ -66,7 +66,7 @@ export default function Pay({ order, pending_payment_id, sandbox, driver, manual
                         <label className="block text-sm">
                             <span className="font-medium text-gray-700">Transaction ID</span>
                             <input type="text" maxLength={100} placeholder="From your MoMo confirmation SMS" value={form.data.reference}
-                                onChange={(e) => form.setData('reference', e.target.value)}
+                                onChange={(event) => form.setData('reference', event.target.value)}
                                 className="mt-1 w-full rounded-md border-gray-300 shadow-sm" required />
                             {form.errors.reference && <p className="mt-1 text-xs text-red-600">{form.errors.reference}</p>}
                         </label>
@@ -74,7 +74,7 @@ export default function Pay({ order, pending_payment_id, sandbox, driver, manual
                     <label className="block text-sm">
                         <span className="font-medium text-gray-700">Delivery address</span>
                         <input type="text" maxLength={255} value={form.data.delivery_address}
-                            onChange={(e) => form.setData('delivery_address', e.target.value)}
+                            onChange={(event) => form.setData('delivery_address', event.target.value)}
                             className="mt-1 w-full rounded-md border-gray-300 shadow-sm" required={!order.delivery_address} />
                         {form.errors.delivery_address && <p className="mt-1 text-xs text-red-600">{form.errors.delivery_address}</p>}
                     </label>

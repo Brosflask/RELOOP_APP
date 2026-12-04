@@ -34,13 +34,13 @@ class BatchController extends Controller
         $filters = $request->validate(['status' => ['nullable', Rule::enum(BatchStatus::class)]]);
 
         $batches = MaterialBatch::where('collector_id', $request->user()->id)
-            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->with(['recycler', 'consolidatedInto'])
             ->withCount('batchCollections')
             ->latest()
             ->paginate(20)
             ->withQueryString()
-            ->through(fn (MaterialBatch $b) => BatchPresenter::batch($b));
+            ->through(fn (MaterialBatch $batch) => BatchPresenter::batch($batch));
 
         return Inertia::render('Collector/Batches/Index', [
             'batches' => $batches,
@@ -80,11 +80,11 @@ class BatchController extends Controller
 
         return Inertia::render('Batches/Show', [
             'batch' => BatchPresenter::batch($batch),
-            'records' => $batch->collectionRecords->sortBy('collected_at')->map(fn ($r) => CollectionPresenter::record($r) + [
-                'batched_weight_kg' => (string) $r->pivot->weight_kg,
+            'records' => $batch->collectionRecords->sortBy('collected_at')->map(fn ($record) => CollectionPresenter::record($record) + [
+                'batched_weight_kg' => (string) $record->pivot->weight_kg,
             ])->values(),
-            'merged_batches' => $batch->consolidatedBatches->map(fn ($b) => [
-                'id' => $b->id, 'code' => $b->code, 'total_weight_kg' => (string) $b->total_weight_kg,
+            'merged_batches' => $batch->consolidatedBatches->map(fn ($mergedBatch) => [
+                'id' => $mergedBatch->id, 'code' => $mergedBatch->code, 'total_weight_kg' => (string) $mergedBatch->total_weight_kg,
             ])->values(),
             'receipt' => $batch->receipt ? [
                 'received_weight_kg' => (string) $batch->receipt->received_weight_kg,
@@ -157,7 +157,7 @@ class BatchController extends Controller
             ->oldest('collected_at')
             ->limit(500)
             ->get()
-            ->map(fn ($r) => CollectionPresenter::record($r))
+            ->map(fn ($record) => CollectionPresenter::record($record))
             ->all();
     }
 
@@ -182,8 +182,8 @@ class BatchController extends Controller
 
     private function recyclers(): array
     {
-        return User::whereHas('roles', fn ($q) => $q->where('name', RoleName::Recycler->value))
+        return User::whereHas('roles', fn ($roleQuery) => $roleQuery->where('name', RoleName::Recycler->value))
             ->orderBy('name')->get(['id', 'name'])
-            ->map(fn ($u) => ['value' => $u->id, 'label' => $u->name])->all();
+            ->map(fn ($recycler) => ['value' => $recycler->id, 'label' => $recycler->name])->all();
     }
 }

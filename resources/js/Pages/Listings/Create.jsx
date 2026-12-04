@@ -18,10 +18,10 @@ export default function ListingsCreate({ type, lots, selected_lot_id, categories
         ? { material_lot_id: selected_lot_id ?? lots[0]?.id ?? '', title: '', description: '', price: '', location: '', minimum_order_quantity: '', publish: false }
         : { title: '', description: '', price: '', location: '', product_category: '', product_condition: 'new', production_quantity: '1',
             materials: [{ material_lot_id: lots[0]?.id ?? '', quantity_used: '' }], publish: false });
-    const lot = raw ? lots.find((l) => String(l.id) === String(form.data.material_lot_id)) : null;
+    const lot = raw ? lots.find((lot) => String(lot.id) === String(form.data.material_lot_id)) : null;
 
     const submit = (publish) => {
-        form.transform((d) => ({ ...d, publish }));
+        form.transform((formData) => ({ ...formData, publish }));
         form.post(route(raw ? 'listings.store-raw-material' : 'listings.store-product'));
     };
     const title = raw ? 'List raw material' : 'List a product';
@@ -41,18 +41,18 @@ export default function ListingsCreate({ type, lots, selected_lot_id, categories
     return (
         <AuthenticatedLayout header={<PageHeader title={title} />}>
             <Head title={title} />
-            <form onSubmit={(e) => { e.preventDefault(); submit(false); }} className="mx-auto max-w-3xl space-y-6 px-4 py-6">
+            <form onSubmit={(event) => { event.preventDefault(); submit(false); }} className="mx-auto max-w-3xl space-y-6 px-4 py-6">
                 {raw ? (
                     <Card title="Which lot are you selling?">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <FormField id="material_lot_id" label="Lot" error={form.errors.material_lot_id} className="sm:col-span-2">
-                                <SelectInput id="material_lot_id" value={form.data.material_lot_id} options={lots.map((l) => ({ value: l.id, label: l.label }))}
-                                    onChange={(e) => form.setData('material_lot_id', e.target.value)} />
+                                <SelectInput id="material_lot_id" value={form.data.material_lot_id} options={lots.map((lot) => ({ value: lot.id, label: lot.label }))}
+                                    onChange={(event) => form.setData('material_lot_id', event.target.value)} />
                             </FormField>
                             <FormField id="minimum_order_quantity" label="Minimum order (kg, optional)" error={form.errors.minimum_order_quantity}
                                 hint={lot ? `Up to ${Number(lot.available_quantity)} kg in this lot` : null}>
                                 <TextInput id="minimum_order_quantity" type="number" min="0" step="0.001" className="block w-full" value={form.data.minimum_order_quantity}
-                                    onChange={(e) => form.setData('minimum_order_quantity', e.target.value)} />
+                                    onChange={(event) => form.setData('minimum_order_quantity', event.target.value)} />
                             </FormField>
                         </div>
                     </Card>

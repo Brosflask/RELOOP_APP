@@ -12,7 +12,7 @@ import { Head, Link, router } from '@inertiajs/react';
 export default function AuditLogIndex({ logs, filters, actionGroups }) {
     const apply = (changes) => {
         const params = { ...filters, ...changes };
-        Object.keys(params).forEach((k) => (params[k] === '' || params[k] === null) && delete params[k]);
+        Object.keys(params).forEach((key) => (params[key] === '' || params[key] === null) && delete params[key]);
         router.get(route('admin.audit.index'), params, { preserveState: true, replace: true });
     };
 
@@ -21,8 +21,8 @@ export default function AuditLogIndex({ logs, filters, actionGroups }) {
             <Head title="Audit log" />
             <div className="mx-auto max-w-5xl space-y-4 px-4 py-6">
                 <div className="flex flex-wrap items-center gap-3">
-                    <SelectInput className="sm:w-56" value={filters.action} onChange={(e) => apply({ action: e.target.value })}
-                        options={actionGroups.map((g) => ({ value: g, label: labelFromValue(g) }))} placeholder="All actions" aria-label="Action" />
+                    <SelectInput className="sm:w-56" value={filters.action} onChange={(event) => apply({ action: event.target.value })}
+                        options={actionGroups.map((group) => ({ value: group, label: labelFromValue(group) }))} placeholder="All actions" aria-label="Action" />
                     {filters.user && (
                         <Link href={route('admin.audit.index', filters.action ? { action: filters.action } : {})} className="text-sm text-green-700 hover:underline">
                             Showing one person only · show everyone
@@ -32,7 +32,7 @@ export default function AuditLogIndex({ logs, filters, actionGroups }) {
                 <Card padded={false}>
                     {logs.data.length === 0
                         ? <EmptyState title="Nothing recorded yet" />
-                        : <ul className="divide-y divide-gray-100">{logs.data.map((l) => <AuditEntry key={l.id} entry={l} />)}</ul>}
+                        : <ul className="divide-y divide-gray-100">{logs.data.map((log) => <AuditEntry key={log.id} entry={log} />)}</ul>}
                 </Card>
                 <Pagination links={logs.links} />
             </div>

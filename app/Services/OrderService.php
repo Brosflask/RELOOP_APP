@@ -67,6 +67,9 @@ class OrderService
         if (! $terms->orderable) {
             throw new BusinessRuleException('This listing is not available for ordering.', 'listing_id');
         }
+        if (! $listing->isVisibleTo($buyer)) {
+            throw new BusinessRuleException('Recycled materials are sold to artisans only. Add the artisan role to your account to buy them.', 'listing_id');
+        }
         if (Money::toMilli($quantity) <= 0) {
             throw new BusinessRuleException('Quantity must be greater than zero.', 'quantity');
         }

@@ -27,7 +27,7 @@ class RegisterRequest extends FormRequest
 
     public function rules(): array
     {
-        $allowed = array_map(fn (RoleName $r) => $r->value, RoleName::selfAssignable());
+        $allowed = array_map(fn (RoleName $role) => $role->value, RoleName::selfAssignable());
 
         return [
             'name' => ['required', 'string', 'max:255'],

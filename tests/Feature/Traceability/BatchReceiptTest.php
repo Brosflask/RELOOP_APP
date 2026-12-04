@@ -28,8 +28,8 @@ class BatchReceiptTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->collector = User::factory()->create()->assignRole(RoleName::Collector);
-        $this->recycler = User::factory()->create()->assignRole(RoleName::Recycler);
+        $this->collector = User::factory()->verifiedAs(RoleName::Collector)->create();
+        $this->recycler = User::factory()->verifiedAs(RoleName::Recycler)->create();
     }
 
     /** A 20 kg batch the collector has sent to the recycler. */
@@ -86,7 +86,7 @@ class BatchReceiptTest extends TestCase
     public function test_only_the_recycler_it_was_sent_to_can_receive_it(): void
     {
         $batch = $this->sentBatch();
-        $otherRecycler = User::factory()->create()->assignRole(RoleName::Recycler);
+        $otherRecycler = User::factory()->verifiedAs(RoleName::Recycler)->create();
 
         $this->actingAs($otherRecycler)->post(route('recycler.batches.receive', $batch), ['received_weight_kg' => '20'])->assertForbidden();
         $this->actingAs($this->collector)->post(route('recycler.batches.receive', $batch), ['received_weight_kg' => '20'])->assertForbidden();

@@ -5,6 +5,15 @@ use App\Models\User;
 return [
 
     /*
+    | Reloop: must people confirm their email before using the app?
+    | Off by default so new accounts work without a mail server (local runs,
+    | demos). Turn it on in production once MAIL_* is set up. Admins can also
+    | confirm an email by hand from the user's admin page.
+    */
+    'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', false),
+
+
+    /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
     |--------------------------------------------------------------------------

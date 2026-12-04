@@ -52,18 +52,18 @@ export default function HouseholdCollectionsIndex({ requests, open_count, kg_col
                     <EmptyState title="No pickups yet" description="Tell us which plastics you have and when to come, and a nearby collector will pick them up." action={newRequest} />
                 ) : (
                     <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl bg-white shadow-sm">
-                        {requests.data.map((r) => (
-                            <li key={r.id}>
-                                <Link href={route('collections.show', r.id)} className="flex flex-wrap items-start justify-between gap-3 px-4 py-4 hover:bg-gray-50 sm:px-6">
+                        {requests.data.map((collectionRequest) => (
+                            <li key={collectionRequest.id}>
+                                <Link href={route('collections.show', collectionRequest.id)} className="flex flex-wrap items-start justify-between gap-3 px-4 py-4 hover:bg-gray-50 sm:px-6">
                                     <div className="min-w-0 space-y-1">
-                                        <p className="font-medium text-green-700">{r.reference}</p>
-                                        <p className="truncate text-sm text-gray-600">{r.pickup_address}</p>
-                                        <MaterialChips items={r.items} />
+                                        <p className="font-medium text-green-700">{collectionRequest.reference}</p>
+                                        <p className="truncate text-sm text-gray-600">{collectionRequest.pickup_address}</p>
+                                        <MaterialChips items={collectionRequest.items} />
                                     </div>
                                     <div className="space-y-1 text-right text-sm">
-                                        <StatusBadge status={r.status} label={r.status_label} />
-                                        <p className="text-gray-500"><PickupWhen date={r.preferred_date} slot={r.preferred_time_slot} /></p>
-                                        {r.collector && <p className="text-gray-500">Collector: {r.collector.name}</p>}
+                                        <StatusBadge status={collectionRequest.status} label={collectionRequest.status_label} />
+                                        <p className="text-gray-500"><PickupWhen date={collectionRequest.preferred_date} slot={collectionRequest.preferred_time_slot} /></p>
+                                        {collectionRequest.collector && <p className="text-gray-500">Collector: {collectionRequest.collector.name}</p>}
                                     </div>
                                 </Link>
                             </li>

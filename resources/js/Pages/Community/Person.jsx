@@ -45,9 +45,9 @@ export default function Person({ person, stats, badges, listings }) {
                     </dl>
 
                     <ul className="mt-4 flex flex-wrap gap-2">
-                        {badges.map((b) => (
-                            <li key={b.key} className={`rounded-full px-3 py-1.5 text-xs font-bold ${b.earned ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-400'}`}>
-                                {b.earned ? '✓ ' : ''}{b.label}
+                        {badges.map((badge) => (
+                            <li key={badge.key} className={`rounded-full px-3 py-1.5 text-xs font-bold ${badge.earned ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-400'}`}>
+                                {badge.earned ? '✓ ' : ''}{badge.label}
                             </li>
                         ))}
                     </ul>
@@ -59,7 +59,7 @@ export default function Person({ person, stats, badges, listings }) {
                         <EmptyState title="Nothing for sale right now" description="Check back soon." />
                     ) : (
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                            {listings.map((l) => <ListingCard key={l.id} listing={l} href={route('marketplace.show', l.id)} />)}
+                            {listings.map((listing) => <ListingCard key={listing.id} listing={listing} href={route('marketplace.show', listing.id)} />)}
                         </div>
                     )}
                 </section>

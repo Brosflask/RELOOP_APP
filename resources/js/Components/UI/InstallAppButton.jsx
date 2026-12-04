@@ -22,7 +22,7 @@ export default function InstallAppButton({ className = '' }) {
     if (isIos()) {
         return (
             <div>
-                <button type="button" onClick={() => setShowIosHelp((v) => !v)} className={className} aria-expanded={showIosHelp}>
+                <button type="button" onClick={() => setShowIosHelp((isShown) => !isShown)} className={className} aria-expanded={showIosHelp}>
                     Install the Reloop app
                 </button>
                 {showIosHelp && (

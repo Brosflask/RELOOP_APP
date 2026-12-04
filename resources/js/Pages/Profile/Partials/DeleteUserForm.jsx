@@ -27,8 +27,8 @@ export default function DeleteUserForm({ className = '' }) {
         setConfirmingUserDeletion(true);
     };
 
-    const deleteUser = (e) => {
-        e.preventDefault();
+    const deleteUser = (event) => {
+        event.preventDefault();
 
         destroy(route('profile.destroy'), {
             preserveScroll: true,
@@ -90,8 +90,8 @@ export default function DeleteUserForm({ className = '' }) {
                             name="password"
                             ref={passwordInput}
                             value={data.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
+                            onChange={(event) =>
+                                setData('password', event.target.value)
                             }
                             className="mt-1 block w-3/4"
                             isFocused

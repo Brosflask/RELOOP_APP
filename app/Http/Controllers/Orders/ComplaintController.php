@@ -33,7 +33,7 @@ class ComplaintController extends Controller
                 ->with('order:id,code')
                 ->latest('id')
                 ->paginate(20)
-                ->through(fn (Complaint $c) => $this->summary($c)),
+                ->through(fn (Complaint $complaint) => $this->summary($complaint)),
         ]);
     }
 
@@ -46,9 +46,9 @@ class ComplaintController extends Controller
 
         return Inertia::render('Complaints/Create', [
             'order' => $order?->only('id', 'code'),
-            'categories' => collect(ComplaintCategory::cases())->map(fn ($c) => [
-                'value' => $c->value,
-                'label' => ucfirst(str_replace('_', ' ', $c->value)),
+            'categories' => collect(ComplaintCategory::cases())->map(fn ($category) => [
+                'value' => $category->value,
+                'label' => ucfirst(str_replace('_', ' ', $category->value)),
             ]),
         ]);
     }
@@ -94,15 +94,15 @@ class ComplaintController extends Controller
         ]);
     }
 
-    private function summary(Complaint $c): array
+    private function summary(Complaint $complaint): array
     {
         return [
-            'id' => $c->id,
-            'subject' => $c->subject,
-            'category' => $c->category->value,
-            'status' => $c->status->value,
-            'order' => $c->order?->only('id', 'code'),
-            'created_at' => $c->created_at->toIso8601String(),
+            'id' => $complaint->id,
+            'subject' => $complaint->subject,
+            'category' => $complaint->category->value,
+            'status' => $complaint->status->value,
+            'order' => $complaint->order?->only('id', 'code'),
+            'created_at' => $complaint->created_at->toIso8601String(),
         ];
     }
 }

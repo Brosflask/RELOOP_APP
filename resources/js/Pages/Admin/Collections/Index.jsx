@@ -26,14 +26,14 @@ export default function AdminCollectionsIndex({ requests, filters, statuses, cou
             <div className="mx-auto max-w-6xl space-y-6 px-4 py-6">
                 <div className="flex flex-wrap gap-2">
                     <FilterPill active={!filters.status} onClick={() => apply({ status: '' })}>All</FilterPill>
-                    {statuses.map((s) => (
-                        <FilterPill key={s.value} active={filters.status === s.value} onClick={() => apply({ status: s.value })}>
-                            {s.label} ({counts[s.value]})
+                    {statuses.map((status) => (
+                        <FilterPill key={status.value} active={filters.status === status.value} onClick={() => apply({ status: status.value })}>
+                            {status.label} ({counts[status.value]})
                         </FilterPill>
                     ))}
                 </div>
-                <form onSubmit={(e) => { e.preventDefault(); apply({ search }); }} className="flex gap-2">
-                    <TextInput aria-label="Search" placeholder="Reference, area or address" className="w-full max-w-sm" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <form onSubmit={(event) => { event.preventDefault(); apply({ search }); }} className="flex gap-2">
+                    <TextInput aria-label="Search" placeholder="Reference, area or address" className="w-full max-w-sm" value={search} onChange={(event) => setSearch(event.target.value)} />
                     <SecondaryButton type="submit">Search</SecondaryButton>
                 </form>
                 <InputError message={errors.collector_id ?? errors.general} />
@@ -53,19 +53,19 @@ export default function AdminCollectionsIndex({ requests, filters, statuses, cou
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {requests.data.map((r) => (
-                                    <tr key={r.id} className="align-top">
+                                {requests.data.map((collectionRequest) => (
+                                    <tr key={collectionRequest.id} className="align-top">
                                         <td className="whitespace-nowrap px-4 py-3">
-                                            <Link href={route('collections.show', r.id)} className="font-medium text-green-700 hover:underline">{r.reference}</Link>
-                                            <p className="text-xs text-gray-500"><DateTime value={r.created_at} /></p>
+                                            <Link href={route('collections.show', collectionRequest.id)} className="font-medium text-green-700 hover:underline">{collectionRequest.reference}</Link>
+                                            <p className="text-xs text-gray-500"><DateTime value={collectionRequest.created_at} /></p>
                                         </td>
-                                        <td className="px-4 py-3">{r.household?.name}</td>
-                                        <td className="px-4 py-3">{r.area ?? '—'}</td>
-                                        <td className="px-4 py-3"><StatusBadge status={r.status} label={r.status_label} /></td>
+                                        <td className="px-4 py-3">{collectionRequest.household?.name}</td>
+                                        <td className="px-4 py-3">{collectionRequest.area ?? '—'}</td>
+                                        <td className="px-4 py-3"><StatusBadge status={collectionRequest.status} label={collectionRequest.status_label} /></td>
                                         <td className="px-4 py-3">
-                                            {['pending', 'assigned'].includes(r.status)
-                                                ? <AssignForm request={r} collectors={collectors} />
-                                                : (r.collector?.name ?? '—')}
+                                            {['pending', 'assigned'].includes(collectionRequest.status)
+                                                ? <AssignForm request={collectionRequest} collectors={collectors} />
+                                                : (collectionRequest.collector?.name ?? '—')}
                                         </td>
                                     </tr>
                                 ))}
@@ -79,7 +79,7 @@ export default function AdminCollectionsIndex({ requests, filters, statuses, cou
                     {disputes.length === 0 ? (
                         <p className="text-sm text-gray-500">No open disputes.</p>
                     ) : (
-                        <ul className="divide-y divide-gray-100">{disputes.map((d) => <DisputeRow key={d.id} dispute={d} />)}</ul>
+                        <ul className="divide-y divide-gray-100">{disputes.map((dispute) => <DisputeRow key={dispute.id} dispute={dispute} />)}</ul>
                     )}
                 </Card>
             </div>
@@ -99,33 +99,33 @@ function FilterPill({ active, onClick, children }) {
 function AssignForm({ request, collectors }) {
     const form = useForm({ collector_id: request.collector?.id ?? '' });
     return (
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); form.post(route('admin.collections.assign', request.id), { preserveScroll: true }); }}>
+        <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); form.post(route('admin.collections.assign', request.id), { preserveScroll: true }); }}>
             <SelectInput aria-label={`Collector for ${request.reference}`} className="w-auto text-sm" placeholder="Choose collector" options={collectors}
-                value={form.data.collector_id} onChange={(e) => form.setData('collector_id', e.target.value)} />
+                value={form.data.collector_id} onChange={(event) => form.setData('collector_id', event.target.value)} />
             <SecondaryButton type="submit" disabled={!form.data.collector_id || form.processing}>{request.collector ? 'Reassign' : 'Assign'}</SecondaryButton>
         </form>
     );
 }
 
-function DisputeRow({ dispute: d }) {
+function DisputeRow({ dispute }) {
     const form = useForm({ actual_weight_kg: '', note: '' });
     return (
         <li className="space-y-3 px-4 py-4 sm:px-6">
             <div className="text-sm">
-                <p className="font-medium text-gray-900">{d.reference} · {d.material_label} · <Quantity value={d.actual_weight_kg} /></p>
-                <p className="text-gray-500">Collector {d.collector_name} · Household {d.household_name ?? '—'}</p>
-                <p className="mt-1 text-red-700">“{d.dispute_reason}”</p>
+                <p className="font-medium text-gray-900">{dispute.reference} · {dispute.material_label} · <Quantity value={dispute.actual_weight_kg} /></p>
+                <p className="text-gray-500">Collector {dispute.collector_name} · Household {dispute.household_name ?? '—'}</p>
+                <p className="mt-1 text-red-700">“{dispute.dispute_reason}”</p>
             </div>
             <form className="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-start"
-                onSubmit={(e) => { e.preventDefault(); form.post(route('admin.collections.resolve', d.id), { preserveScroll: true }); }}>
+                onSubmit={(event) => { event.preventDefault(); form.post(route('admin.collections.resolve', dispute.id), { preserveScroll: true }); }}>
                 <div>
                     <TextInput type="number" step="0.001" min="0" placeholder="Correct kg (optional)" aria-label="Corrected weight" className="block w-full text-sm"
-                        value={form.data.actual_weight_kg} onChange={(e) => form.setData('actual_weight_kg', e.target.value)} />
+                        value={form.data.actual_weight_kg} onChange={(event) => form.setData('actual_weight_kg', event.target.value)} />
                     <InputError message={form.errors.actual_weight_kg} className="mt-1" />
                 </div>
                 <div>
                     <TextInput placeholder="What you decided and why" aria-label="Resolution note" className="block w-full text-sm"
-                        value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} required />
+                        value={form.data.note} onChange={(event) => form.setData('note', event.target.value)} required />
                     <InputError message={form.errors.note} className="mt-1" />
                 </div>
                 <PrimaryButton disabled={form.processing}>Resolve</PrimaryButton>

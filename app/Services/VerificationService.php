@@ -90,9 +90,9 @@ class VerificationService
 
                 return $verification;
             });
-        } catch (Throwable $e) {
+        } catch (Throwable $exception) {
             Storage::disk(self::DISK)->delete($path);
-            throw $e;
+            throw $exception;
         }
     }
 

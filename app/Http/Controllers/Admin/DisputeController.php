@@ -24,15 +24,15 @@ class DisputeController extends Controller
                 ->with(['buyer:id,name', 'seller:id,name', 'items:id,order_id,title', 'complaints:id,order_id,subject,status'])
                 ->oldest('updated_at')
                 ->paginate(25)
-                ->through(fn (Order $o) => [
-                    'id' => $o->id,
-                    'code' => $o->code,
-                    'title' => $o->items->first()?->title,
-                    'buyer' => $o->buyer->name,
-                    'seller' => $o->seller->name,
-                    'total_amount' => (string) $o->total_amount,
-                    'currency' => $o->currency,
-                    'complaints' => $o->complaints->map->only('id', 'subject', 'status'),
+                ->through(fn (Order $order) => [
+                    'id' => $order->id,
+                    'code' => $order->code,
+                    'title' => $order->items->first()?->title,
+                    'buyer' => $order->buyer->name,
+                    'seller' => $order->seller->name,
+                    'total_amount' => (string) $order->total_amount,
+                    'currency' => $order->currency,
+                    'complaints' => $order->complaints->map->only('id', 'subject', 'status'),
                 ]),
         ]);
     }
@@ -61,7 +61,7 @@ class DisputeController extends Controller
                 'cancellation_reason' => 'Dispute: '.$data['note'],
             ]);
 
-            $order->payments()->where('status', PaymentStatus::Successful)->get()->each(fn ($p) => $p->forceFill([
+            $order->payments()->where('status', PaymentStatus::Successful)->get()->each(fn ($payment) => $payment->forceFill([
                 'requires_attention' => true,
                 'attention_reason' => 'Refund required: order cancelled after dispute.',
             ])->save());

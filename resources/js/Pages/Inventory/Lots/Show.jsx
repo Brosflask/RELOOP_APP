@@ -12,15 +12,15 @@ import TextInput from '@/Components/TextInput';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 function Signed({ value, unit }) {
-    const n = Number(value);
-    if (n === 0) return <span className="text-gray-400">—</span>;
-    return <span className={n > 0 ? 'text-green-700' : 'text-red-600'}>{n > 0 ? '+' : '−'}<Quantity value={Math.abs(n)} unit={unit} /></span>;
+    const number = Number(value);
+    if (number === 0) return <span className="text-gray-400">—</span>;
+    return <span className={number > 0 ? 'text-green-700' : 'text-red-600'}>{number > 0 ? '+' : '−'}<Quantity value={Math.abs(number)} unit={unit} /></span>;
 }
 
 export default function LotShow({ lot, balances, history, can }) {
     const form = useForm({ quantity: '', reason: '' });
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('lots.adjust', lot.id), { preserveScroll: true, onSuccess: () => form.reset() });
     };
 
@@ -52,10 +52,10 @@ export default function LotShow({ lot, balances, history, can }) {
                     <Card title="Adjust stock">
                         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
                             <FormField id="quantity" label={`Change (${lot.unit})`} error={form.errors.quantity} hint="Use a minus for stock removed, e.g. -2.5">
-                                <TextInput id="quantity" type="number" step="0.001" inputMode="decimal" className="block w-full" value={form.data.quantity} onChange={(e) => form.setData('quantity', e.target.value)} />
+                                <TextInput id="quantity" type="number" step="0.001" inputMode="decimal" className="block w-full" value={form.data.quantity} onChange={(event) => form.setData('quantity', event.target.value)} />
                             </FormField>
                             <FormField id="reason" label="Reason" error={form.errors.reason}>
-                                <TextInput id="reason" className="block w-full" placeholder="Recount, water damage…" value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} />
+                                <TextInput id="reason" className="block w-full" placeholder="Recount, water damage…" value={form.data.reason} onChange={(event) => form.setData('reason', event.target.value)} />
                             </FormField>
                             <PrimaryButton disabled={form.processing} className="sm:mb-6">{form.processing ? 'Saving…' : 'Save'}</PrimaryButton>
                         </form>
@@ -74,15 +74,15 @@ export default function LotShow({ lot, balances, history, can }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {history.data.map((m) => (
-                                    <tr key={m.id}>
-                                        <td className="whitespace-nowrap px-4 py-3 text-gray-600"><DateTime value={m.created_at} withTime /></td>
+                                {history.data.map((movement) => (
+                                    <tr key={movement.id}>
+                                        <td className="whitespace-nowrap px-4 py-3 text-gray-600"><DateTime value={movement.created_at} withTime /></td>
                                         <td className="px-4 py-3">
-                                            <p className="text-gray-900">{m.movement_label}</p>
-                                            {m.note && <p className="text-xs text-gray-500">{m.note}</p>}
+                                            <p className="text-gray-900">{movement.movement_label}</p>
+                                            {movement.note && <p className="text-xs text-gray-500">{movement.note}</p>}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Signed value={m.quantity_change} unit={m.unit} /></td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Signed value={m.reserved_change} unit={m.unit} /></td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Signed value={movement.quantity_change} unit={movement.unit} /></td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-right"><Signed value={movement.reserved_change} unit={movement.unit} /></td>
                                     </tr>
                                 ))}
                             </tbody>

@@ -19,7 +19,7 @@ class ListingPresenter
     /** @return list<array{value: string, label: string}> */
     public static function options(array $values): array
     {
-        return array_map(fn ($v) => ['value' => $v, 'label' => self::label($v)], $values);
+        return array_map(fn ($value) => ['value' => $value, 'label' => self::label($value)], $values);
     }
 
     public static function categoryOptions(): array

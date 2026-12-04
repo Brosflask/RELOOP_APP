@@ -12,14 +12,14 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 
 export default function CollectorBatchCreate({ material_types, selected_type, records, ready }) {
-    const form = useForm({ material_type: selected_type ?? '', record_ids: records.map((r) => r.id), notes: '' });
+    const form = useForm({ material_type: selected_type ?? '', record_ids: records.map((record) => record.id), notes: '' });
     const { data, setData, errors, processing } = form;
-    const readyLabel = (t) => ready.find((r) => r.material_type === t.value);
+    const readyLabel = (materialType) => ready.find((readyGroup) => readyGroup.material_type === materialType.value);
 
     const chooseType = (value) => router.get(route('collector.batches.create'), value ? { material_type: value } : {}, { preserveScroll: true });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('collector.batches.store'));
     };
 
@@ -29,8 +29,8 @@ export default function CollectorBatchCreate({ material_types, selected_type, re
             <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6 px-4 py-6">
                 <Card>
                     <FormField id="material_type" label="Plastic type" error={errors.material_type} hint="A batch holds one type of plastic.">
-                        <SelectInput id="material_type" placeholder="Choose" value={data.material_type} onChange={(e) => chooseType(e.target.value)}
-                            options={material_types.map((t) => ({ ...t, label: readyLabel(t) ? `${t.label} (${readyLabel(t).kg} kg ready)` : t.label }))} />
+                        <SelectInput id="material_type" placeholder="Choose" value={data.material_type} onChange={(event) => chooseType(event.target.value)}
+                            options={material_types.map((materialType) => ({ ...materialType, label: readyLabel(materialType) ? `${materialType.label} (${readyLabel(materialType).kg} kg ready)` : materialType.label }))} />
                     </FormField>
                 </Card>
 
@@ -42,7 +42,7 @@ export default function CollectorBatchCreate({ material_types, selected_type, re
                         <InputError message={errors.record_ids} className="mt-2" />
                         <div className="mt-4">
                             <FormField id="notes" label="Notes (optional)" error={errors.notes}>
-                                <TextArea id="notes" rows={2} value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
+                                <TextArea id="notes" rows={2} value={data.notes} onChange={(event) => setData('notes', event.target.value)} />
                             </FormField>
                         </div>
                     </Card>

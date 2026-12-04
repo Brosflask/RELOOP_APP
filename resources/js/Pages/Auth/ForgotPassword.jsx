@@ -9,8 +9,8 @@ export default function ForgotPassword({ status }) {
         email: '',
     });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
 
         post(route('password.email'));
     };
@@ -39,7 +39,7 @@ export default function ForgotPassword({ status }) {
                     value={data.email}
                     className="mt-1 block w-full"
                     isFocused={true}
-                    onChange={(e) => setData('email', e.target.value)}
+                    onChange={(event) => setData('email', event.target.value)}
                 />
 
                 <InputError message={errors.email} className="mt-2" />

@@ -35,19 +35,19 @@ class RecyclerDashboardController extends Controller
         return Inertia::render('Recycler/Dashboard', [
             'stats' => [
                 'lots_in_stock' => $lots->count(),
-                'available_kg' => Money::quantity(array_sum(array_map(fn ($q) => Money::toMilli($q), $available)) / 1000),
+                'available_kg' => Money::quantity(array_sum(array_map(fn ($quantity) => Money::toMilli($quantity), $available)) / 1000),
                 'processed_this_month_kg' => Money::quantity($inputMilli / 1000),
                 'loss_rate_percent' => $inputMilli > 0 ? round(Money::toMilli((string) $month->loss) / $inputMilli * 100, 1) : null,
             ],
             'batches_waiting' => $batches->waitingFor($user)->take(5)->values(),
             'recent_records' => ProcessingRecord::where('recycler_id', $user->id)->latest('processed_at')->limit(5)->get()
-                ->map(fn (ProcessingRecord $r) => [
-                    'id' => $r->id,
-                    'reference' => $r->reference,
-                    'process_type' => $r->process_type,
-                    'input_weight_kg' => (string) $r->input_weight_kg,
-                    'output_weight_kg' => (string) $r->output_weight_kg,
-                    'processed_at' => $r->processed_at->toIso8601String(),
+                ->map(fn (ProcessingRecord $processingRecord) => [
+                    'id' => $processingRecord->id,
+                    'reference' => $processingRecord->reference,
+                    'process_type' => $processingRecord->process_type,
+                    'input_weight_kg' => (string) $processingRecord->input_weight_kg,
+                    'output_weight_kg' => (string) $processingRecord->output_weight_kg,
+                    'processed_at' => $processingRecord->processed_at->toIso8601String(),
                 ]),
             'lots' => $lots->take(5)->map(fn ($lot) => LotPresenter::row($lot, $available))->values(),
             'orders' => OrderSummary::forSeller($user),

@@ -12,8 +12,8 @@ import { Head, Link, useForm } from '@inertiajs/react';
 export default function CollectorRecordCreate({ material_types }) {
     const { data, setData, post, errors, processing } = useForm({ material_type: '', actual_weight_kg: '', notes: '' });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         post(route('collector.records.store'));
     };
 
@@ -25,14 +25,14 @@ export default function CollectorRecordCreate({ material_types }) {
                     <div className="space-y-4">
                         <FormField id="material_type" label="Plastic" error={errors.material_type}>
                             <SelectInput id="material_type" placeholder="Choose" options={material_types} value={data.material_type}
-                                onChange={(e) => setData('material_type', e.target.value)} required />
+                                onChange={(event) => setData('material_type', event.target.value)} required />
                         </FormField>
                         <FormField id="actual_weight_kg" label="Weight (kg)" error={errors.actual_weight_kg}>
                             <TextInput id="actual_weight_kg" type="number" step="0.001" min="0" inputMode="decimal" className="block w-full"
-                                value={data.actual_weight_kg} onChange={(e) => setData('actual_weight_kg', e.target.value)} required />
+                                value={data.actual_weight_kg} onChange={(event) => setData('actual_weight_kg', event.target.value)} required />
                         </FormField>
                         <FormField id="notes" label="Notes (optional)" error={errors.notes}>
-                            <TextArea id="notes" rows={3} value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
+                            <TextArea id="notes" rows={3} value={data.notes} onChange={(event) => setData('notes', event.target.value)} />
                         </FormField>
                     </div>
                 </Card>

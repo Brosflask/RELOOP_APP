@@ -10,8 +10,8 @@ export default function ConfirmPassword() {
         password: '',
     });
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
 
         post(route('password.confirm'), {
             onFinish: () => reset('password'),
@@ -38,7 +38,7 @@ export default function ConfirmPassword() {
                         value={data.password}
                         className="mt-1 block w-full"
                         isFocused={true}
-                        onChange={(e) => setData('password', e.target.value)}
+                        onChange={(event) => setData('password', event.target.value)}
                     />
 
                     <InputError message={errors.password} className="mt-2" />

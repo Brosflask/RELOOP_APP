@@ -113,21 +113,21 @@ class ListingService
         });
     }
 
-    public function changeStatus(Listing $listing, ListingStatus $to): Listing
+    public function changeStatus(Listing $listing, ListingStatus $newStatus): Listing
     {
-        return DB::transaction(function () use ($listing, $to) {
+        return DB::transaction(function () use ($listing, $newStatus) {
             $locked = Listing::query()->lockForUpdate()->findOrFail($listing->id);
             $from = $locked->status;
 
-            if (! in_array($to->value, self::SELLER_TRANSITIONS[$from->value], true)) {
-                throw new BusinessRuleException("A {$from->label()} listing can’t be changed to {$to->label()}.", 'status');
+            if (! in_array($newStatus->value, self::SELLER_TRANSITIONS[$from->value], true)) {
+                throw new BusinessRuleException("A {$from->label()} listing can’t be changed to {$newStatus->label()}.", 'status');
             }
-            if ($to === ListingStatus::Active && Money::toMilli($this->inventory->availableQuantity($locked)) <= 0) {
+            if ($newStatus === ListingStatus::Active && Money::toMilli($this->inventory->availableQuantity($locked)) <= 0) {
                 throw new BusinessRuleException('There is no stock to sell, so the listing can’t go live.', 'status');
             }
 
-            $locked->status = $to;
-            if ($to === ListingStatus::Active && $locked->published_at === null) {
+            $locked->status = $newStatus;
+            if ($newStatus === ListingStatus::Active && $locked->published_at === null) {
                 $locked->published_at = now();
             }
             $locked->save();
@@ -144,11 +144,11 @@ class ListingService
             throw new BusinessRuleException('A listing can have up to '.self::MAX_IMAGES.' photos.', 'images');
         }
 
-        foreach ($files as $i => $file) {
+        foreach ($files as $position => $file) {
             $listing->images()->create([
                 'path' => $file->store('listings/'.$listing->id, 'public'),
                 'alt_text' => $listing->title,
-                'sort_order' => $existing + $i,
+                'sort_order' => $existing + $position,
             ]);
         }
     }
@@ -182,7 +182,7 @@ class ListingService
             ->join('listings as l', 'l.id', '=', 'd.listing_id')
             ->where('d.material_lot_id', $lot->id)
             ->whereNull('l.deleted_at')
-            ->whereIn('l.status', array_map(fn ($s) => $s->value, ListingStatus::holdingStock()))
+            ->whereIn('l.status', array_map(fn ($status) => $status->value, ListingStatus::holdingStock()))
             ->exists();
     }
 
@@ -202,11 +202,11 @@ class ListingService
     private function syncMaterials(Listing $listing, array $materials, $lots): void
     {
         $listing->productMaterials()->delete();
-        foreach ($materials as $m) {
-            $lot = $lots[(int) $m['material_lot_id']];
+        foreach ($materials as $material) {
+            $lot = $lots[(int) $material['material_lot_id']];
             $listing->productMaterials()->create([
                 'material_lot_id' => $lot->id,
-                'quantity_used' => isset($m['quantity_used']) && $m['quantity_used'] !== '' ? Money::quantity($m['quantity_used']) : null,
+                'quantity_used' => isset($material['quantity_used']) && $material['quantity_used'] !== '' ? Money::quantity($material['quantity_used']) : null,
                 'unit' => $lot->unit,
             ]);
         }

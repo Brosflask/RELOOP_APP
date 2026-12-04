@@ -25,12 +25,12 @@ class ReviewController extends Controller
             'user' => $user->only('id', 'name'),
             'average_rating' => ($avg = (clone $visible)->avg('rating')) ? round((float) $avg, 2) : null,
             'review_count' => (clone $visible)->count(),
-            'reviews' => $visible->with('reviewer:id,name')->latest('id')->paginate(20)->through(fn (Review $r) => [
-                'id' => $r->id,
-                'rating' => $r->rating,
-                'comment' => $r->comment,
-                'reviewer' => $r->reviewer->only('id', 'name'),
-                'created_at' => $r->created_at->toIso8601String(),
+            'reviews' => $visible->with('reviewer:id,name')->latest('id')->paginate(20)->through(fn (Review $review) => [
+                'id' => $review->id,
+                'rating' => $review->rating,
+                'comment' => $review->comment,
+                'reviewer' => $review->reviewer->only('id', 'name'),
+                'created_at' => $review->created_at->toIso8601String(),
             ]),
         ]);
     }

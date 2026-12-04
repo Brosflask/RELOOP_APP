@@ -16,12 +16,12 @@ function Tile({ label, value, href, tone = 'text-gray-900' }) {
         : <div className="rounded-lg bg-white p-4 shadow-sm">{body}</div>;
 }
 
-const label = (s) => s.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+const label = (value) => value.replaceAll('_', ' ').replace(/^./, (firstLetter) => firstLetter.toUpperCase());
 
 export default function Reports({ filters, summary, sales_by_day, top_sellers, materials_sold, impact }) {
     const [range, setRange] = useState(filters);
-    const apply = (e) => {
-        e.preventDefault();
+    const apply = (event) => {
+        event.preventDefault();
         router.get(route('admin.reports.index'), range, { preserveState: true });
     };
 
@@ -30,8 +30,8 @@ export default function Reports({ filters, summary, sales_by_day, top_sellers, m
             <Head title="Reports" />
             <div className="mx-auto max-w-7xl space-y-6 px-4 py-6">
                 <form onSubmit={apply} className="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow-sm">
-                    <label className="text-sm">From<input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} className="mt-1 block rounded-md border-gray-300" /></label>
-                    <label className="text-sm">To<input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} className="mt-1 block rounded-md border-gray-300" /></label>
+                    <label className="text-sm">From<input type="date" value={range.from} onChange={(event) => setRange({ ...range, from: event.target.value })} className="mt-1 block rounded-md border-gray-300" /></label>
+                    <label className="text-sm">To<input type="date" value={range.to} onChange={(event) => setRange({ ...range, to: event.target.value })} className="mt-1 block rounded-md border-gray-300" /></label>
                     <button className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white">Apply</button>
                     <a href={route('admin.reports.transactions.export', filters)} className="ml-auto rounded-md border border-gray-300 px-4 py-2 text-sm">Export transactions (CSV)</a>
                 </form>
@@ -74,8 +74,8 @@ export default function Reports({ filters, summary, sales_by_day, top_sellers, m
                         <table className="mt-3 w-full text-sm">
                             <thead className="text-left text-gray-500"><tr><th className="py-2">Day</th><th>Raw materials</th><th>Products</th><th>Orders</th></tr></thead>
                             <tbody className="divide-y divide-gray-100">
-                                {sales_by_day.map((d) => (
-                                    <tr key={d.day}><td className="py-2">{d.day}</td><td><Money amount={d.raw_material} /></td><td><Money amount={d.finished_product} /></td><td>{d.orders}</td></tr>
+                                {sales_by_day.map((day) => (
+                                    <tr key={day.day}><td className="py-2">{day.day}</td><td><Money amount={day.raw_material} /></td><td><Money amount={day.finished_product} /></td><td>{day.orders}</td></tr>
                                 ))}
                             </tbody>
                         </table>
@@ -88,8 +88,8 @@ export default function Reports({ filters, summary, sales_by_day, top_sellers, m
                         <table className="mt-3 w-full text-sm">
                             <thead className="text-left text-gray-500"><tr><th className="py-2">Seller</th><th>Sales</th><th>Orders</th><th>Rating</th></tr></thead>
                             <tbody className="divide-y divide-gray-100">
-                                {top_sellers.map((s) => (
-                                    <tr key={s.id}><td className="py-2">{s.name}</td><td><Money amount={s.total} /></td><td>{s.orders}</td><td>{s.average_rating ?? '–'}</td></tr>
+                                {top_sellers.map((seller) => (
+                                    <tr key={seller.id}><td className="py-2">{seller.name}</td><td><Money amount={seller.total} /></td><td>{seller.orders}</td><td>{seller.average_rating ?? '–'}</td></tr>
                                 ))}
                             </tbody>
                         </table>
@@ -99,8 +99,8 @@ export default function Reports({ filters, summary, sales_by_day, top_sellers, m
                         <table className="mt-3 w-full text-sm">
                             <thead className="text-left text-gray-500"><tr><th className="py-2">Listing</th><th>Kg</th><th>Sales</th></tr></thead>
                             <tbody className="divide-y divide-gray-100">
-                                {materials_sold.map((m) => (
-                                    <tr key={m.title}><td className="py-2">{m.title}</td><td>{m.kg}</td><td><Money amount={m.total} /></td></tr>
+                                {materials_sold.map((material) => (
+                                    <tr key={material.title}><td className="py-2">{material.title}</td><td>{material.kg}</td><td><Money amount={material.total} /></td></tr>
                                 ))}
                             </tbody>
                         </table>

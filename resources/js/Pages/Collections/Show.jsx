@@ -19,13 +19,13 @@ import TextInput from '@/Components/TextInput';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
-export default function CollectionShow({ collection: c, records, material_types, can }) {
+export default function CollectionShow({ collection, records, material_types, can }) {
     const { errors } = usePage().props;
-    const post = (name) => router.post(route(name, c.id), {}, { preserveScroll: true });
+    const post = (name) => router.post(route(name, collection.id), {}, { preserveScroll: true });
 
     const actions = (
         <>
-            {can.edit && <Link href={route('household.collections.edit', c.id)} className="text-sm font-medium text-green-700 hover:underline">Edit</Link>}
+            {can.edit && <Link href={route('household.collections.edit', collection.id)} className="text-sm font-medium text-green-700 hover:underline">Edit</Link>}
             {can.accept && <PrimaryButton onClick={() => post('collector.jobs.accept')}>Accept job</PrimaryButton>}
             {can.start && <PrimaryButton onClick={() => post('collector.jobs.start')}>Start pickup</PrimaryButton>}
             {can.release && (
@@ -40,39 +40,39 @@ export default function CollectionShow({ collection: c, records, material_types,
     );
 
     return (
-        <AuthenticatedLayout header={<PageHeader title={c.reference} subtitle={<StatusBadge status={c.status} label={c.status_label} />} actions={actions} />}>
-            <Head title={c.reference} />
+        <AuthenticatedLayout header={<PageHeader title={collection.reference} subtitle={<StatusBadge status={collection.status} label={collection.status_label} />} actions={actions} />}>
+            <Head title={collection.reference} />
             <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
                 <InputError message={errors.general} />
 
                 <div className="grid gap-6 md:grid-cols-2">
                     <Card title="Pickup">
                         <dl className="space-y-3 text-sm">
-                            <Row label="Address">{c.pickup_address}{c.area && <span className="text-gray-500"> · {c.area}</span>}</Row>
-                            {c.gps_address && <Row label="GPS address">{c.gps_address}</Row>}
-                            <Row label="When"><PickupWhen date={c.preferred_date} slot={c.preferred_time_slot} /></Row>
-                            {can.see_contact && <Row label="Phone"><a href={`tel:${c.contact_phone}`} className="text-green-700 hover:underline">{c.contact_phone}</a></Row>}
-                            {c.household && can.see_contact && <Row label="Household">{c.household.name}</Row>}
-                            <Row label="Collector">{c.collector?.name ?? <span className="text-gray-500">Not assigned yet</span>}</Row>
-                            {c.notes && <Row label="Notes"><span className="whitespace-pre-line">{c.notes}</span></Row>}
-                            {c.cancellation_reason && <Row label="Cancelled because">{c.cancellation_reason}</Row>}
+                            <Row label="Address">{collection.pickup_address}{collection.area && <span className="text-gray-500"> · {collection.area}</span>}</Row>
+                            {collection.gps_address && <Row label="GPS address">{collection.gps_address}</Row>}
+                            <Row label="When"><PickupWhen date={collection.preferred_date} slot={collection.preferred_time_slot} /></Row>
+                            {can.see_contact && <Row label="Phone"><a href={`tel:${collection.contact_phone}`} className="text-green-700 hover:underline">{collection.contact_phone}</a></Row>}
+                            {collection.household && can.see_contact && <Row label="Household">{collection.household.name}</Row>}
+                            <Row label="Collector">{collection.collector?.name ?? <span className="text-gray-500">Not assigned yet</span>}</Row>
+                            {collection.notes && <Row label="Notes"><span className="whitespace-pre-line">{collection.notes}</span></Row>}
+                            {collection.cancellation_reason && <Row label="Cancelled because">{collection.cancellation_reason}</Row>}
                         </dl>
                     </Card>
 
                     <Card title="Plastics listed">
-                        <MaterialChips items={c.items} prefix="about " />
-                        {c.estimated_weight_kg && <p className="mt-3 text-sm text-gray-500">Estimated total: <Quantity value={c.estimated_weight_kg} /></p>}
+                        <MaterialChips items={collection.items} prefix="about " />
+                        {collection.estimated_weight_kg && <p className="mt-3 text-sm text-gray-500">Estimated total: <Quantity value={collection.estimated_weight_kg} /></p>}
                         <ol className="mt-4 space-y-1 border-t border-gray-100 pt-4 text-sm text-gray-600">
-                            <Step label="Requested" at={c.created_at} />
-                            <Step label="Collector assigned" at={c.assigned_at} />
-                            <Step label="Pickup started" at={c.started_at} />
-                            <Step label="Collected" at={c.completed_at} />
-                            {c.cancelled_at && <Step label="Cancelled" at={c.cancelled_at} />}
+                            <Step label="Requested" at={collection.created_at} />
+                            <Step label="Collector assigned" at={collection.assigned_at} />
+                            <Step label="Pickup started" at={collection.started_at} />
+                            <Step label="Collected" at={collection.completed_at} />
+                            {collection.cancelled_at && <Step label="Cancelled" at={collection.cancelled_at} />}
                         </ol>
                     </Card>
                 </div>
 
-                {can.complete && <CompleteForm collection={c} material_types={material_types} />}
+                {can.complete && <CompleteForm collection={collection} material_types={material_types} />}
 
                 {records.length > 0 && <RecordsCard records={records} canRespond={can.respond} />}
             </div>
@@ -99,14 +99,14 @@ function Step({ label, at }) {
 }
 
 function CompleteForm({ collection, material_types }) {
-    const start = collection.items.length ? collection.items.map((i) => ({ material_type: i.material_type, actual_weight_kg: '' })) : [{ material_type: 'pet', actual_weight_kg: '' }];
+    const start = collection.items.length ? collection.items.map((item) => ({ material_type: item.material_type, actual_weight_kg: '' })) : [{ material_type: 'pet', actual_weight_kg: '' }];
     const form = useForm({ lines: start, notes: '' });
     const { data, setData, errors, processing } = form;
-    const setLine = (i, field, value) => setData('lines', data.lines.map((l, j) => (j === i ? { ...l, [field]: value } : l)));
+    const setLine = (i, field, value) => setData('lines', data.lines.map((line, index) => (index === i ? { ...line, [field]: value } : line)));
     const total = data.lines.reduce((sum, l) => sum + (Number(l.actual_weight_kg) || 0), 0);
 
-    const submit = (e) => {
-        e.preventDefault();
+    const submit = (event) => {
+        event.preventDefault();
         form.post(route('collector.jobs.complete', collection.id), { preserveScroll: true });
     };
 
@@ -118,11 +118,11 @@ function CompleteForm({ collection, material_types }) {
                 {data.lines.map((line, i) => (
                     <div key={i} className="grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
                         <FormField id={`line-${i}-type`} label="Plastic" error={errors[`lines.${i}.material_type`]}>
-                            <SelectInput id={`line-${i}-type`} options={material_types} value={line.material_type} onChange={(e) => setLine(i, 'material_type', e.target.value)} />
+                            <SelectInput id={`line-${i}-type`} options={material_types} value={line.material_type} onChange={(event) => setLine(i, 'material_type', event.target.value)} />
                         </FormField>
                         <FormField id={`line-${i}-kg`} label="Weight (kg)" error={errors[`lines.${i}.actual_weight_kg`]}>
                             <TextInput id={`line-${i}-kg`} type="number" step="0.001" min="0" inputMode="decimal" className="block w-full"
-                                value={line.actual_weight_kg} onChange={(e) => setLine(i, 'actual_weight_kg', e.target.value)} required />
+                                value={line.actual_weight_kg} onChange={(event) => setLine(i, 'actual_weight_kg', event.target.value)} required />
                         </FormField>
                         {data.lines.length > 1 && (
                             <button type="button" className="py-2 text-sm text-red-600 hover:underline" onClick={() => setData('lines', data.lines.filter((_, j) => j !== i))}>Remove</button>
@@ -131,7 +131,7 @@ function CompleteForm({ collection, material_types }) {
                 ))}
                 <InputError message={errors.lines} />
                 <FormField id="complete-notes" label="Notes (optional)" error={errors.notes}>
-                    <TextArea id="complete-notes" rows={2} value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
+                    <TextArea id="complete-notes" rows={2} value={data.notes} onChange={(event) => setData('notes', event.target.value)} />
                 </FormField>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
                     <p className="text-sm">Total: <strong><Quantity value={total} /></strong></p>
@@ -151,35 +151,35 @@ function RecordsCard({ records, canRespond }) {
                 </p>
             )}
             <ul className="divide-y divide-gray-100">
-                {records.map((r) => <RecordRow key={r.id} record={r} canRespond={canRespond} />)}
+                {records.map((record) => <RecordRow key={record.id} record={record} canRespond={canRespond} />)}
             </ul>
         </Card>
     );
 }
 
-function RecordRow({ record: r, canRespond }) {
+function RecordRow({ record, canRespond }) {
     const [disputing, setDisputing] = useState(false);
     const form = useForm({ reason: '' });
-    const waiting = r.status === 'pending_confirmation';
+    const waiting = record.status === 'pending_confirmation';
 
-    const dispute = (e) => {
-        e.preventDefault();
-        form.post(route('collection-records.dispute', r.id), { preserveScroll: true, onSuccess: () => setDisputing(false) });
+    const dispute = (event) => {
+        event.preventDefault();
+        form.post(route('collection-records.dispute', record.id), { preserveScroll: true, onSuccess: () => setDisputing(false) });
     };
 
     return (
         <li className="space-y-3 px-4 py-4 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p className="font-medium text-gray-900">{r.material_label} · <Quantity value={r.actual_weight_kg} /></p>
-                    <p className="text-xs text-gray-500">{r.reference} · <DateTime value={r.collected_at} withTime /></p>
-                    {r.dispute_reason && <p className="mt-1 text-sm text-red-700">Disputed: {r.dispute_reason}</p>}
+                    <p className="font-medium text-gray-900">{record.material_label} · <Quantity value={record.actual_weight_kg} /></p>
+                    <p className="text-xs text-gray-500">{record.reference} · <DateTime value={record.collected_at} withTime /></p>
+                    {record.dispute_reason && <p className="mt-1 text-sm text-red-700">Disputed: {record.dispute_reason}</p>}
                 </div>
                 <div className="flex items-center gap-2">
-                    <StatusBadge status={r.status} label={r.status_label} />
+                    <StatusBadge status={record.status} label={record.status_label} />
                     {canRespond && waiting && !disputing && (
                         <>
-                            <PrimaryButton onClick={() => router.post(route('collection-records.confirm', r.id), {}, { preserveScroll: true })}>Confirm</PrimaryButton>
+                            <PrimaryButton onClick={() => router.post(route('collection-records.confirm', record.id), {}, { preserveScroll: true })}>Confirm</PrimaryButton>
                             <SecondaryButton onClick={() => setDisputing(true)}>Something’s wrong</SecondaryButton>
                         </>
                     )}
@@ -187,8 +187,8 @@ function RecordRow({ record: r, canRespond }) {
             </div>
             {disputing && (
                 <form onSubmit={dispute} className="space-y-2">
-                    <FormField id={`dispute-${r.id}`} label="What’s wrong?" error={form.errors.reason}>
-                        <TextArea id={`dispute-${r.id}`} rows={2} value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)}
+                    <FormField id={`dispute-${record.id}`} label="What’s wrong?" error={form.errors.reason}>
+                        <TextArea id={`dispute-${record.id}`} rows={2} value={form.data.reason} onChange={(event) => form.setData('reason', event.target.value)}
                             placeholder="For example: there were two full bags, about 6 kg" required />
                     </FormField>
                     <div className="flex gap-2">

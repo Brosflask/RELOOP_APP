@@ -29,8 +29,8 @@ class ProfileController extends Controller
             'status' => session('status'),
             'profile' => [...$user->only('name', 'email', 'email_verified_at'), 'phone' => $user->displayPhone()],
             'availableRoles' => collect(RoleName::selfAssignable())
-                ->reject(fn (RoleName $r) => $user->hasRole($r))
-                ->map(fn (RoleName $r) => ['value' => $r->value, 'label' => $r->label()])
+                ->reject(fn (RoleName $role) => $user->hasRole($role))
+                ->map(fn (RoleName $role) => ['value' => $role->value, 'label' => $role->label()])
                 ->values(),
             'details' => [
                 'region' => $profile?->region?->value ?? '',
@@ -52,12 +52,12 @@ class ProfileController extends Controller
     private function verificationsFor($user): array
     {
         return collect(RoleName::verifiable())
-            ->filter(fn (RoleName $r) => $user->hasRole($r))
-            ->map(function (RoleName $r) use ($user) {
-                $latest = $user->latestVerificationFor($r)?->load('reviewer:id,name');
+            ->filter(fn (RoleName $role) => $user->hasRole($role))
+            ->map(function (RoleName $role) use ($user) {
+                $latest = $user->latestVerificationFor($role)?->load('reviewer:id,name');
 
                 return [
-                    'role' => ['value' => $r->value, 'label' => $r->label()],
+                    'role' => ['value' => $role->value, 'label' => $role->label()],
                     'latest' => $latest ? [
                         ...AdminVerificationController::summary($latest),
                         'reviewer' => null,   // staff names stay internal
