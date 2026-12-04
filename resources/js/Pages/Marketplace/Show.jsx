@@ -23,6 +23,7 @@ function Origin({ item }) {
                 {item.quantity_used && <span className="font-normal text-gray-500"> · <Quantity value={item.quantity_used} unit={item.unit} /> used</span>}
             </p>
             <p className="text-gray-600">Lot {item.lot_code}{item.original_lot_code ? `, bought from lot ${item.original_lot_code}` : ''}</p>
+            {item.own_material && <p className="text-gray-600">The seller’s own material{item.source_note ? `: ${item.source_note}` : ', not collected through Reloop'}</p>}
             {item.processing && (
                 <p className="text-gray-600">
                     <span className="capitalize">{item.processing.process_type}</span> on <DateTime value={item.processing.processed_at} /> ({item.processing.reference}),
@@ -81,7 +82,7 @@ export default function MarketplaceShow({ listing, traceability, can }) {
 
                         <Card title="Where this plastic came from">
                             {traceability.length === 0 ? (
-                                <p className="text-sm text-gray-500">The seller hasn’t linked this listing to a material lot yet.</p>
+                                <p className="text-sm text-gray-500">Made from the seller’s own materials. It isn’t linked to plastic collected through Reloop.</p>
                             ) : (
                                 <>
                                     <Link href={route('trace.journey', listing.id)} className="mb-4 flex min-h-12 items-center justify-center rounded-xl bg-green-700 text-sm font-bold text-white hover:bg-green-800">See its journey</Link>

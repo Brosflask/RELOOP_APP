@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ListingStatus;
 use App\Enums\ListingType;
+use App\Enums\MaterialLotStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Listing;
 use App\Models\ListingImage;
@@ -13,6 +14,7 @@ use App\Support\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Developer 3. Creates and manages marketplace listings. Stock is never set
@@ -40,7 +42,9 @@ class ListingService
     public function createRawMaterialListing(User $seller, array $data): Listing
     {
         return DB::transaction(function () use ($seller, $data) {
-            $lot = MaterialLot::query()->lockForUpdate()->findOrFail($data['material_lot_id']);
+            $lot = ($data['source'] ?? 'lot') === 'own'
+                ? $this->createOwnLot($seller, $data)
+                : MaterialLot::query()->lockForUpdate()->findOrFail($data['material_lot_id']);
 
             if ($lot->owner_id !== $seller->id) {
                 throw new BusinessRuleException('You can only list lots you own.', 'material_lot_id');
@@ -77,6 +81,7 @@ class ListingService
     public function createProductListing(User $artisan, array $data): Listing
     {
         return DB::transaction(function () use ($artisan, $data) {
+            $data['materials'] = array_values(array_filter($data['materials'] ?? [], fn ($m) => ! empty($m['material_lot_id'])));
             $lots = $this->ownedLots($artisan, $data['materials']);
 
             $listing = Listing::create($this->baseAttributes($artisan, ListingType::FinishedProduct, $data));
@@ -104,7 +109,8 @@ class ListingService
             }
             if (! $listing->isRawMaterial()) {
                 $listing->productDetail?->update(array_intersect_key($data, array_flip(['product_category', 'product_condition'])));
-                if (isset($data['materials'])) {
+                if (array_key_exists('materials', $data)) {
+                    $data['materials'] = array_values(array_filter($data['materials'] ?? [], fn ($m) => ! empty($m['material_lot_id'])));
                     $this->syncMaterials($listing, $data['materials'], $this->ownedLots($listing->seller, $data['materials']));
                 }
             }
@@ -187,6 +193,25 @@ class ListingService
     }
 
     /** @return \Illuminate\Support\Collection<int, MaterialLot> */
+    /** A lot for material the seller already had, with an opening stock row in the ledger. */
+    private function createOwnLot(User $seller, array $data): MaterialLot
+    {
+        $lot = MaterialLot::create([
+            'code' => 'TMP-'.Str::uuid(),
+            'owner_id' => $seller->id,
+            'material_type' => $data['own_material_type'],
+            'form' => $data['own_form'] ?? null,
+            'source_note' => $data['own_source_note'] ?? null,
+            'initial_quantity' => Money::quantity($data['own_quantity']),
+            'unit' => 'kg',
+            'status' => MaterialLotStatus::Available,
+        ]);
+        $lot->update(['code' => InventoryService::lotCode($lot)]);
+        $this->inventory->recordOwnStock($lot, $seller);
+
+        return $lot;
+    }
+
     private function ownedLots(User $owner, array $materials)
     {
         $ids = collect($materials)->pluck('material_lot_id')->map(fn ($id) => (int) $id)->unique();

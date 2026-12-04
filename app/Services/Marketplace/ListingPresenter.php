@@ -72,6 +72,9 @@ class ListingPresenter
             'form' => $lot->form,
             'grade' => $lot->grade,
             'original_lot_code' => $source->id !== $lot->id ? $source->code : null,
+            // Seller's own material, not from a Reloop pickup.
+            'own_material' => $record === null && $source->parent_lot_id === null,
+            'source_note' => $source->source_note,
             'processing' => $record ? [
                 'reference' => $record->reference,
                 'process_type' => $record->process_type,
