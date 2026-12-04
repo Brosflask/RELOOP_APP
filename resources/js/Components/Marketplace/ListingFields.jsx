@@ -51,15 +51,16 @@ export function MaterialsPicker({ form, lots }) {
     const setRow = (i, field, value) => setData('materials', rows.map((row, index) => (index === i ? { ...row, [field]: value } : row)));
 
     if (lots.length === 0) {
-        return <p className="text-sm text-gray-600">You don’t have any material lots yet. Buy raw material on the marketplace first; the lot appears here once your payment is confirmed.</p>;
+        return <p className="text-sm text-gray-600">Optional. Made it from your own materials? Leave this empty and say so in the description. If you buy recycled material on Reloop, its lot appears here so buyers can follow the journey.</p>;
     }
 
     return (
         <div className="space-y-3">
+            <p className="text-sm text-gray-600">Optional. Leave it empty if you used your own materials.</p>
             {rows.map((row, i) => (
                 <div key={i} className="grid gap-3 sm:grid-cols-[1fr_9rem_auto] sm:items-end">
                     <FormField id={`material-${i}`} label="Lot" error={errors[`materials.${i}.material_lot_id`]}>
-                        <SelectInput id={`material-${i}`} value={row.material_lot_id} placeholder="Choose a lot" options={lots.map((lot) => ({ value: lot.id, label: lot.label }))}
+                        <SelectInput id={`material-${i}`} value={row.material_lot_id} placeholder="None (my own materials)" options={lots.map((lot) => ({ value: lot.id, label: lot.label }))}
                             onChange={(event) => setRow(i, 'material_lot_id', event.target.value)} />
                     </FormField>
                     <FormField id={`material-${i}-kg`} label="Kg used (optional)" error={errors[`materials.${i}.quantity_used`]}>

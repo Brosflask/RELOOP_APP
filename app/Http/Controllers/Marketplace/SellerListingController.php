@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Marketplace;
 use App\Enums\ListingStatus;
 use App\Enums\ListingType;
 use App\Enums\MaterialLotStatus;
+use App\Enums\MaterialType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Marketplace\StoreProductListingRequest;
 use App\Http\Requests\Marketplace\StoreRawMaterialListingRequest;
 use App\Http\Requests\Marketplace\UpdateListingRequest;
 use App\Http\Requests\Marketplace\UpdateListingStatusRequest;
+use App\Http\Requests\Recycling\StoreProcessingRecordRequest;
 use App\Models\Listing;
 use App\Models\MaterialLot;
 use App\Services\InventoryService;
@@ -65,19 +67,23 @@ class SellerListingController extends Controller
             'selected_lot_id' => $request->integer('lot') ?: null,
             'categories' => ListingPresenter::categoryOptions(),
             'conditions' => ListingPresenter::options(StoreProductListingRequest::CONDITIONS),
+            'material_types' => MaterialType::options(),
+            'forms' => ListingPresenter::options(StoreProcessingRecordRequest::FORMS),
         ]);
     }
 
     public function storeRawMaterial(StoreRawMaterialListingRequest $request): RedirectResponse
     {
-        $listing = $this->listings->createRawMaterialListing($request->user(), $request->validated());
+        $listing = $this->listings->createRawMaterialListing($request->user(), $request->safe()->except('images'));
+        $this->listings->addImages($listing, $request->file('images', []));
 
         return to_route('listings.edit', $listing)->with('success', $listing->status === ListingStatus::Active ? 'Listing published.' : 'Draft saved. Add photos, then publish it.');
     }
 
     public function storeProduct(StoreProductListingRequest $request): RedirectResponse
     {
-        $listing = $this->listings->createProductListing($request->user(), $request->validated());
+        $listing = $this->listings->createProductListing($request->user(), $request->safe()->except('images'));
+        $this->listings->addImages($listing, $request->file('images', []));
 
         return to_route('listings.edit', $listing)->with('success', $listing->status === ListingStatus::Active ? 'Listing published.' : 'Draft saved. Add photos, then publish it.');
     }

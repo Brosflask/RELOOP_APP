@@ -195,6 +195,79 @@ class ListingsAndMarketplaceTest extends TestCase
         Storage::disk('public')->assertMissing($image->path);
     }
 
+    public function test_photos_can_be_added_while_creating_a_listing(): void
+    {
+        Storage::fake('public');
+        $lot = $this->lot($this->artisan, '40', 'hdpe');
+        $this->actingAs($this->artisan)->post(route('listings.store-product'), [
+            'title' => 'Woven tote', 'price' => '85', 'product_category' => 'bags', 'product_condition' => 'new', 'production_quantity' => 5,
+            'materials' => [['material_lot_id' => $lot->id]], 'publish' => true,
+            'images' => [UploadedFile::fake()->image('front.jpg'), UploadedFile::fake()->image('side.png')],
+        ])->assertSessionHasNoErrors();
+
+        $listing = Listing::sole();
+        $this->assertCount(2, $listing->images);
+        Storage::disk('public')->assertExists($listing->images->first()->path);
+
+        $raw = $this->lot($this->recycler);
+        $this->actingAs($this->recycler)->post(route('listings.store-raw-material'), $this->rawPayload($raw, ['images' => [UploadedFile::fake()->create('notes.pdf', 10)]]))
+            ->assertSessionHasErrors('images.0');
+        $this->actingAs($this->recycler)->post(route('listings.store-raw-material'), $this->rawPayload($raw, ['images' => [UploadedFile::fake()->image('flakes.jpg')]]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(1, Listing::where('seller_id', $this->recycler->id)->sole()->images()->count());
+    }
+
+    public function test_recycler_can_sell_their_own_material_without_a_reloop_lot(): void
+    {
+        $this->actingAs($this->recycler)->get(route('listings.create', ['type' => 'raw_material']))
+            ->assertInertia(fn (Assert $p) => $p->component('Listings/Create')->has('lots', 0)->has('material_types')->has('forms'));
+
+        $this->actingAs($this->recycler)->post(route('listings.store-raw-material'), [
+            'source' => 'own', 'own_material_type' => 'hdpe', 'own_form' => 'pellets', 'own_quantity' => '120',
+            'own_source_note' => 'Collected by our own team in Tema', 'title' => 'HDPE pellets', 'price' => '7.50', 'publish' => true,
+        ])->assertSessionHasNoErrors();
+
+        $listing = Listing::sole();
+        $lot = $listing->rawMaterialDetail->materialLot;
+        $this->assertSame($this->recycler->id, $lot->owner_id);
+        $this->assertNull($lot->processing_record_id);
+        $this->assertSame('Collected by our own team in Tema', $lot->source_note);
+        $this->assertSame('120.000', app(InventoryService::class)->availableQuantity($listing));
+        $this->assertSame(ListingStatus::Active, $listing->status);
+
+        $this->get(route('marketplace.show', $listing))->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->where('traceability.0.own_material', true)->where('traceability.0.source_note', 'Collected by our own team in Tema'));
+        $this->get(route('trace.journey', $listing))->assertOk();
+
+        $this->actingAs($this->recycler)->post(route('listings.store-raw-material'), ['source' => 'own', 'title' => 'x', 'price' => '1'])
+            ->assertSessionHasErrors(['own_material_type', 'own_quantity']);
+        $this->actingAs($this->recycler)->post(route('listings.store-raw-material'), ['title' => 'x', 'price' => '1'])
+            ->assertSessionHasErrors('material_lot_id');
+    }
+
+    public function test_artisan_can_list_a_product_made_from_their_own_materials(): void
+    {
+        $payload = [
+            'title' => 'Woven tote', 'price' => '85', 'product_category' => 'bags', 'product_condition' => 'new', 'production_quantity' => 5,
+            'materials' => [['material_lot_id' => '', 'quantity_used' => '']], 'publish' => true,
+        ];
+        $this->actingAs($this->artisan)->post(route('listings.store-product'), $payload)->assertSessionHasNoErrors();
+
+        $listing = Listing::sole();
+        $this->assertSame('5.000', app(InventoryService::class)->availableQuantity($listing));
+        $this->assertCount(0, $listing->productMaterials);
+        $this->get(route('marketplace.show', $listing))->assertOk()->assertInertia(fn (Assert $p) => $p->has('traceability', 0));
+        $this->get(route('trace.journey', $listing))->assertOk();
+
+        unset($payload['materials']);
+        $this->actingAs($this->artisan)->post(route('listings.store-product'), $payload + ['title' => 'Planter'])->assertSessionHasNoErrors();
+
+        $this->actingAs($this->artisan)->put(route('listings.update', $listing), [
+            'title' => 'Woven tote bag', 'price' => '90', 'product_category' => 'bags', 'product_condition' => 'new', 'materials' => [],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Woven tote bag', $listing->fresh()->title);
+    }
+
     public function test_seller_pages_and_artisan_dashboard_render(): void
     {
         Listing::factory()->finishedProduct(5)->create(['seller_id' => $this->artisan->id]);
