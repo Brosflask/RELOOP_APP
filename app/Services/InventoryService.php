@@ -143,6 +143,15 @@ class InventoryService implements InventoryReservations
         ));
     }
 
+    /** Opening ledger row for a lot of the seller's own material (not from a Reloop pickup or purchase). */
+    public function recordOwnStock(MaterialLot $lot, ?User $by = null): InventoryMovement
+    {
+        return DB::transaction(fn () => $this->write(
+            $lot, null, MovementType::InitialStock, Money::toMilli((string) $lot->initial_quantity), 0, null,
+            'Own material', $by
+        ));
+    }
+
     /** Opening stock for a finished-product listing (pieces made). */
     public function recordInitialStock(Listing $listing, string $quantity, ?User $by = null): InventoryMovement
     {

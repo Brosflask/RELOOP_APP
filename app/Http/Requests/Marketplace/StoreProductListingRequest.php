@@ -18,6 +18,14 @@ class StoreProductListingRequest extends FormRequest
         return $this->user()->can('createProduct', Listing::class);
     }
 
+    /** Empty "Choose a lot" rows mean no lot: products may be made from the artisan's own materials. */
+    protected function prepareForValidation(): void
+    {
+        if (is_array($this->input('materials'))) {
+            $this->merge(['materials' => array_values(array_filter($this->input('materials'), fn ($row) => is_array($row) && ! empty($row['material_lot_id'])))]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -28,7 +36,8 @@ class StoreProductListingRequest extends FormRequest
             'product_category' => ['required', Rule::in(self::CATEGORIES)],
             'product_condition' => ['required', Rule::in(self::CONDITIONS)],
             'production_quantity' => ['required', 'integer', 'min:1', 'max:100000'],
-            'materials' => ['required', 'array', 'min:1', 'max:10'],
+            // Optional: an artisan may use their own materials instead of a tracked lot.
+            'materials' => ['nullable', 'array', 'max:10'],
             'materials.*.material_lot_id' => ['required', 'integer', 'distinct', 'exists:material_lots,id'],
             'materials.*.quantity_used' => ['nullable', 'numeric', 'gt:0', 'decimal:0,3'],
             'publish' => ['boolean'],

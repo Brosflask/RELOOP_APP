@@ -22,7 +22,7 @@ class MaterialLot extends Model
 
     protected $fillable = [
         'code', 'owner_id', 'processing_record_id', 'parent_lot_id', 'source_order_item_id',
-        'material_type', 'form', 'grade', 'initial_quantity', 'unit', 'status',
+        'material_type', 'form', 'grade', 'source_note', 'initial_quantity', 'unit', 'status',
     ];
 
     protected function casts(): array

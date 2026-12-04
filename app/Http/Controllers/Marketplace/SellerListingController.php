@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Marketplace;
 use App\Enums\ListingStatus;
 use App\Enums\ListingType;
 use App\Enums\MaterialLotStatus;
+use App\Enums\MaterialType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Marketplace\StoreProductListingRequest;
 use App\Http\Requests\Marketplace\StoreRawMaterialListingRequest;
 use App\Http\Requests\Marketplace\UpdateListingRequest;
 use App\Http\Requests\Marketplace\UpdateListingStatusRequest;
+use App\Http\Requests\Recycling\StoreProcessingRecordRequest;
 use App\Models\Listing;
 use App\Models\MaterialLot;
 use App\Services\InventoryService;
@@ -65,6 +67,8 @@ class SellerListingController extends Controller
             'selected_lot_id' => $request->integer('lot') ?: null,
             'categories' => ListingPresenter::categoryOptions(),
             'conditions' => ListingPresenter::options(StoreProductListingRequest::CONDITIONS),
+            'material_types' => MaterialType::options(),
+            'forms' => ListingPresenter::options(StoreProcessingRecordRequest::FORMS),
         ]);
     }
 
