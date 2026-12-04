@@ -68,7 +68,7 @@ One account can hold several roles (for example artisan and buyer) and switch be
 - **Stock is a ledger:** every change is a row in `inventory_movements`; stock is calculated from it, never typed in.
 - **Payments can't be faked:** a payment is successful only when MTN's own status endpoint confirms it with the right amount. Callbacks and button clicks never mark anything paid.
 
-See the [technical documentation](docs/Reloop-Technical-Documentation.pdf) for the database (41 tables), all 146 endpoints, every service function, and the security measures.
+See the [technical documentation](docs/Reloop-Technical-Documentation.pdf) for the database (46 tables), all 156 endpoints, every service function, and the security measures.
 
 ---
 
@@ -128,12 +128,23 @@ On a server, run `php artisan queue:work` and add `* * * * * php artisan schedul
 
 | Module | Developer | What they built |
 |---|---|---|
-| Platform foundation | Developer 1 · _name_ | Sign-up and login, multiple roles and role switching, profiles, ID verification, admin user management, layouts and navigation, community feed, installable app |
-| Collection and traceability | Developer 2 · _name_ | Pickup requests, collector jobs, weighing and confirmation, batches, recycler receipt, material lineage, traceability pages |
-| Recycling and marketplace | Developer 3 · _name_ | Recycler dashboard, processing records, material lots, inventory ledger, listings, marketplace search and filters |
-| Orders, payments and admin | Developer 4 · _name_ | Messaging and offers, orders, MTN MoMo and manual payments, reviews and complaints, admin reports, transaction monitoring, audit log |
+| Platform foundation | Developer 1 · Tracy-Phyron Jinor | Sign-up and login, multiple roles and role switching, profiles, ID verification, admin user management, layouts and navigation, community feed, installable app |
+| Collection and traceability | Developer 2 · Curtis Atudedam Asizem | Pickup requests, collector jobs, weighing and confirmation, batches, recycler receipt, material lineage, traceability pages |
+| Recycling and marketplace | Developer 3 · Richmond Kojo Aboagye | Recycler dashboard, processing records, material lots, inventory ledger, listings, marketplace search and filters |
+| Orders, payments and admin | Developer 4 · Rydwan Elvis Da Silva | Messaging and offers, orders, MTN MoMo and manual payments, reviews and complaints, admin reports, transaction monitoring, audit log |
 
 Module guides: [Developer 1](docs/developer-1-guide.md) · [Developer 4](docs/developer-4-guide.md)
+
+### Commit history
+
+| Developer | Commits | Pull requests merged |
+|---|---|---|
+| Developer 1 · Tracy-Phyron Jinor | 14 | 10 |
+| Developer 2 · Curtis Atudedam Asizem | 6 | 4 |
+| Developer 3 · Richmond Kojo Aboagye | 7 | 0 |
+| Developer 4 · Rydwan Elvis Da Silva | 19 | 5 |
+
+The full list, commit by commit, is in [docs/commit-history.md](docs/commit-history.md).
 
 **AI assistance:** parts of this codebase were written with the help of Claude (Anthropic). Commits made with its help show "Claude" as author or co-author. Every team member reviewed and is responsible for the code in their module.
 

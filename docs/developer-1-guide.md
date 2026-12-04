@@ -1,6 +1,6 @@
 # ♻️ Reloop · Platform Foundation
 
-**Users, roles, sign-in and the shared app shell**, owned by **Developer 1 (Lead)**.
+**Users, roles, sign-in and the shared app shell**, owned by **Developer 1 (Lead): Tracy-Phyron Jinor**.
 
 This is the base every other module builds on: households, collectors, recyclers, artisans and buyers sign up here, every protected page checks it, and every page sits inside its layout.
 
@@ -12,7 +12,7 @@ This is the base every other module builds on: households, collectors, recyclers
 | | |
 |---|---|
 | **Module** | Platform foundation and auth |
-| **Owner** | Developer 1 |
+| **Owner** | Developer 1: Tracy-Phyron Jinor |
 | **Branch** | `feature/authentication` → PR into `dev` |
 | **Stack** | Laravel 12+ · PHP 8.2+ · MySQL 8 |
 | **Built on** | Laravel Breeze (React) + Inertia + Tailwind + Ziggy |
