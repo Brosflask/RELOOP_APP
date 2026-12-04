@@ -16,18 +16,18 @@ class CompleteDeliveredOrders implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
-    public const AFTER_DAYS = 7;
-
     public function handle(OrderService $orders): void
     {
+        $days = (int) config('orders.auto_complete_after_days', 7);
+
         Order::query()
             ->where('status', OrderStatus::Delivered)
-            ->where('delivered_at', '<=', now()->subDays(self::AFTER_DAYS))
-            ->whereDoesntHave('complaints', fn ($q) => $q->whereIn('status', [ComplaintStatus::Open, ComplaintStatus::UnderReview]))
-            ->chunkById(100, function ($batch) use ($orders) {
+            ->where('delivered_at', '<=', now()->subDays($days))
+            ->whereDoesntHave('complaints', fn ($query) => $query->whereIn('status', [ComplaintStatus::Open, ComplaintStatus::UnderReview]))
+            ->chunkById(100, function ($batch) use ($orders, $days) {
                 foreach ($batch as $order) {
                     try {
-                        $orders->transition($order, OrderStatus::Completed, null, 'Completed automatically '.self::AFTER_DAYS.' days after delivery');
+                        $orders->transition($order, OrderStatus::Completed, null, 'Completed automatically '.$days.' days after delivery');
                     } catch (BusinessRuleException) {
                         // Changed meanwhile.
                     }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ConversationStatus;
 use App\Enums\OfferStatus;
+use App\Events\OfferMade;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Conversation;
 use App\Models\Listing;
@@ -22,9 +23,6 @@ use Illuminate\Support\Facades\DB;
  */
 class MessagingService
 {
-    /** [GUESS] offers stay open for 72 hours. */
-    public const OFFER_LIFETIME_HOURS = 72;
-
     public function __construct(private readonly OrderService $orders)
     {
     }
@@ -35,6 +33,9 @@ class MessagingService
 
         if ($terms->sellerId === $buyer->id) {
             throw new BusinessRuleException('You cannot start a conversation about your own listing.', 'listing_id');
+        }
+        if (! $listing->isVisibleTo($buyer)) {
+            throw new BusinessRuleException('Recycled materials are sold to artisans only. Add the artisan role to your account to ask about them.', 'listing_id');
         }
 
         return Conversation::firstOrCreate(
@@ -120,9 +121,10 @@ class MessagingService
                 'quantity' => Money::quantity($quantity),
                 'message' => $message,
                 'status' => OfferStatus::Pending,
-                'expires_at' => now()->addHours(self::OFFER_LIFETIME_HOURS),
+                'expires_at' => now()->addHours((int) config('orders.offer_lifetime_hours', 72)),
             ]);
             $conversation->update(['last_message_at' => $offer->created_at]);
+            OfferMade::dispatch($offer);
 
             return $offer;
         });
@@ -177,7 +179,7 @@ class MessagingService
     public function expireStaleOffers(?Conversation $conversation = null): int
     {
         return Offer::query()
-            ->when($conversation, fn ($q) => $q->where('conversation_id', $conversation->id))
+            ->when($conversation, fn ($query) => $query->where('conversation_id', $conversation->id))
             ->where('status', OfferStatus::Pending)
             ->whereNotNull('expires_at')
             ->where('expires_at', '<=', now())

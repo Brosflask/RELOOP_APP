@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Money from './Money';
 import OfferForm from './OfferForm';
 import OrderStatusBadge from './OrderStatusBadge';
+import { formatQuantity } from '@/lib/format';
 
 export default function OfferCard({ offer, conversationId, isMine }) {
     const [countering, setCountering] = useState(false);
@@ -16,7 +17,7 @@ export default function OfferCard({ offer, conversationId, isMine }) {
                 <OrderStatusBadge status={offer.status} />
             </div>
             <p className="mt-2 text-sm text-gray-700">
-                {offer.quantity} × <Money amount={offer.unit_price} /> = <Money amount={total} className="font-semibold" />
+                {formatQuantity(offer.quantity, offer.unit ?? '')} × <Money amount={offer.unit_price} /> = <Money amount={total} className="font-semibold" />
             </p>
             {offer.message && <p className="mt-1 text-sm italic text-gray-600">“{offer.message}”</p>}
             {(offer.can_respond || offer.can_withdraw) && (
@@ -24,7 +25,7 @@ export default function OfferCard({ offer, conversationId, isMine }) {
                     {offer.can_respond && (
                         <>
                             <button onClick={() => act('accept')} className="rounded-md bg-green-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-800">Accept</button>
-                            <button onClick={() => setCountering((v) => !v)} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm">Counter</button>
+                            <button onClick={() => setCountering((isOpen) => !isOpen)} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm">Counter</button>
                             <button onClick={() => act('reject')} className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700">Reject</button>
                         </>
                     )}

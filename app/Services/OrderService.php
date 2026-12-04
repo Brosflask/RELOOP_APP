@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\InventoryReservations;
 use App\Enums\OrderStatus;
+use App\Events\OrderStatusChanged;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Conversation;
 use App\Models\Listing;
@@ -66,6 +67,9 @@ class OrderService
         if (! $terms->orderable) {
             throw new BusinessRuleException('This listing is not available for ordering.', 'listing_id');
         }
+        if (! $listing->isVisibleTo($buyer)) {
+            throw new BusinessRuleException('Recycled materials are sold to artisans only. Add the artisan role to your account to buy them.', 'listing_id');
+        }
         if (Money::toMilli($quantity) <= 0) {
             throw new BusinessRuleException('Quantity must be greater than zero.', 'quantity');
         }
@@ -77,7 +81,8 @@ class OrderService
         $now = now();
 
         $order = Order::create([
-            'code' => 'TMP-'.Str::uuid(),
+            // Placeholder until the id is known. ULID keeps it within orders.code's 30 chars (MySQL enforces this).
+            'code' => 'TMP-'.Str::ulid(),
             'buyer_id' => $buyer->id,
             'seller_id' => $terms->sellerId,
             'conversation_id' => $conversation?->id,
@@ -119,6 +124,7 @@ class OrderService
         ]);
 
         $this->inventory->reserve($order->load('items'));
+        OrderStatusChanged::dispatch($order, null, OrderStatus::AwaitingPayment, $buyer);
 
         return $order;
     }
@@ -164,6 +170,8 @@ class OrderService
             if ($to === OrderStatus::Cancelled && $from === OrderStatus::AwaitingPayment) {
                 $this->inventory->release($locked->load('items'));
             }
+
+            OrderStatusChanged::dispatch($locked, $from, $to, $by);
 
             $order->setRawAttributes($locked->getAttributes(), true);
 

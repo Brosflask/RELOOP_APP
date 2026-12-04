@@ -40,8 +40,8 @@ class MtnMomoService
             $response = $this->baseRequest()
                 ->withBasicAuth($this->config['api_user'], $this->config['api_key'])
                 ->post('/collection/token/');
-        } catch (ConnectionException $e) {
-            throw new MomoException('Could not reach MTN MoMo for an access token.', previous: $e);
+        } catch (ConnectionException $exception) {
+            throw new MomoException('Could not reach MTN MoMo for an access token.', previous: $exception);
         }
 
         $token = $response->json('access_token');
@@ -86,8 +86,8 @@ class MtnMomoService
                     'payerMessage' => mb_substr($payerMessage ?? 'Reloop order '.$payment->external_id, 0, 160),
                     'payeeNote' => mb_substr($payeeNote ?? 'Reloop order '.$payment->external_id, 0, 160),
                 ]);
-        } catch (ConnectionException $e) {
-            throw new MomoException('Could not reach MTN MoMo to request payment.', previous: $e);
+        } catch (ConnectionException $exception) {
+            throw new MomoException('Could not reach MTN MoMo to request payment.', previous: $exception);
         }
 
         if ($response->status() === 401) {
@@ -110,10 +110,10 @@ class MtnMomoService
         try {
             $response = $this->authorisedRequest()
                 ->withHeaders(['X-Target-Environment' => $this->config['environment']])
-                ->retry(2, 500, fn ($e) => $e instanceof ConnectionException, throw: false)
+                ->retry(2, 500, fn ($exception) => $exception instanceof ConnectionException, throw: false)
                 ->get('/collection/v1_0/requesttopay/'.rawurlencode($referenceId));
-        } catch (ConnectionException $e) {
-            throw new MomoException('Could not reach MTN MoMo for a status check.', previous: $e);
+        } catch (ConnectionException $exception) {
+            throw new MomoException('Could not reach MTN MoMo for a status check.', previous: $exception);
         }
 
         if ($response->status() === 401) {

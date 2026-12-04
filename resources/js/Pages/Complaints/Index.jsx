@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import OrderStatusBadge from '@/Components/Orders/OrderStatusBadge';
 import { Head, Link } from '@inertiajs/react';
+import { formatDate } from '@/lib/format';
 
 export default function ComplaintsIndex({ complaints }) {
     return (
@@ -13,14 +14,14 @@ export default function ComplaintsIndex({ complaints }) {
                     <p className="rounded-lg bg-white p-6 text-gray-600 shadow-sm">You haven't raised any complaints.</p>
                 ) : (
                     <ul className="divide-y divide-gray-100 rounded-lg bg-white shadow-sm">
-                        {complaints.data.map((c) => (
-                            <li key={c.id}>
-                                <Link href={route('complaints.show', c.id)} className="flex items-center justify-between gap-3 p-4 hover:bg-gray-50">
+                        {complaints.data.map((complaint) => (
+                            <li key={complaint.id}>
+                                <Link href={route('complaints.show', complaint.id)} className="flex items-center justify-between gap-3 p-4 hover:bg-gray-50">
                                     <div className="min-w-0">
-                                        <p className="truncate font-medium text-gray-900">{c.subject}</p>
-                                        <p className="text-sm text-gray-600">{c.order ? `Order ${c.order.code}` : 'No order'} · {new Date(c.created_at).toLocaleDateString()}</p>
+                                        <p className="truncate font-medium text-gray-900">{complaint.subject}</p>
+                                        <p className="text-sm text-gray-600">{complaint.order ? `Order ${complaint.order.code}` : 'No order'} · {formatDate(complaint.created_at)}</p>
                                     </div>
-                                    <OrderStatusBadge status={c.status} />
+                                    <OrderStatusBadge status={complaint.status} />
                                 </Link>
                             </li>
                         ))}
