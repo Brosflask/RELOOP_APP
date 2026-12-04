@@ -13,7 +13,7 @@ Reloop puts the whole recycling chain on one platform. Households book pickups. 
 | **Stack** | Laravel 12 · PHP 8.2+ · Inertia.js 2 · React 18 · Tailwind CSS 3 · MySQL 8 |
 | **Payments** | MTN MoMo Collection API (verified with MTN before an order counts as paid), plus a manual option where the seller confirms |
 | **Works on** | Phones first (installable as an app), tablets and desktops |
-| **Tests** | 274 automated tests, all passing |
+| **Tests** | 285 automated tests, all passing |
 | **Documentation** | [Full technical documentation (PDF)](docs/Reloop-Technical-Documentation.pdf) |
 
 ---
@@ -46,11 +46,13 @@ Reloop puts the whole recycling chain on one platform. Households book pickups. 
 | **Household** | Request a pickup (plastic types, rough weight, address, preferred time) · confirm or dispute the weight the collector recorded · follow the community feed |
 | **Waste collector** | Take pickup jobs · weigh and record each plastic type · record walk-in drop-offs · group confirmed records into batches · merge batches · send them to a recycler |
 | **Recycling company** | Receive or reject batches · record processing runs (input, output lots, loss) · manage lots and stock · sell raw material |
-| **Artisan** | Buy recycled material · list products linked to the lots they were made from · public maker page |
-| **Buyer** | Browse, search and filter the marketplace · message sellers · negotiate with offers · order and pay with MoMo · confirm delivery · review and complain |
+| **Artisan** | Buy recycled material (the materials shelf is only for artisans and recyclers) · list products linked to the lots they were made from · public maker page |
+| **Buyer** | Browse, search and filter finished products · message sellers · negotiate with offers · order and pay with MoMo · confirm delivery · review and complain |
 | **Admin** | Check IDs of collectors, recyclers and artisans · manage users (suspend, roles) · assign pickups and settle weight disputes · monitor payments · resolve complaints and disputes · moderate reviews · reports and CSV export · audit log |
 
-One account can hold several roles (for example household and buyer) and switch between them.
+One account can hold several roles (for example artisan and buyer) and switch between them. Add a role under Profile → Roles; never create a second account.
+
+**Stories:** everyone except admins can share a story for 24 hours: words on a colour card they pick (charcoal, slate, sand, sage, forest, terracotta, plum, ocean, two soft gradients or Reloop green), or a photo with a caption. Sellers can tag one of their products. Others react with ♻️ 💚 👏 🔥; authors see views and reactions; admins can remove stories (audited).
 
 **Traceability:** every product has a public "journey" page: sorted at home → picked up → recycled → made by hand, showing areas and dates (never household names).
 

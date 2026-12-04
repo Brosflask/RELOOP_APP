@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Community;
 use App\Http\Controllers\Controller;
 use App\Models\Cheer;
 use App\Services\Community\CommunityFeed;
+use App\Services\Community\StoryPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -21,6 +22,7 @@ class CommunityController extends Controller
     {
         return Inertia::render('Community/Index', [
             'posts' => $this->feed->latest($request->user()),
+            'stories' => StoryPresenter::strip($request->user()),
         ]);
     }
 

@@ -11,6 +11,7 @@ use App\Models\CollectionRecord;
 use App\Models\MaterialLot;
 use App\Models\User;
 use App\Services\AvatarService;
+use App\Services\Community\StoryService;
 use App\Services\Collection\BatchService;
 use App\Services\CollectionService;
 use App\Services\ListingService;
@@ -255,6 +256,18 @@ class DemoDataSeeder extends Seeder
                 $this->command?->warn("Skipped profile picture {$file}: {$exception->getMessage()}");
             }
         }
+
+        // 12. A few stories so the strip on Community is not empty: a photo with a
+        //     tagged product, and text cards in different colours (none in brand green).
+        $stories = app(StoryService::class);
+        try {
+            $stories->share($people['artisan'], ['kind' => 'photo', 'caption' => 'New weave pattern drying in the sun. Six bottles in every bag.', 'listing_id' => $bags->id], $this->demoImage('tote-bag-weave.jpg'));
+        } catch (\Throwable $exception) {
+            $this->command?->warn("Skipped the photo story: {$exception->getMessage()}");
+        }
+        $stories->share($people['recycler'], ['kind' => 'text', 'body' => "95 kg of PET washed and flaked this week.\nThank you, Kumasi collectors!", 'background' => 'ocean', 'font' => 'clean']);
+        $stories->share($people['collector'], ['kind' => 'text', 'body' => 'Tip: rinse and squash your bottles. They pack tighter and weigh true.', 'background' => 'sand', 'font' => 'serif']);
+        $stories->share($people['household'], ['kind' => 'text', 'body' => 'First pickup done. 4.5 kg of plastic out of our compound!', 'background' => 'sage', 'font' => 'clean']);
     }
 
     private function demoImage(string $name): UploadedFile

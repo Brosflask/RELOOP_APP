@@ -94,8 +94,12 @@ export const roleActions = {
 
 /** Actions for a role, keeping only routes that exist. */
 export function actionsFor(role) {
-    return (roleActions[role] ?? []).filter((item) => route().has(item.route));
+    const shareStory = role === 'admin' ? [] : [storyAction];
+    return [...(roleActions[role] ?? []), ...shareStory].filter((item) => route().has(item.route));
 }
+
+/** Everyone except admins can share a story from the + button. */
+const storyAction = { label: 'Share a story', detail: 'Words or a photo, shown for 24 hours', route: 'stories.create', icon: 'share' };
 
 /** Links for a role, keeping only routes that exist. */
 export function menuFor(role) {
@@ -108,5 +112,5 @@ export const roleBlurbs = {
     collector: 'Collect plastic, weigh it and send batches to recyclers.',
     recycler: 'Receive batches, process them and sell material lots.',
     artisan: 'Turn recycled material into products and sell them.',
-    buyer: 'Buy recycled material and products, and pay with MoMo.',
+    buyer: 'Buy products made from recycled plastic, and pay with MoMo.',
 };
