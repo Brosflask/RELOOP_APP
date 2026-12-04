@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ActivitySharing;
 use App\Enums\RoleName;
 use App\Enums\VerificationStatus;
 use Database\Factories\UserFactory;
@@ -30,6 +31,9 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /** New accounts are asked before their activity is shown in Community. */
+    protected $attributes = ['activity_sharing' => 'ask'];
+
     protected $fillable = [
         'name',
         'email',
@@ -50,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'phone_verified_at' => 'datetime',
             'suspended_at' => 'datetime',
             'active_role' => RoleName::class,
+            'activity_sharing' => ActivitySharing::class,
             'password' => 'hashed',
         ];
     }

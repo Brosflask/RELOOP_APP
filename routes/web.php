@@ -33,6 +33,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/community', [CommunityController::class, 'index'])->middleware('verified')->name('community.index');
     Route::post('/community/cheers', [CommunityController::class, 'cheer'])->middleware(['verified', 'throttle:60,1'])->name('community.cheer');
+    Route::post('/community/posts', [CommunityController::class, 'store'])->middleware(['verified', 'throttle:10,1'])->name('community.posts.store');
+    Route::delete('/community/posts/{post}', [CommunityController::class, 'destroy'])->middleware(['verified', 'throttle:30,1'])->name('community.posts.destroy');
+    Route::post('/community/activity', [CommunityController::class, 'decide'])->middleware(['verified', 'throttle:60,1'])->name('community.activity.decide');
+    Route::patch('/profile/sharing', [CommunityController::class, 'updateSharing'])->name('profile.sharing.update');
 
     // Stories: text on a colour card or a photo, live for 24 hours.
     Route::middleware('verified')->group(function () {
