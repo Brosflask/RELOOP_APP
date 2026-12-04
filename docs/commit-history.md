@@ -68,6 +68,8 @@ Pull requests merged:
 ## Developer 3 · Richmond Kojo Aboagye
 _Recycling and marketplace_
 
+The first four commits below were made on a shared laptop whose Git name was set to "Tracy Phiron Jinor", so GitHub doesn't link them to Developer 3's account. They are Developer 3's work. The repository's `.mailmap` file corrects the name in `git log` and `git shortlog`.
+
 | Date | Commit | Change |
 |---|---|---|
 | 2026-11-23 | [`1d1e489`](https://github.com/Brosflask/RELOOP_APP/commit/1d1e489) | feat(inventory): add Developer 3 tables, models and InventoryService |

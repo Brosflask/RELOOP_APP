@@ -10,10 +10,11 @@ Reloop puts the whole recycling chain on one platform. Households book pickups. 
 
 | | |
 |---|---|
+| **Live app** | [reloopapp-production.up.railway.app](https://reloopapp-production.up.railway.app). Hosted on a free Railway trial that runs until about **3 January 2027**. After that the link may stop working until the app is moved (see [Deploy online](#deploy-online)). |
 | **Stack** | Laravel 12 · PHP 8.3+ · Inertia.js 2 · React 18 · Tailwind CSS 3 · MySQL 8 |
 | **Payments** | MTN MoMo Collection API (verified with MTN before an order counts as paid), plus a manual option where the seller confirms |
 | **Works on** | Phones first (installable as an app), tablets and desktops |
-| **Tests** | 285 automated tests, all passing |
+| **Tests** | 295 automated tests, all passing |
 | **Documentation** | [Full technical documentation (PDF)](docs/Reloop-Technical-Documentation.pdf) |
 
 ---
@@ -124,7 +125,9 @@ On a server, run `php artisan queue:work` and add `* * * * * php artisan schedul
 
 ### Deploy online
 
-Step-by-step guide for Railway (free `up.railway.app` address, MySQL, background worker): [docs/deploy-railway.md](docs/deploy-railway.md).
+The live app runs on Railway: a **web** service (the app), a **worker** service (queue and scheduler) and **MySQL**, with uploaded photos on a volume. Step-by-step guide: [docs/deploy-railway.md](docs/deploy-railway.md).
+
+**Hosting time limit.** Railway's free trial gives $5 of credit for 30 days (started 4 December 2026). When it runs out the services stop, and the database is kept for 30 more days. To keep the app online, either upgrade to Railway Hobby ($5 a month) or move it to a free server such as Oracle Cloud Always Free. The guide's "Moving later" section explains how; no code changes are needed.
 
 ---
 
