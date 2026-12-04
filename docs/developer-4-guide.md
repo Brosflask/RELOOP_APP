@@ -1,6 +1,6 @@
 # Developer 4 Module Guide: Orders, Payments, Messaging, Admin
 
-How to set up, run, test and integrate Developer 4's module. The design and reasoning are in `docs/developer-4-plan.md`.
+How to set up, run, test and integrate Developer 4's module. Owner: **Rydwan Elvis Da Silva** ([@Rydwan1746](https://github.com/Rydwan1746)). The design and reasoning are in `docs/developer-4-plan.md`.
 
 ---
 

@@ -126,14 +126,22 @@ On a server, run `php artisan queue:work` and add `* * * * * php artisan schedul
 
 ## 👥 Team
 
-| Module | Developer | What they built |
-|---|---|---|
-| Platform foundation | Developer 1 · _name_ | Sign-up and login, multiple roles and role switching, profiles, ID verification, admin user management, layouts and navigation, community feed, installable app |
-| Collection and traceability | Developer 2 · _name_ | Pickup requests, collector jobs, weighing and confirmation, batches, recycler receipt, material lineage, traceability pages |
-| Recycling and marketplace | Developer 3 · _name_ | Recycler dashboard, processing records, material lots, inventory ledger, listings, marketplace search and filters |
-| Orders, payments and admin | Developer 4 · _name_ | Messaging and offers, orders, MTN MoMo and manual payments, reviews and complaints, admin reports, transaction monitoring, audit log |
+| Module | Developer | GitHub | What they built |
+|---|---|---|---|
+| Platform foundation | Developer 1 · **Tracy-Phyron Jinor** (Lead) | [@Phyron-gif](https://github.com/Phyron-gif) | Sign-up and login, multiple roles and role switching, profiles, ID verification, admin user management, layouts and navigation, community feed, installable app. Completed together with Developer 4. |
+| Collection and traceability | Developer 2 · **Curtis Atudedam Asizem** | [@Brosflask](https://github.com/Brosflask) | Pickup requests, collector jobs, weighing and confirmation, batches, recycler receipt, material lineage, traceability pages |
+| Recycling and marketplace | Developer 3 · **Richmond Kojo Aboagye** | _to be added_ | Recycler dashboard, processing records, material lots, inventory ledger, listings, marketplace search and filters |
+| Orders, payments and admin | Developer 4 · **Rydwan Elvis Da Silva** | [@Rydwan1746](https://github.com/Rydwan1746) | Messaging and offers, orders, MTN MoMo and manual payments, reviews and complaints, admin reports, transaction monitoring, audit log |
 
 Module guides: [Developer 1](docs/developer-1-guide.md) · [Developer 4](docs/developer-4-guide.md)
+
+**Names in the commit history:** some commits were made from shared machines or with a local Git name, so the author shown is not always the GitHub username.
+
+| Name in history | Person |
+|---|---|
+| Phyron-gif, Tracy Phiron Jinor | Tracy-Phyron Jinor (Developer 1) |
+| Brosflask, Yui Dokuson | Curtis Atudedam Asizem (Developer 2) |
+| Rydwan1746, reloop125, Claude | Rydwan Elvis Da Silva (Developer 4); "Claude" marks AI-assisted commits made from this account |
 
 **AI assistance:** parts of this codebase were written with the help of Claude (Anthropic). Commits made with its help show "Claude" as author or co-author. Every team member reviewed and is responsible for the code in their module.
 
