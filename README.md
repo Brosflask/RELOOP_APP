@@ -68,7 +68,7 @@ One account can hold several roles (for example artisan and buyer) and switch be
 - **Stock is a ledger:** every change is a row in `inventory_movements`; stock is calculated from it, never typed in.
 - **Payments can't be faked:** a payment is successful only when MTN's own status endpoint confirms it with the right amount. Callbacks and button clicks never mark anything paid.
 
-See the [technical documentation](docs/Reloop-Technical-Documentation.pdf) for the database (41 tables), all 146 endpoints, every service function, and the security measures.
+See the [technical documentation](docs/Reloop-Technical-Documentation.pdf) for the database (46 tables), all 156 endpoints, every service function, and the security measures.
 
 ---
 
