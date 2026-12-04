@@ -10,7 +10,7 @@ Reloop puts the whole recycling chain on one platform. Households book pickups. 
 
 | | |
 |---|---|
-| **Stack** | Laravel 12 · PHP 8.2+ · Inertia.js 2 · React 18 · Tailwind CSS 3 · MySQL 8 |
+| **Stack** | Laravel 12 · PHP 8.3+ · Inertia.js 2 · React 18 · Tailwind CSS 3 · MySQL 8 |
 | **Payments** | MTN MoMo Collection API (verified with MTN before an order counts as paid), plus a manual option where the seller confirms |
 | **Works on** | Phones first (installable as an app), tablets and desktops |
 | **Tests** | 285 automated tests, all passing |
@@ -76,7 +76,7 @@ See the [technical documentation](docs/Reloop-Technical-Documentation.pdf) for t
 
 **On Windows with XAMPP:** follow [docs/local-setup-windows.md](docs/local-setup-windows.md).
 
-**On macOS or Linux** (PHP 8.2+ with GD, Composer, Node 18+, MySQL 8):
+**On macOS or Linux** (PHP 8.3+ with GD, Composer, Node 18+, MySQL 8):
 
 ```bash
 git clone https://github.com/Brosflask/RELOOP_APP.git && cd RELOOP_APP
