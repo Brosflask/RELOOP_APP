@@ -135,7 +135,7 @@ The live app runs on Railway: a **web** service (the app), a **worker** service 
 
 | Module | Developer | What they built |
 |---|---|---|
-| Platform foundation | Developer 1 · Tracy-Phyron Jinor | Sign-up and login, multiple roles and role switching, profiles, ID verification, admin user management, layouts and navigation, community feed, installable app |
+| Platform foundation | Developer 1 · Tracy-Phyron Jinor | Sign-up and login, multiple roles and role switching, profiles, ID verification, admin user management, layouts and navigation, community feed, installable app, deployment of the live app on Railway |
 | Collection and traceability | Developer 2 · Curtis Atudedam Asizem | Pickup requests, collector jobs, weighing and confirmation, batches, recycler receipt, material lineage, traceability pages |
 | Recycling and marketplace | Developer 3 · Richmond Kojo Aboagye | Recycler dashboard, processing records, material lots, inventory ledger, listings, marketplace search and filters |
 | Orders, payments and admin | Developer 4 · Rydwan Elvis Da Silva | Messaging and offers, orders, MTN MoMo and manual payments, reviews and complaints, admin reports, transaction monitoring, audit log |
