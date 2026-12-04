@@ -12,7 +12,7 @@ Allow about 20 minutes the first time.
 
 | Tool | Where | Check it worked (in a new PowerShell window) |
 |---|---|---|
-| **XAMPP** with **PHP 8.2 or newer** | apachefriends.org | `C:\xampp\php\php.exe -v` shows 8.2 or higher |
+| **XAMPP** with **PHP 8.3 or newer** | apachefriends.org | `C:\xampp\php\php.exe -v` shows 8.3 or higher |
 | **Composer** | getcomposer.org, run *Composer-Setup.exe*, point it at `C:\xampp\php\php.exe` | `composer -V` |
 | **Node.js 22 LTS** | nodejs.org | `node -v` shows v22 |
 | **Git for Windows** | git-scm.com | `git --version` |
@@ -21,7 +21,7 @@ If `php -v` says "not recognized", add `C:\xampp\php` to your PATH:
 Start menu, search **"environment variables"**, then *Path*, *Edit*, *New*, `C:\xampp\php`.
 Close and reopen PowerShell.
 
-If your XAMPP has PHP 8.1 or older, install the latest XAMPP. Laravel 12 needs PHP 8.2+.
+If your XAMPP has PHP 8.1 or older, install the latest XAMPP. Reloop needs PHP 8.3+.
 
 ### Turn on the PHP extensions Reloop needs
 

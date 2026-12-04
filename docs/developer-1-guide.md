@@ -14,7 +14,7 @@ This is the base every other module builds on: households, collectors, recyclers
 | **Module** | Platform foundation and auth |
 | **Owner** | Developer 1: Tracy-Phyron Jinor |
 | **Branch** | `feature/authentication` → PR into `dev` |
-| **Stack** | Laravel 12+ · PHP 8.2+ · MySQL 8 |
+| **Stack** | Laravel 12+ · PHP 8.3+ · MySQL 8 |
 | **Built on** | Laravel Breeze (React) + Inertia + Tailwind + Ziggy |
 | **Tests** | 4 test files, 51 tests with Breeze's own, all passing |
 
