@@ -10,6 +10,12 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // A failed earlier run on MySQL can leave these behind (DDL is not
+        // transactional). This migration has not run yet, so they hold nothing.
+        Schema::dropIfExists('story_reactions');
+        Schema::dropIfExists('story_views');
+        Schema::dropIfExists('stories');
+
         Schema::create('stories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -19,7 +25,9 @@ return new class extends Migration
             $table->string('font', 20)->nullable();                  // App\Enums\StoryFont (text stories)
             $table->string('image_path')->nullable();                // photo stories, on the public disk
             $table->string('caption', 200)->nullable();              // photo stories
-            $table->foreignId('listing_id')->nullable()->constrained()->nullOnDelete(); // optional product tag
+            // Optional product tag. The foreign key is added by 2026_11_21_450001,
+            // because the listings table is created later (Developer 3, 3000xx).
+            $table->foreignId('listing_id')->nullable()->index();
             $table->timestamp('expires_at');
             $table->timestamps();
 

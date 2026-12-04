@@ -9,10 +9,17 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // A failed earlier run on MySQL can leave these behind (DDL is not
+        // transactional). This migration has not run yet, so they hold nothing.
+        Schema::dropIfExists('community_posts');
+        Schema::dropIfExists('activity_shares');
+
         // App\Enums\ActivitySharing: ask (default), automatic, never.
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('activity_sharing', 10)->default('ask')->after('active_role');
-        });
+        if (! Schema::hasColumn('users', 'activity_sharing')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('activity_sharing', 10)->default('ask')->after('active_role');
+            });
+        }
 
         // One decision per activity: the owner shared it, or chose to keep it private.
         Schema::create('activity_shares', function (Blueprint $table) {
@@ -33,7 +40,8 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->text('body')->nullable();
             $table->string('image_path')->nullable();
-            $table->foreignId('listing_id')->nullable()->constrained()->nullOnDelete();
+            // Foreign key added by 2026_11_21_450001 (listings is created later).
+            $table->foreignId('listing_id')->nullable()->index();
             $table->timestamps();
 
             $table->index(['user_id', 'created_at']);
