@@ -97,16 +97,6 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    /*
-    | Demo data (DemoDataSeeder). Never on a live site unless the team turns
-    | it on on purpose for a presentation, and then only with a strong
-    | DEMO_PASSWORD (12+ characters, not "password").
-    */
-    'demo' => [
-        'password' => env('DEMO_PASSWORD', 'password'),
-        'allow_in_production' => (bool) env('ALLOW_DEMO_DATA_IN_PRODUCTION', false),
-    ],
-
     'key' => env('APP_KEY'),
 
     'previous_keys' => [

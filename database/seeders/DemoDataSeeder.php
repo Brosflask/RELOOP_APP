@@ -40,10 +40,9 @@ use RuntimeException;
  * The one paid order uses the MANUAL payment flow (buyer reports a transfer,
  * seller confirms it), clearly marked DEMO; no MoMo payment is faked.
  *
- * Never runs in production unless ALLOW_DEMO_DATA_IN_PRODUCTION=true and
- * DEMO_PASSWORD is strong (for presenting on the live site). Safe to run twice:
- * it stops if the demo accounts already exist. All demo emails end in
- * @demo.reloop.test and share the password in DEMO_PASSWORD (default "password").
+ * Never runs in production. Safe to run twice: it stops if the demo
+ * accounts already exist. All demo emails end in @demo.reloop.test and share
+ * the password in DEMO_PASSWORD (default "password").
  */
 class DemoDataSeeder extends Seeder
 {
@@ -51,29 +50,10 @@ class DemoDataSeeder extends Seeder
 
     private string $password;
 
-    /** Why demo data may not be created here, or null when it may. */
-    public static function refusalReason(): ?string
-    {
-        if (! app()->isProduction()) {
-            return null;
-        }
-
-        if (! config('app.demo.allow_in_production')) {
-            return 'Demo data must never be seeded in production (set ALLOW_DEMO_DATA_IN_PRODUCTION=true to present on the live site).';
-        }
-
-        $password = (string) config('app.demo.password');
-        if (strlen($password) < 12 || strtolower($password) === 'password') {
-            return 'Demo data on a live site needs a strong DEMO_PASSWORD (12 or more characters, not "password").';
-        }
-
-        return null;
-    }
-
     public function run(): void
     {
-        if ($reason = self::refusalReason()) {
-            throw new RuntimeException($reason);
+        if (app()->isProduction()) {
+            throw new RuntimeException('Demo data must never be seeded in production.');
         }
 
         if (User::where('email', 'like', '%@'.self::DOMAIN)->exists()) {
@@ -82,7 +62,7 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
-        $this->password = (string) config('app.demo.password');
+        $this->password = (string) env('DEMO_PASSWORD', 'password');
         $reviewer = User::whereHas('roles', fn ($query) => $query->where('name', RoleName::Admin->value))->oldest('id')->first();
 
         DB::transaction(function () use ($reviewer) {

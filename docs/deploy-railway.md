@@ -113,18 +113,6 @@ Railway's disk is wiped on every deploy. Photos and ID documents must live on a 
    - Register a test account, upload a profile picture, then redeploy and check the picture is still there (this proves the volume works).
    - On a phone, open the site in Chrome and use **Add to Home screen**.
 
-## Demo accounts on the live site (optional, for presentations)
-
-By default the demo accounts (`…@demo.reloop.test`) are **never** created on a live site. To show the full demo journey online, add these three variables to the **web** service and redeploy:
-
-```
-SEED_DEMO_DATA=true
-ALLOW_DEMO_DATA_IN_PRODUCTION=true
-DEMO_PASSWORD=choose-a-strong-password
-```
-
-`DEMO_PASSWORD` must be at least 12 characters and not `password`, otherwise the app refuses. Every demo account uses it. The demo data is created once, on the next start, and is skipped after that. Share the password only with the people marking the project.
-
 ## 8. Updating the live site
 
 Every merge into `main` redeploys both services automatically. Database changes (new migrations) run on their own when the web service starts.

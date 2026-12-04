@@ -72,19 +72,4 @@ class DemoDataSeederTest extends TestCase
         $this->expectException(RuntimeException::class);
         (new DemoDataSeeder)->run();
     }
-
-    public function test_on_a_live_site_it_needs_the_switch_and_a_strong_password(): void
-    {
-        $this->app->detectEnvironment(fn () => 'production');
-
-        config(['app.demo.allow_in_production' => true, 'app.demo.password' => 'password']);
-        $this->assertStringContainsString('strong DEMO_PASSWORD', DemoDataSeeder::refusalReason());
-
-        config(['app.demo.password' => 'Viva-Demo-2026!']);
-        $this->assertNull(DemoDataSeeder::refusalReason());
-
-        app(DemoDataSeeder::class)->run();
-        $artisan = User::where('email', 'artisan@demo.reloop.test')->firstOrFail();
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Viva-Demo-2026!', $artisan->password));
-    }
 }
